@@ -19,7 +19,7 @@ def table(kind,geo,t):
 def main():
  regions=[]; observations=[]
  for geo in ['LGA','STE']:
-  tabs={t:table('GCP',geo,t) for t in ['G01','G02','G04','G46','G54']}
+  tabs={t:table('GCP',geo,t) for t in ['G01','G02','G04','G43','G46','G54']}
   ts=table('TSP',geo,'T01'); ti=table('TSP',geo,'T34'); wp=table('WPP',geo,'W09')
   for code,name in CODES.items():
    if code not in tabs['G01'].index:continue
@@ -36,7 +36,7 @@ def main():
    for i,(r,w) in enumerate(zip(RES,WORK)):
     times={str(year):float(ti.loc[code,next(c for c in ti.columns if c.startswith(['Ag_forest_fish','Mining','Manuf','Ele_gas_wat_was_ser','Constr','Whlesale_tde','Retail_tde','Accom_food_S','Tpt_post_ware','Inf_Medi_Tele','Finan_Insu_S','Rent_hir_re_est_S','Prof_scie_tech_S','Admin_supp_S','Pub_admin_safet','Educ_trn','Hea_car_soc_assist','Arts_rec_S','Oth_services'][i]+f'_C{str(year)[2:]}') and c.endswith('_P'))]) for year in [2011,2016,2021]}
     industries.append(dict(id=chr(65+i),name=NAMES[i],es=ES[i],resident=cell('G54',f'P_{r}_Tot'),workplace=float(wp.loc[code,w+'_Tot_P']),history=times))
-   regions.append(dict(code=code,name=name,population=pop,medianAge=cell('G02','Median_age_persons'),income=cell('G02','Median_tot_hhd_inc_weekly'),rent=cell('G02','Median_rent_weekly'),mortgage=cell('G02','Median_mortgage_repay_monthly'),householdSize=cell('G02','Average_household_size'),bornAustralia=cell('G01','Birthplace_Australia_P'),year12=cell('G01','High_yr_schl_comp_Yr_12_eq_P'),young=young,old=old,workingAge=working,dependency=100*(young+old)/working,employed=employed,unemployed=unemployed,labourForce=labour,participation=100*labour/cell('G46','P_Tot_Tot'),unemployment=100*unemployed/labour,age=age,industries=industries,history=[dict(year=y,population=float(ts.loc[code,f'Tot_persons_C{str(y)[2:]}_P'])) for y in [2011,2016,2021]],workplaceTotal=float(wp.loc[code,'Tot_P']),residentIndustryTotal=cell('G54','P_Tot_Tot')))
+   regions.append(dict(code=code,name=name,population=pop,medianAge=cell('G02','Median_age_persons'),income=cell('G02','Median_tot_hhd_inc_weekly'),rent=cell('G02','Median_rent_weekly'),mortgage=cell('G02','Median_mortgage_repay_monthly'),householdSize=cell('G02','Average_household_size'),bornAustralia=cell('G01','Birthplace_Australia_P'),year12=cell('G01','High_yr_schl_comp_Yr_12_eq_P'),young=young,old=old,workingAge=working,dependency=100*(young+old)/working,employed=employed,unemployed=unemployed,labourForce=labour,participation=cell('G43','Percnt_LabForc_prticipation_P'),unemployment=cell('G43','Percent_Unem_loyment_P'),age=age,industries=industries,history=[dict(year=y,population=float(ts.loc[code,f'Tot_persons_C{str(y)[2:]}_P'])) for y in [2011,2016,2021]],workplaceTotal=float(wp.loc[code,'Tot_P']),residentIndustryTotal=cell('G54','P_Tot_Tot')))
  out=ROOT/'data/processed';out.mkdir(exist_ok=True)
  pd.DataFrame(observations).to_parquet(out/'observations.parquet',index=False)
  (out/'regions.json').write_text(json.dumps(regions,indent=2))

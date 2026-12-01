@@ -262,5 +262,39 @@
     "bytes": 1110391,
     "transformations": "Region subset or evidence extraction",
     "limitations": "Reference-period snapshot; project status can change"
+  },
+  {
+    "id": "32180DS0002_2024-25.xlsx",
+    "name": "32180DS0002_2024-25.xlsx",
+    "institution": "ABS",
+    "original_url": "https://www.abs.gov.au/statistics/people/population/regional-population/2024-25/32180DS0002_2024-25.xlsx",
+    "download_url": "https://www.abs.gov.au/statistics/people/population/regional-population/2024-25/32180DS0002_2024-25.xlsx",
+    "publication_date": null,
+    "reference_period": "ERP at 30 June; Regional population 2024-25 (released 31 March 2026); 2025 preliminary; 2025 LGA boundaries",
+    "downloaded_at": "2026-12-01T11:30:58.500694+00:00",
+    "license": "CC BY 4.0",
+    "coverage": "Australia/Queensland/Western Downs",
+    "units": "Persons/dwellings/geometry/document",
+    "sha256": "3e18c2a04603cfd19ebab7130b8260388d6816aab461803b0dee04d80f8dce5f",
+    "bytes": 118342,
+    "transformations": "Region subset or evidence extraction",
+    "limitations": "Reference-period snapshot; project status can change"
+  },
+  {
+    "id": "32180DS0004_2001-25.xlsx",
+    "name": "32180DS0004_2001-25.xlsx",
+    "institution": "ABS",
+    "original_url": "https://www.abs.gov.au/statistics/people/population/regional-population/2024-25/32180DS0004_2001-25.xlsx",
+    "download_url": "https://www.abs.gov.au/statistics/people/population/regional-population/2024-25/32180DS0004_2001-25.xlsx",
+    "publication_date": null,
+    "reference_period": "ERP at 30 June; Regional population 2024-25 (released 31 March 2026); 2025 preliminary; 2025 LGA boundaries",
+    "downloaded_at": "2026-12-01T11:30:58.501280+00:00",
+    "license": "CC BY 4.0",
+    "coverage": "Australia/Queensland/Western Downs",
+    "units": "Persons/dwellings/geometry/document",
+    "sha256": "625c7c3de3b7df1776adeb4f92764d6b332c8ff5bf4cae1b883ca5aa0abeca39",
+    "bytes": 300045,
+    "transformations": "Region subset or evidence extraction",
+    "limitations": "Reference-period snapshot; project status can change"
   }
 ]

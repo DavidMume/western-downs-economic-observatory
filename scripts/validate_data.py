@@ -17,6 +17,9 @@ def main():
    for s in r['industries']:assert s[basis]>=0 and math.isfinite(s[basis+'LQ'])
   for s in r['industries']:
    v=s['shiftShare'];assert math.isclose(v['state']+v['mix']+v['competitive'],v['change'],abs_tol=1e-7)
+ wd=next(r for r in d['regions'] if r['code']=='LGA37310')
+ assert wd['erp']['erp2025']==35452 and wd['erp']['erp2024']+wd['erp']['change']==wd['erp']['erp2025']
+ assert wd['participation']==59.6 and wd['unemployment']==4.6  # ABS G43 published rates
  dots=json.loads((p/'population-dots.geojson').read_text())['features']
  assert sum(f['properties']['people'] for f in dots)==d['mesh']['population']
  assert all(1<=f['properties']['people']<=20 for f in dots)

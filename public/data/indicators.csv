@@ -2,45 +2,147 @@ region,code,year,metric,value,unit,source
 Western Downs,LGA37310,2011,population,31591.0,persons,ABS 2021 TSP T01; 2021 geography
 Western Downs,LGA37310,2016,population,33444.0,persons,ABS 2021 TSP T01; 2021 geography
 Western Downs,LGA37310,2021,population,33843.0,persons,ABS 2021 TSP T01; 2021 geography
+Western Downs,LGA37310,2001,erp,28715.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Western Downs,LGA37310,2002,erp,28711.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Western Downs,LGA37310,2003,erp,28636.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Western Downs,LGA37310,2004,erp,28655.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Western Downs,LGA37310,2005,erp,28837.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Western Downs,LGA37310,2006,erp,29122.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Western Downs,LGA37310,2007,erp,29520.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Western Downs,LGA37310,2008,erp,30235.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Western Downs,LGA37310,2009,erp,30893.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Western Downs,LGA37310,2010,erp,31466.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Western Downs,LGA37310,2011,erp,32365.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Western Downs,LGA37310,2012,erp,32899.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Western Downs,LGA37310,2013,erp,33415.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Western Downs,LGA37310,2014,erp,33744.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Western Downs,LGA37310,2015,erp,33867.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Western Downs,LGA37310,2016,erp,34049.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Western Downs,LGA37310,2017,erp,34292.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Western Downs,LGA37310,2018,erp,34338.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Western Downs,LGA37310,2019,erp,34420.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Western Downs,LGA37310,2020,erp,34390.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Western Downs,LGA37310,2021,erp,34351.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Western Downs,LGA37310,2022,erp,34500.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Western Downs,LGA37310,2023,erp,34925.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Western Downs,LGA37310,2024,erp,35237.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Western Downs,LGA37310,2025,erp,35452.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
 Western Downs,LGA37310,2021,income,1374.0,AUD/week,ABS 2021 GCP/WPP; see methodology
 Western Downs,LGA37310,2021,rent,240.0,AUD/week,ABS 2021 GCP/WPP; see methodology
 Western Downs,LGA37310,2021,dependency,62.655581719448314,per 100 persons aged 15-64,ABS 2021 GCP/WPP; see methodology
-Western Downs,LGA37310,2021,participation,59.56158820875319,percent,ABS 2021 GCP/WPP; see methodology
-Western Downs,LGA37310,2021,unemployment,4.62723312922164,percent,ABS 2021 GCP/WPP; see methodology
+Western Downs,LGA37310,2021,participation,59.6,percent,ABS 2021 GCP/WPP; see methodology
+Western Downs,LGA37310,2021,unemployment,4.6,percent,ABS 2021 GCP/WPP; see methodology
 Western Downs,LGA37310,2021,workplaceHHI,0.08530089202769835,0-1,ABS 2021 GCP/WPP; see methodology
 Toowoomba,LGA36910,2011,population,151188.0,persons,ABS 2021 TSP T01; 2021 geography
 Toowoomba,LGA36910,2016,population,160779.0,persons,ABS 2021 TSP T01; 2021 geography
 Toowoomba,LGA36910,2021,population,173204.0,persons,ABS 2021 TSP T01; 2021 geography
+Toowoomba,LGA36910,2001,erp,134955.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Toowoomba,LGA36910,2002,erp,136619.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Toowoomba,LGA36910,2003,erp,138528.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Toowoomba,LGA36910,2004,erp,140827.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Toowoomba,LGA36910,2005,erp,143791.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Toowoomba,LGA36910,2006,erp,145992.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Toowoomba,LGA36910,2007,erp,147927.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Toowoomba,LGA36910,2008,erp,150140.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Toowoomba,LGA36910,2009,erp,152525.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Toowoomba,LGA36910,2010,erp,154222.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Toowoomba,LGA36910,2011,erp,155473.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Toowoomba,LGA36910,2012,erp,157884.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Toowoomba,LGA36910,2013,erp,159916.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Toowoomba,LGA36910,2014,erp,161523.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Toowoomba,LGA36910,2015,erp,162775.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Toowoomba,LGA36910,2016,erp,164168.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Toowoomba,LGA36910,2017,erp,166901.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Toowoomba,LGA36910,2018,erp,169319.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Toowoomba,LGA36910,2019,erp,171566.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Toowoomba,LGA36910,2020,erp,173562.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Toowoomba,LGA36910,2021,erp,175255.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Toowoomba,LGA36910,2022,erp,178168.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Toowoomba,LGA36910,2023,erp,181595.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Toowoomba,LGA36910,2024,erp,184075.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Toowoomba,LGA36910,2025,erp,186276.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
 Toowoomba,LGA36910,2021,income,1461.0,AUD/week,ABS 2021 GCP/WPP; see methodology
 Toowoomba,LGA36910,2021,rent,300.0,AUD/week,ABS 2021 GCP/WPP; see methodology
 Toowoomba,LGA36910,2021,dependency,64.08109132247063,per 100 persons aged 15-64,ABS 2021 GCP/WPP; see methodology
-Toowoomba,LGA36910,2021,participation,60.073941134242645,percent,ABS 2021 GCP/WPP; see methodology
-Toowoomba,LGA36910,2021,unemployment,4.985480922051074,percent,ABS 2021 GCP/WPP; see methodology
+Toowoomba,LGA36910,2021,participation,60.1,percent,ABS 2021 GCP/WPP; see methodology
+Toowoomba,LGA36910,2021,unemployment,5.0,percent,ABS 2021 GCP/WPP; see methodology
 Toowoomba,LGA36910,2021,workplaceHHI,0.09311700312833321,0-1,ABS 2021 GCP/WPP; see methodology
 Maranoa,LGA34860,2011,population,13075.0,persons,ABS 2021 TSP T01; 2021 geography
 Maranoa,LGA34860,2016,population,12664.0,persons,ABS 2021 TSP T01; 2021 geography
 Maranoa,LGA34860,2021,population,12825.0,persons,ABS 2021 TSP T01; 2021 geography
+Maranoa,LGA34860,2001,erp,12368.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Maranoa,LGA34860,2002,erp,12383.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Maranoa,LGA34860,2003,erp,12436.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Maranoa,LGA34860,2004,erp,12461.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Maranoa,LGA34860,2005,erp,12501.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Maranoa,LGA34860,2006,erp,12612.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Maranoa,LGA34860,2007,erp,12770.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Maranoa,LGA34860,2008,erp,12952.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Maranoa,LGA34860,2009,erp,13113.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Maranoa,LGA34860,2010,erp,13286.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Maranoa,LGA34860,2011,erp,13437.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Maranoa,LGA34860,2012,erp,13424.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Maranoa,LGA34860,2013,erp,13515.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Maranoa,LGA34860,2014,erp,13434.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Maranoa,LGA34860,2015,erp,13292.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Maranoa,LGA34860,2016,erp,12926.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Maranoa,LGA34860,2017,erp,12927.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Maranoa,LGA34860,2018,erp,12914.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Maranoa,LGA34860,2019,erp,12835.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Maranoa,LGA34860,2020,erp,12891.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Maranoa,LGA34860,2021,erp,12957.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Maranoa,LGA34860,2022,erp,13078.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Maranoa,LGA34860,2023,erp,13230.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Maranoa,LGA34860,2024,erp,13336.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Maranoa,LGA34860,2025,erp,13370.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
 Maranoa,LGA34860,2021,income,1588.0,AUD/week,ABS 2021 GCP/WPP; see methodology
 Maranoa,LGA34860,2021,rent,220.0,AUD/week,ABS 2021 GCP/WPP; see methodology
 Maranoa,LGA34860,2021,dependency,59.66376089663761,per 100 persons aged 15-64,ABS 2021 GCP/WPP; see methodology
-Maranoa,LGA34860,2021,participation,65.56160316674914,percent,ABS 2021 GCP/WPP; see methodology
-Maranoa,LGA34860,2021,unemployment,2.4754716981132074,percent,ABS 2021 GCP/WPP; see methodology
+Maranoa,LGA34860,2021,participation,65.6,percent,ABS 2021 GCP/WPP; see methodology
+Maranoa,LGA34860,2021,unemployment,2.4,percent,ABS 2021 GCP/WPP; see methodology
 Maranoa,LGA34860,2021,workplaceHHI,0.08681119319471796,0-1,ABS 2021 GCP/WPP; see methodology
 South Burnett,LGA36630,2011,population,31029.0,persons,ABS 2021 TSP T01; 2021 geography
 South Burnett,LGA36630,2016,population,32186.0,persons,ABS 2021 TSP T01; 2021 geography
 South Burnett,LGA36630,2021,population,32996.0,persons,ABS 2021 TSP T01; 2021 geography
+South Burnett,LGA36630,2001,erp,27651.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+South Burnett,LGA36630,2002,erp,27942.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+South Burnett,LGA36630,2003,erp,28251.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+South Burnett,LGA36630,2004,erp,28630.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+South Burnett,LGA36630,2005,erp,29050.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+South Burnett,LGA36630,2006,erp,29699.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+South Burnett,LGA36630,2007,erp,30114.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+South Burnett,LGA36630,2008,erp,30583.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+South Burnett,LGA36630,2009,erp,31173.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+South Burnett,LGA36630,2010,erp,31518.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+South Burnett,LGA36630,2011,erp,31803.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+South Burnett,LGA36630,2012,erp,32340.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+South Burnett,LGA36630,2013,erp,32647.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+South Burnett,LGA36630,2014,erp,32606.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+South Burnett,LGA36630,2015,erp,32589.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+South Burnett,LGA36630,2016,erp,32625.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+South Burnett,LGA36630,2017,erp,32680.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+South Burnett,LGA36630,2018,erp,32698.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+South Burnett,LGA36630,2019,erp,32784.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+South Burnett,LGA36630,2020,erp,32952.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+South Burnett,LGA36630,2021,erp,33323.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+South Burnett,LGA36630,2022,erp,33743.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+South Burnett,LGA36630,2023,erp,34248.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+South Burnett,LGA36630,2024,erp,34683.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+South Burnett,LGA36630,2025,erp,35111.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
 South Burnett,LGA36630,2021,income,1045.0,AUD/week,ABS 2021 GCP/WPP; see methodology
 South Burnett,LGA36630,2021,rent,245.0,AUD/week,ABS 2021 GCP/WPP; see methodology
 South Burnett,LGA36630,2021,dependency,76.79241238881148,per 100 persons aged 15-64,ABS 2021 GCP/WPP; see methodology
-South Burnett,LGA36630,2021,participation,47.16112531969309,percent,ABS 2021 GCP/WPP; see methodology
-South Burnett,LGA36630,2021,unemployment,5.6089246978617915,percent,ABS 2021 GCP/WPP; see methodology
+South Burnett,LGA36630,2021,participation,47.2,percent,ABS 2021 GCP/WPP; see methodology
+South Burnett,LGA36630,2021,unemployment,5.6,percent,ABS 2021 GCP/WPP; see methodology
 South Burnett,LGA36630,2021,workplaceHHI,0.09173973163583404,0-1,ABS 2021 GCP/WPP; see methodology
 Queensland,3,2011,population,4332739.0,persons,ABS 2021 TSP T01; 2021 geography
 Queensland,3,2016,population,4703192.0,persons,ABS 2021 TSP T01; 2021 geography
 Queensland,3,2021,population,5156138.0,persons,ABS 2021 TSP T01; 2021 geography
+Queensland,3,2024,erp,5571890.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
+Queensland,3,2025,erp,5669764.0,persons,ABS Regional population 2024-25 (3218.0); ERP at 30 June; 2025 preliminary; 2025 LGA boundaries
 Queensland,3,2021,income,1675.0,AUD/week,ABS 2021 GCP/WPP; see methodology
 Queensland,3,2021,rent,365.0,AUD/week,ABS 2021 GCP/WPP; see methodology
 Queensland,3,2021,dependency,55.482557383910645,per 100 persons aged 15-64,ABS 2021 GCP/WPP; see methodology
-Queensland,3,2021,participation,61.61540641612744,percent,ABS 2021 GCP/WPP; see methodology
-Queensland,3,2021,unemployment,5.370678820908455,percent,ABS 2021 GCP/WPP; see methodology
+Queensland,3,2021,participation,61.6,percent,ABS 2021 GCP/WPP; see methodology
+Queensland,3,2021,unemployment,5.4,percent,ABS 2021 GCP/WPP; see methodology
 Queensland,3,2021,workplaceHHI,0.08035727800538318,0-1,ABS 2021 GCP/WPP; see methodology
