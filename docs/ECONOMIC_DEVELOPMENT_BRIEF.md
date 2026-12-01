@@ -1,44 +1,134 @@
-# Economic Development Brief — Western Downs
+# Western Downs Regional Economic Development — Independent Economic Intelligence Brief
 
-Juan David Muñoz Mendivelso · Economist & Data Scientist · 1 December 2026
+Juan David Muñoz Mendivelso · Economist & Data Scientist · 1 December 2026 · [Interactive observatory](https://western-downs-economic-observatory.pages.dev) · [Code and data](https://github.com/DavidMume/western-downs-economic-observatory)
 
-Independent research. Not commissioned or endorsed by Western Downs Regional Council.
+This is an independent research and portfolio project. It is not affiliated with, endorsed by, or commissioned by Western Downs Regional Council.
 
-## What the evidence shows
+## 1. Executive summary
 
-Western Downs recorded 33,843 usual residents in the 2021 Census, up 7.1% from 31,591 in 2011 on harmonised 2021 geography. Growth slowed from 2011–2016 to 2016–2021. These are Census counts, not current estimated resident population.
+- **Population is growing slowly.** The ABS estimates 35,452 residents at 30 June 2025 (preliminary), up 215 (0.6%) in 2024–25, against 1.8% for Queensland. Natural increase (185) and net overseas migration (92) offset a net internal migration loss (-62).
+- **The economy is highly specialised.** Agriculture, forestry and fishing employed 2,732 people working in the region in 2021, a location quotient of 6.51 relative to Queensland. Utilities (3.51) and mining (2.86) are also concentrated.
+- **Resident employment barely grew over the decade.** Employed residents in classified industries rose by 251 between the 2011 and 2021 Censuses. Had each industry grown at the Queensland rate, the increase would have been about 2,183.
+- **The regional energy pipeline is large but is not realised investment.** The Council-hosted 2026 Development Status Report lists projects as complete, underway or approved. The six projects checked line by line in this brief range from A$150m to A$1,000m.
+- **Council has already named the binding constraints.** The Regional Workforce Plan 2025–2028 (p. 4) names housing availability, retention of young talent, access to local training and attracting workers as key constraints.
 
-The ABS 2021 LGA area is 37,922.5 km². The resulting Census population density is 0.89 persons per km². A large area and sparse overall density coexist with local concentrations. The synthetic dot map preserves published Mesh Block counts and does not locate households.
+## 2. Regional economic profile
 
-Agriculture, forestry and fishing accounted for 2,732 employed people at workplaces in the region. Its Queensland-relative workplace location quotient was 6.51. Utilities and mining also exceeded one. This establishes relative employment specialisation, not superior productivity or a causal development advantage.
+Western Downs Regional Council (LGA 37310, ASGS 2021) covers 37,922.5 km². Its population density in 2025 was 0.9 persons per km². Dalby, Chinchilla, Miles, Tara, Jandowae and Wandoan are the main service towns.
 
-There were 16,464 employed people with workplaces in Western Downs and 15,105 employed residents. These populations differ. Their subtraction is not a measure of vacancies, labour shortages or net commuting.
+The Council's Workforce Plan (p. 4) cites a Gross Regional Product of $5.28 billion in 2024. This is a third-party modelled estimate reported by Council. It is not an ABS statistic, and it has not been reproduced here.
 
-The conventional demographic dependency ratio was 62.7 people aged 0–14 or 65+ per 100 aged 15–64, compared with 55.5 in Queensland. It measures age structure, not actual economic dependency. Median age was 38 in both areas.
+| Region | ERP 2025 | ERP change 2024–25 | Census 2021 | Participation 2021 | Unemployment 2021 | Median household income (A$/wk) | Median rent (A$/wk) |
+|---|---|---|---|---|---|---|---|
+| Western Downs | 35,452 | +0.6% | 33,843 | 59.6% | 4.6% | 1,374 | 240 |
+| Toowoomba | 186,276 | +1.2% | 173,204 | 60.1% | 5.0% | 1,461 | 300 |
+| Maranoa | 13,370 | +0.3% | 12,825 | 65.6% | 2.4% | 1,588 | 220 |
+| South Burnett | 35,111 | +1.2% | 32,996 | 47.2% | 5.6% | 1,045 | 245 |
+| Queensland | 5,669,764 | +1.8% | 5,156,138 | 61.6% | 5.4% | 1,675 | 365 |
 
-Median weekly household income was A$1,374 and median weekly rent was A$240 in 2021. These historical medians have different universes and cannot be divided to estimate housing stress. The 2025–2028 Workforce Plan identifies housing availability, training access and retention as constraints (p. 4).
+These neighbours were chosen as comparators for specific reasons. Toowoomba is the regional service centre to the east. Maranoa is the western neighbour, with the same Surat Basin resource and agricultural base. South Burnett is a north-eastern agricultural neighbour of similar size. Queensland is the benchmark for location quotients and shift-share.
 
-## Implications to investigate
+## 3. Population and demographic trends
 
-1. **Connect skills and supplier development with established industries.** Higher agricultural and utilities LQs justify investigating employer demand, supply-chain gaps and local procurement capacity. Expected benefit: more local participation in existing activity. Risk: sector dependence. Validate with employers before choosing interventions.
-2. **Co-ordinate workforce and accommodation planning.** Align project phases with housing, training and service capacity. Expected benefit: reduced recruitment friction. Risk: transient construction demand can produce excess long-term capacity. Current RTA rents, approvals and project evidence are prerequisites.
-3. **Measure resident opportunity separately from regional activity.** Track resident employment, workplace employment and future business counts together. Expected benefit: a clearer account of who benefits from growth. Risk: Census snapshots miss change after 2021.
+- On the 2021 boundary, the Census count rose from 31,591 (2011) to 33,444 (2016) and 33,843 (2021). That is +7.1% over the decade, with most of the growth in 2011–2016.
+- ERP and Census counts measure different things. ERP adjusts for net undercount and for residents temporarily overseas, so the two series are never joined.
+- The 2021 demographic dependency ratio was 62.7 persons aged 0–14 or 65+ per 100 aged 15–64, against 55.5 for Queensland. Median age was 38 (Queensland 38).
+- The 2024–25 internal migration loss (-62) is one year of preliminary data. It is not evidence of a trend.
 
-These are the author’s research propositions, not adopted Council policy, impact estimates or investment advice.
+## 4. Industry specialisation
 
-## Method and limitations
+The three highest workplace location quotients are Agriculture, forestry and fishing (6.51), Electricity, gas, water and waste (3.51), Mining (2.86). Workplace employment concentration is low (HHI 0.085 on a 0–1 scale, across 19 ANZSIC divisions). The economy is specialised relative to Queensland but not dominated by a single division.
 
-LQ and HHI use 19 classified ANZSIC divisions; inadequately described/not stated employment is excluded consistently. Workplace HHI is 0.0853 on a 0–1 scale. Shift-share uses employed residents in the 2021 Time Series Profile, 2011–2021, with Queensland as benchmark. All three components sum to the observed industry change; the regional residual is descriptive.
+An LQ measures relative employment share. It says nothing about productivity, profitability or competitiveness.
 
-ABS applies random adjustment to Census cells. The 688 selected Mesh Blocks sum to 33,818 people, -25 relative to the LGA total. Do not force these published totals to reconcile. Map dots represent 20 persons plus exact smaller remainders, uniformly sampled within polygons in EPSG:3577 with seed 37310. No address-level interpretation is valid.
+## 5. Labour market
 
-This release does not estimate current ERP, business demography, GRP, causal effects, housing stress, SEIFA or spatial autocorrelation. It does not sum investment announcements as realised expenditure. Six selected projects retain the 2026 Development Status Report’s status terms (pp. 4 and 9). Their coordinates and jobs are unknown and remain null.
+- 2021 Census participation was 59.6% and unemployment 4.6% (ABS-published G43 rates). The Queensland figures were 61.6% and 5.4%.
+- 16,464 people worked in the region and 15,105 employed people lived there. These are different populations: the difference is not a vacancy count or a net-commuting estimate.
+- Shift-share for employed residents, 2011–2021: state effect +2,436, industry mix -253, regional residual -1,932, observed change +251. The components sum exactly to the observed change. Resident classified employment was 14,103 in 2011; Queensland grew 17.3% over the same period. The residual is descriptive and does not identify a cause. Hypotheses to test, not findings: the end of the 2010s gas-construction phase, non-resident (fly-in/drive-in) workforces, and population ageing.
 
-## Sources and reproducibility
+## 6. Business environment
 
-- [ABS Census DataPacks](https://www.abs.gov.au/census/find-census-data/datapacks): GCP G01/G02/G04/G46/G54, TSP T01/T34, WPP W09; Queensland LGA and STE.
-- [ABS 2021 Mesh Block Counts](https://www.abs.gov.au/census/guide-census-data/mesh-block-counts/2021), Tables 3 and 3.1.
-- [ABS ASGS Edition 3 boundaries](https://www.abs.gov.au/statistics/standards/australian-statistical-geography-standard-asgs/edition-3-july-2021-june-2026/access-and-downloads/digital-boundary-files): LGA, SA2, STE and Mesh Blocks, GDA2020.
-- [Council strategy and workforce documents](https://www.wdrc.qld.gov.au/Business-Development/Economic-Development/Economic-Development-Strategy): Strategy 2023–2028 p. 5; Workforce Plan 2025–2028 p. 4.
-- [Council-hosted 2026 Development Status Report](https://www.wdrc.qld.gov.au/files/assets/public/v/1/business-amp-development/western-downs-development-status-report-2026-v7.pdf), pp. 4 and 9.
-- Source register: `data/metadata/sources.json`; each original archive has SHA-256 provenance. Full methods: `docs/METHODOLOGY.md`.
+ABS Counts of Australian Businesses (entries and exits) are **not yet included**, so this brief makes no claim about business formation or survival. The Economic Development Strategy 2023–2028 (p. 5) names "Business Friendly" as a guiding principle, and "Productivity & Innovation" (agribusiness, energy, manufacturing) as a pillar.
+
+## 7. Investment pipeline
+
+| Project | Location | Industry | Reported status | Reported value (A$m) | Source |
+|---|---|---|---|---|---|
+| Chinchilla Battery | Brigalow | Energy | Complete | 150 | p. 4 |
+| Ulinda Park BESS | Hopeland | Energy | Recently completed | 150 | p. 4 |
+| Western Downs Green Power Hub - Battery | Chinchilla | Energy | Underway | 900 | p. 4 |
+| Brigalow Peaking Power Station | Brigalow | Energy | Underway | 1,000 | p. 4 |
+| Tuckeroo Battery | Hopeland | Energy | Approved | 850 | p. 4 |
+| Atlas Expansion Project | Wandoan | Resources | Recently completed | 494 | p. 9 |
+
+Source: [Western Downs Development Status Report 2026](https://www.wdrc.qld.gov.au/files/assets/public/v/1/business-amp-development/western-downs-development-status-report-2026-v7.pdf). Values are the proponent estimates reported in that document. They are not summed, because statuses differ and "approved" is not "built". Many other listed projects show "TBC" values. Jobs and site coordinates are not reported in a verifiable form, so they are left blank.
+
+## 8. Housing and workforce challenges
+
+The 2021 Census median weekly rent was A$240 (Queensland A$365), and median household income was A$1,374. These medians cover different populations. They are a historical baseline and cannot be used to measure current housing stress. The [Workforce Plan](https://www.wdrc.qld.gov.au/files/assets/public/v/1/business-amp-development/economic-development/regional-workforce-plan/wdrc-2506034-regional-workforce-plan_web-version6.pdf) (p. 4) reports a Deloitte (2021) estimate that the gap between local jobs and the local workforce would rise from 20% to 28% between 2020 and 2030. This is a third-party projection cited by Council and is not reproduced here.
+
+## 9. Economic development opportunities
+
+Each opportunity rests on descriptive evidence. None is a causal finding.
+
+**A. Local supplier and skills capability around energy and agriculture**
+- *Evidence:* Workplace LQs of agriculture 6.51, utilities 3.51 and mining 2.86. Multiple energy projects are reported as underway or approved (2026 report, p. 4).
+- *Economic mechanism:* Local purchasing of construction, maintenance and services keeps more project spending in the region and supports local firms.
+- *Potential opportunity:* A supplier-readiness and pre-qualification programme, timed to project phases.
+- *Risks:* Construction demand is temporary, and specialisation increases exposure to shocks in single sectors.
+- *Further investigation:* Proponent procurement plans, an ABS business-count baseline, and a survey of supplier capabilities.
+
+**B. Housing supply co-ordinated with workforce demand**
+- *Evidence:* Housing availability is named as a key constraint (Workforce Plan, p. 4). Net internal migration was -62 in 2024–25.
+- *Economic mechanism:* Without housing, employers cannot recruit, so labour demand leaks to non-resident workers.
+- *Potential opportunity:* Align housing-action delivery and worker accommodation with the timing of the project pipeline.
+- *Risks:* Over-building for transient construction peaks.
+- *Further investigation:* RTA bond and rent data, building approvals, and the share of non-resident workers.
+
+**C. Resident labour-force attachment**
+- *Evidence:* Resident employment grew by only 251 in 2011–2021 (shift-share residual -1,932). Participation in the Tara SA2 was lower than in the other three SA2s (2021 Census).
+- *Economic mechanism:* Raising local participation and retaining young people expands the labour supply without relying on in-migration.
+- *Potential opportunity:* Training and transport pathways in lower-participation areas, aligned with the Jobs & Skills pillar.
+- *Risks:* Low participation may reflect age structure rather than barriers to work.
+- *Further investigation:* Age-standardised participation, DEWR Small Area Labour Markets, and Jobs and Skills Australia vacancy data.
+
+## 10. Strategic alignment with Council priorities
+
+| Strategy 2023–2028 pillar (p. 5) | Evidence in this brief | Opportunity |
+|---|---|---|
+| Jobs & Skills | Participation, shift-share | C |
+| Liveability & Infrastructure | Rent baseline, Workforce Plan constraints | B |
+| Population | ERP and migration components | B, C |
+| Productivity & Innovation | Location quotients, project pipeline | A |
+| Sustainability & Resilience | HHI, sector exposure | A (risk) |
+
+The alignment is the author's interpretation, not a Council assessment. Source: [Economic Development Strategy 2023–2028](https://www.wdrc.qld.gov.au/files/assets/public/v/1/business-amp-development/economic-development/economic-development-strategy-document-ver-22.02.23.pdf).
+
+## 11. Methodology
+
+The brief uses the ABS 2021 Census DataPacks (GCP G01/G02/G04/G43/G46/G54, TSP T01/T34, WPP W09) on ASGS Edition 3 2021 geography. ERP comes from ABS Regional population 2024–25 (2025 LGA boundaries; the Western Downs area is unchanged).
+
+- LQ = (eᵢ/e)/(Eᵢ/E), with 19 classified ANZSIC divisions in both numerator and denominator.
+- HHI is the sum of squared shares.
+- Shift-share is the classic three-component decomposition on employed residents (TSP T34).
+
+All 460 published regional values were independently recalculated from the original archives and matched exactly (`scripts/audit_recalculate.py`).
+
+## 12. Data limitations
+
+- Census values describe August 2021, before the current energy construction phase.
+- Cells are randomly adjusted by the ABS, so totals can differ slightly between tables.
+- Workplace and resident employment are separate universes.
+- SA2s are not towns (Dalby lies inside the Wambo SA2).
+- Project values are proponent estimates.
+- Not yet included: business counts, SEIFA, RTA rents, official projections, ABS-consistent GRP and SALM unemployment.
+
+## 13. Official sources
+
+- ABS Census DataPacks 2021: https://www.abs.gov.au/census/find-census-data/datapacks
+- ABS Regional population 2024–25: https://www.abs.gov.au/statistics/people/population/regional-population/latest-release
+- ABS ASGS Edition 3 digital boundaries and Mesh Block counts 2021: https://www.abs.gov.au/statistics/standards/australian-statistical-geography-standard-asgs/edition-3-july-2021-june-2026/access-and-downloads/digital-boundary-files
+- WDRC Economic Development Strategy 2023–2028: https://www.wdrc.qld.gov.au/files/assets/public/v/1/business-amp-development/economic-development/economic-development-strategy-document-ver-22.02.23.pdf
+- WDRC Regional Workforce Plan 2025–2028: https://www.wdrc.qld.gov.au/files/assets/public/v/1/business-amp-development/economic-development/regional-workforce-plan/wdrc-2506034-regional-workforce-plan_web-version6.pdf
+- WDRC Development Status Report 2026: https://www.wdrc.qld.gov.au/files/assets/public/v/1/business-amp-development/western-downs-development-status-report-2026-v7.pdf

@@ -40,3 +40,14 @@ All published numbers derive from original ABS cells or the formulas in METHODOL
 | strategy.opportunity | authored interpretation | separate from official pillar name |
 
 The downloadable wide JSON contains industry histories and results. `indicators.csv` is a tidy selected headline subset; it is not a complete export of all JSON fields. Mesh Block CSV retains original Person and Dwelling fields. A missing year shows unavailable; it is never interpolated.
+
+## Added in the December 2026 audit
+
+| Field | Definition | Source |
+|---|---|---|
+| region.erp.erp2024 / erp2025 | Estimated resident population at 30 June (2025 preliminary) | ABS 3218.0 DS0002 |
+| region.erp.change / changePct | ERP change 2024–25 (persons, % as published to 1 dp) | DS0002 |
+| region.erp.naturalIncrease / netInternal / netOverseas | Components of 2024–25 change | DS0002 |
+| region.erp.series | ERP at 30 June by year; 2001–2025 for LGAs, 2024–2025 for Queensland | DS0004 Table 1 / DS0002 Table 8 |
+| region.participation / unemployment | ABS-published Census rates (G43, 1 dp); previously recomputed from G46 | GCP G43 |
+| indicators.csv metric `erp` | ERP series rows | DS0004 |

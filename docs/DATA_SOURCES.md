@@ -19,6 +19,8 @@ Original files were downloaded on 1 December 2026. See the machine-readable regi
 | [strategy.pdf](https://www.wdrc.qld.gov.au/files/assets/public/v/1/business-amp-development/economic-development/economic-development-strategy-document-ver-22.02.23.pdf) | WDRC | 2023–2028 | 8,006,755 |
 | [workforce.pdf](https://www.wdrc.qld.gov.au/files/assets/public/v/1/business-amp-development/economic-development/regional-workforce-plan/wdrc-2506034-regional-workforce-plan_web-version6.pdf) | WDRC | 2025–2028 | 7,096,500 |
 | [developments.pdf](https://www.wdrc.qld.gov.au/files/assets/public/v/1/business-amp-development/western-downs-development-status-report-2026-v7.pdf) | WDRC | 2026 | 1,110,391 |
+| [32180DS0002_2024-25.xlsx](https://www.abs.gov.au/statistics/people/population/regional-population/2024-25/32180DS0002_2024-25.xlsx) | ABS | ERP and components 2024–25 (released 31 March 2026; 2025 preliminary; 2025 LGA boundaries) | 118,342 |
+| [32180DS0004_2001-25.xlsx](https://www.abs.gov.au/statistics/people/population/regional-population/2024-25/32180DS0004_2001-25.xlsx) | ABS | ERP at 30 June 2001–2025, LGAs (same release) | 300,045 |
 
 ## Separate licences
 
@@ -42,3 +44,9 @@ Further requested sources remain an acquisition backlog; inclusion here does not
 - Council Local Housing Action Plan, Corporate Plan, Annual Reports, Communities Partnering Framework and detailed action plan.
 
 Use DATA_LIMITATIONS.md for the priority order and safe comparability requirements. No unavailable placeholder value is published as evidence.
+
+## Audit of currency and gaps (Claude, 1 December 2026)
+
+- Census 2021 DataPacks remain the latest Census release; the 2026 Census was held in August 2026 and its first results are not yet published.
+- ABS Regional population 2024–25 (released 31 March 2026) was the latest ERP release at audit time and has been incorporated.
+- Checked but not yet incorporated (each needs its own geography/vintage handling; none is substituted with modelled data): ABS Counts of Australian Businesses (8165.0), SEIFA 2021 (2033.0.55.001), DEWR Small Area Labour Markets, Jobs and Skills Australia vacancy data, RTA median rents, QGSO population projections, ABARES farm statistics, AEMO generation information. Reason: time-boxed first release; listed as priorities in PROJECT_STATUS.md.
