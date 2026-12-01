@@ -1,39 +1,209 @@
-import {useEffect,useRef,useState} from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import scrollama from 'scrollama'
-import type {Data,Geo,Language} from './types'
-import {translations} from './i18n/translations'
-import {region as config} from './config/region'
-import {HeroMap,PopulationTrend,Pyramid,IndustryBars} from './charts/Charts'
+import type { Data, Geo, Language } from './types'
+import { translations } from './i18n/translations'
+import { region as config } from './config/region'
+import { socialScale, statusStyle, type SocialKey } from './config/design'
+import { Figure, HeroDots, PopulationChart, Pyramid, Dumbbell, LqLollipop, HhiStrip, Waterfall, ResidualBars, CompareStrips, fmtNum } from './charts/Charts'
 import Observatory from './dashboard/Observatory'
-import LazyMap from './components/LazyMap'
-function App(){
- const [lang,setLang]=useState<Language>(()=>{try{return localStorage.getItem('wd-language')==='es'?'es':'en'}catch{return 'en'}}),[data,setData]=useState<Data|null>(null),[geo,setGeo]=useState<Geo|null>(null),[error,setError]=useState(false),[phase,setPhase]=useState(0),[layer,setLayer]=useState('income'),[basis,setBasis]=useState<'resident'|'workplace'>('workplace'),[sector,setSector]=useState('A')
- const story=useRef<HTMLDivElement>(null),t=translations[lang],locale=lang==='en'?'en-AU':'es-CO'
- const fmt=(v:number,d=0)=>v.toLocaleString(locale,{maximumFractionDigits:d})
- useEffect(()=>{document.documentElement.lang=lang==='en'?'en-AU':'es';document.title=`Western Downs: ${t.subtitle}`;try{localStorage.setItem('wd-language',lang)}catch{/* Storage is optional. */}},[lang,t.subtitle])
- useEffect(()=>{const controller=new AbortController();Promise.all(['/data/observatory.json','/data/regions.geojson'].map(u=>fetch(u,{signal:controller.signal}).then(r=>{if(!r.ok)throw Error(u);return r.json()}))).then(([d,g])=>{setData(d);setGeo(g)}).catch(e=>{if(e.name!=='AbortError')setError(true)});return()=>controller.abort()},[])
- // Sections render only after data arrive, so the browser cannot honour #anchors on first load.
- useEffect(()=>{if(data&&location.hash)document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView()},[data])
- useEffect(()=>{if(!data||!story.current)return;const scroller=scrollama();scroller.setup({step:'.territory-step',offset:0.6}).onStepEnter(({index})=>setPhase(index));const resize=()=>scroller.resize();window.addEventListener('resize',resize);return()=>{window.removeEventListener('resize',resize);scroller.destroy()}},[data])
- if(!data)return <main className="loading"><p>{error?t.error:t.loading}</p><a href={config.github}>GitHub</a></main>
- const wd=data.regions.find(r=>r.code===config.code)!,q=data.regions.find(r=>r.code==='3')!,s=wd.industries.find(i=>i.id===sector)!
- const caption=(tables:string,unit:string,geography='Western Downs · LGA 2021',period='2021')=><p className="caption"><a href={config.source}>ABS · {tables}</a> · {period} · {unit} · {geography} · {t.updated}: {new Date('2026-12-01T12:00:00+10:00').toLocaleDateString(locale)}</p>
- const heading=(index:number,title:string,desc:string)=><div className="section-heading"><p className="eyebrow">{t.chapters[index-1]}</p><h2>{title}</h2><p>{desc}</p></div>
- const map=(mode:'territory'|'population'|'social',p=2)=><LazyMap mode={mode} phase={p} lang={lang} layer={layer}/>
- return <><a className="skip" href="#content">{lang==='en'?'Skip to content':'Saltar al contenido'}</a><header className="site-header"><a href="#" className="wordmark">WD<span> / </span>{lang==='en'?'Economic Observatory':'Observatorio económico'}</a><nav aria-label={lang==='en'?'Main navigation':'Navegación principal'}><a href="#territory">{t.story}</a><a href="#observatory">{t.dashboard}</a><a href="#methodology">{t.sources}</a></nav><div className="languages" aria-label={lang==='en'?'Language':'Idioma'}>{(['en','es'] as Language[]).map(l=><button key={l} aria-pressed={lang===l} onClick={()=>setLang(l)}>{l.toUpperCase()}</button>)}</div></header>
- <main id="content"><section className="hero"><div className="hero-copy"><p className="eyebrow">{t.edition}</p><h1>{t.title}<em>{t.subtitle}</em></h1><p className="hero-dek">{t.dek}</p><div className="byline"><b>{config.author}</b><span>{t.authorRole}</span></div><div className="hero-actions"><a className="button gold" href="#observatory">{t.explore}</a><a href="#methodology">{t.method}</a></div><p className="hero-date">{t.updated} · {new Date('2026-12-01T12:00:00+10:00').toLocaleDateString(locale,{day:'numeric',month:'long',year:'numeric'})}</p></div><div className="hero-visual"><HeroMap geo={geo}/><div className="hero-map-caption">{lang==='en'?'A regional economy, in focus':'Una economía regional, en perspectiva'}<small>{lang==='en'?'Official boundary · abstract landscape illustration':'Límite oficial · ilustración abstracta del paisaje'}</small></div></div><div className="hero-bottom"><span>{t.scroll} <span className="scroll-mark">↓</span></span><a href={config.github}>GitHub</a><a href={config.portfolio}>{lang==='en'?'Portfolio':'Portafolio'}</a></div></section>
- <div className="snapshot">{[[fmt(wd.population),t.people],[fmt(data.geography.area),t.area],[fmt(wd.population/data.geography.area,2),t.density]].map(([v,l])=><div key={l}><strong>{v}</strong><span>{l}</span></div>)}<p>{t.census}<br/>ABS · LGA 37310<br/>{lang==='en'?'Observed Census counts':'Conteos censales observados'}</p></div>
- <section className="section" id="territory">{heading(1,t.territoryTitle,t.territoryText)}<div className="territory-story" ref={story}><div className="sticky-map">{map('territory',phase)}<p className="caption">ABS · ASGS Edition 3 · LGA/STE 2021 · OpenStreetMap</p></div><div className="territory-steps">{t.territorySteps.map((text,i)=><article className={`territory-step ${phase===i?'active':''}`} key={i}><span className="eyebrow">{t.territories[i]}</span><h3>{i===2?`${fmt(data.geography.area)} km²`:t.territories[i]}</h3><p>{text}</p></article>)}</div></div></section>
- <section className="section settlement" id="settlement">{heading(2,t.populationTitle,t.populationText)}{map('population')}<div className="dot-note"><span className="dot-symbol"/><p><b>{t.dotLegend}</b><br/>{t.dotCaveat}</p><strong>{fmt(data.mesh.population)}<small>{t.people}</small></strong></div><p className="caption">ABS · Mesh Block Counts 2021 · {fmt(data.mesh.dwellings)} {lang==='en'?'dwellings':'viviendas'} · {fmt(data.geography.meshblocks)} Mesh Blocks · {lang==='en'?'Difference from the LGA DataPack total (separately processed ABS outputs; not reconciled)':'Diferencia con el total LGA del DataPack (productos ABS procesados por separado; no se concilian)'}: {fmt(data.mesh.residual)}</p><a className="text-link" href="/data/meshblock-counts.csv" download>{t.download}</a></section>
- <section className="section" id="demography">{heading(3,t.demographicTitle,t.demographicText)}<div className="two-col"><div className="chart-card"><h3>{t.populationTrend}</h3><PopulationTrend region={wd} lang={lang}/>{caption('TSP T01',t.persons,'LGA 2021','2011–2021')}</div><div className="insight"><strong>+{fmt(wd.populationGrowth,1)}%</strong><p>{t.growth}</p><hr/><p>{lang==='en'?`From ${fmt(wd.history[0].population)} to ${fmt(wd.population)} usual residents. Census totals do not measure births, deaths or net migration separately.`:`De ${fmt(wd.history[0].population)} a ${fmt(wd.population)} residentes habituales. Los totales no separan nacimientos, muertes y migración neta.`}</p><hr/><strong>{fmt(wd.erp.erp2025)}</strong><p>{t.erp}</p><p>{t.erpText(fmt(wd.erp.change),fmt(wd.erp.changePct,1),fmt(wd.erp.naturalIncrease),fmt(wd.erp.netInternal),fmt(wd.erp.netOverseas))}</p><p className="caption"><a href="https://www.abs.gov.au/statistics/people/population/regional-population/latest-release">ABS · Regional population 2024–25 · 32180DS0002/DS0004</a></p></div></div><div className="two-col age-block"><div><h3>{t.ageTitle}</h3><p>{t.ageText}</p><div className="big-stat">{fmt(wd.dependency,1)}<small>{t.ratio}</small></div><p>{lang==='en'?`Queensland: ${fmt(q.dependency,1)}. Median age: Western Downs ${wd.medianAge}, Queensland ${q.medianAge}.`:`Queensland: ${fmt(q.dependency,1)}. Edad mediana: Western Downs ${wd.medianAge}, Queensland ${q.medianAge}.`}</p></div><div><Pyramid region={wd} lang={lang}/>{caption('G01/G04',t.persons)}</div></div></section>
- <section className="section social" id="social">{heading(4,t.socialTitle,t.socialText)}<label className="inline-filter">{t.layer}<select value={layer} onChange={e=>setLayer(e.target.value)}>{['income','rent','participation','unemployment'].map(k=><option key={k} value={k}>{t[k as 'income']}</option>)}</select></label>{map('social')}<p>{t.socialNote}</p>{caption('GCP G01/G02/G43', ['income','rent'].includes(layer)?t.aud:t.percent,'SA2 2021')}</section>
- <section className="section" id="economy">{heading(5,t.economyTitle,t.economyText)}<div className="segmented" aria-label={t.basis}>{(['workplace','resident'] as const).map(b=><button key={b} aria-pressed={b===basis} onClick={()=>setBasis(b)}>{t[b]}</button>)}</div><div className="two-col"><IndustryBars region={wd} lang={lang} basis={basis}/><aside className="insight"><strong>{fmt(basis==='workplace'?wd.workplaceTotal:wd.employed)}</strong><p>{t[basis]}</p><p>{t.employmentNote}</p><p className="caption">{t.classified}</p></aside></div>{caption(basis==='resident'?'GCP G54':'WPP W09',t.persons)}</section>
- <section className="section specialisation" id="specialisation">{heading(6,t.specialTitle,t.specialText)}<div className="two-col"><div><IndustryBars region={wd} lang={lang} basis={basis} lq/>{caption(basis==='resident'?'GCP G54':'WPP W09',t.lq,'Western Downs / Queensland')}</div><div className="insight"><p>{t.hhi}</p><strong>{fmt(basis==='resident'?wd.residentHHI:wd.workplaceHHI,3)}</strong><p>{t.classified}</p><div className="formula">LQ = (eᵢ / e) / (Eᵢ / E)<br/>HHI = Σ sᵢ²</div></div></div><div className="shift-panel"><h3>{t.shiftTitle}</h3><p>{t.shiftText}</p><label>{lang==='en'?'Industry':'Industria'}<select value={sector} onChange={e=>setSector(e.target.value)}>{wd.industries.map(i=><option key={i.id} value={i.id}>{lang==='en'?i.name:i.es}</option>)}</select></label><div className="shift-values">{(['state','mix','competitive','change'] as const).map((k,i)=><div key={k}><span>{[t.stateEffect,t.mixEffect,t.competitive,t.change][i]}</span><b className={s.shiftShare[k]<0?'negative':''}>{s.shiftShare[k]>0?'+':''}{fmt(s.shiftShare[k],1)}</b></div>)}</div>{caption('TSP T34',t.persons,'Western Downs / Queensland','2011–2021')}</div></section>
- <section className="section" id="investment">{heading(7,t.investmentTitle,t.investmentText)}<div className="project-grid">{data.projects.map(p=><article className="project" key={p.name}><span className={`project-status ${p.status==='Approved'?'approved':p.status==='Underway'?'underway':''}`}>{lang==='en'?p.status:({Complete:'Completado','Recently completed':'Completado recientemente',Underway:'En marcha',Approved:'Aprobado'} as Record<string,string>)[p.status]}</span><h3>{p.name}</h3><p>{p.location} · {lang==='en'?p.industry:p.industry==='Energy'?'Energía':'Recursos'}</p><strong>A${fmt(p.valueMillionAUD)}m</strong><small>{t.investment}</small><a href={`${p.source}#page=${p.page}`}>{t.viewSource} · p. {p.page}</a><p className="caption">2026 · {t.updated}: {p.checked}</p></article>)}</div><p className="data-definition">{t.projectNote}</p></section>
- <section className="section challenges" id="challenges">{heading(8,t.challengesTitle,t.challengesText)}<div className="two-col"><div className="big-stat">A${fmt(wd.rent)}<small>{t.rent} · 2021</small></div><div className="big-stat">A${fmt(wd.income)}<small>{t.income} · 2021</small></div></div><p>{t.housingNote}</p>{caption('GCP G02',t.aud)}<p className="caption"><a href={data.sources.find(s=>s.id==='workforce.pdf')?.original_url}>{lang==='en'?'Regional Workforce Plan 2025–2028, p. 4':'Plan laboral regional 2025–2028, p. 4'}</a></p></section>
- <section className="section" id="strategy">{heading(9,t.strategyTitle,t.strategyText)}<div className="strategy-table" role="table"><div role="row" className="strategy-row table-head"><b>{t.official}</b><b>{t.indicator}</b><b>{t.opportunity}</b></div>{data.strategy.map((p,i)=><div role="row" className="strategy-row" key={p.pillar}><div><b>{lang==='en'?p.pillar:p.es}</b><a href={`${p.source}#page=5`}>WDRC 2023–2028 · p. 5</a></div><span>{[t.participation,t.rent,t.people,t.lq,t.hhi][i]}</span><p>{lang==='en'?p.opportunity:p.opportunityEs}</p></div>)}</div></section>
- <section className="section opportunities" id="opportunities">{heading(10,t.opportunityTitle,t.opportunityText)}<div className="opportunity-grid">{t.opportunities.map(([title,evidence,risk],i)=><article key={title}><span className="opportunity-icon">{['◉','⌂','◌'][i]}</span><h3>{title}</h3><p>{evidence}</p><p className="risk">{risk}</p><a href={i===1?data.sources.find(s=>s.id==='workforce.pdf')?.original_url:config.source}>{i===1?'WDRC · Workforce Plan · p. 4':'ABS · GCP G54 / WPP W09'}</a></article>)}</div></section>
- <Observatory data={data} lang={lang}/>
- <section className="section methodology" id="methodology"><p className="eyebrow">{t.method}</p><h2>{t.methodologyTitle}</h2><p>{t.methodologyText}</p><div className="method-grid">{t.methods.map(([title,body])=><details key={title}><summary>{title}</summary><p>{body}</p></details>)}</div><div className="actions"><a href={`${config.github}/blob/main/docs/METHODOLOGY.md`}>{t.fullMethods}</a><a href="/data/sources.json" download>{t.downloadSources}</a><a href="/data/regions.geojson" download>GeoJSON · LGA 2021</a></div><h3>{t.sources}</h3><ul className="source-list">{data.sources.map(s=><li key={s.id}><a href={s.original_url}>{s.institution} · {s.name}</a><small>{s.reference_period} · {s.license}</small></li>)}</ul><div className="pending"><h3>{t.pendingTitle}</h3><p>{t.pendingText}</p></div></section></main><footer><p>{t.independent}</p><div><a href={config.portfolio}>{config.author}</a><a href={config.github}>GitHub</a><span>Code: MIT · ABS data: CC BY 4.0</span></div></footer></>
+import { Header, ChapterHead, Takeaways, Share, Footer, useActiveChapter, useReveal, Boundary } from './components/Editorial'
+
+// MapLibre (~1 MB) loads only when the atlas approaches the viewport.
+const AtlasMap = lazy(() => import('./maps/AtlasMap'))
+const ATLAS_IDS: Record<number, string> = { 0: 'territory', 4: 'settlement', 6: 'social' }
+const ATLAS_HEAD: Record<number, number> = { 0: 0, 4: 1, 6: 2 }
+const DATE = new Date('2026-12-01T12:00:00+10:00')
+
+function App() {
+  const [lang, setLang] = useState<Language>(() => { try { return localStorage.getItem('wd-language') === 'es' ? 'es' : 'en' } catch { return 'en' } })
+  const [data, setData] = useState<Data | null>(null), [geo, setGeo] = useState<Geo | null>(null), [dots, setDots] = useState<Geo | null>(null), [error, setError] = useState(false)
+  const [step, setStep] = useState(0), [layer, setLayer] = useState<SocialKey>('income'), [mapOn, setMapOn] = useState(false)
+  const t = translations[lang], n = (v: number, d = 0) => fmtNum(lang, v, d), locale = lang === 'en' ? 'en-AU' : 'es-CO'
+  const active = useActiveChapter(!!data); useReveal(!!data)
+
+  useEffect(() => { document.documentElement.lang = lang === 'en' ? 'en-AU' : 'es'; document.title = `Western Downs: ${t.subtitle}`; try { localStorage.setItem('wd-language', lang) } catch { /* storage optional */ } }, [lang, t.subtitle])
+  useEffect(() => {
+    const c = new AbortController(), get = (u: string) => fetch(u, { signal: c.signal }).then(r => { if (!r.ok) throw Error(u); return r.json() })
+    Promise.all([get('/data/observatory.json'), get('/data/regions.geojson')]).then(([d, g]) => { setData(d); setGeo(g); get('/data/population-dots.geojson').then(setDots).catch(() => {}) }).catch(e => { if (e.name !== 'AbortError') setError(true) })
+    return () => c.abort()
+  }, [])
+  // Sections render after data arrive, so honour #anchors once they exist.
+  // Jump instantly, then again once web fonts have loaded and shifted the layout.
+  useEffect(() => {
+    if (!data || !location.hash) return
+    const id = decodeURIComponent(location.hash.slice(1)); if (['territory', 'settlement', 'social'].includes(id)) setMapOn(true)
+    const go = () => document.getElementById(id)?.scrollIntoView({ behavior: 'instant' as ScrollBehavior })
+    requestAnimationFrame(go); document.fonts?.ready.then(() => requestAnimationFrame(go))
+  }, [data])
+  useEffect(() => {
+    if (!data) return
+    const s = scrollama(); s.setup({ step: '.atlas-step', offset: 0.62 }).onStepEnter(({ index }) => setStep(index))
+    const near = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { setMapOn(true); near.disconnect() } }, { rootMargin: '600px' })
+    const atlas = document.getElementById('atlas'); if (atlas) near.observe(atlas)
+    const r = () => s.resize(); addEventListener('resize', r)
+    return () => { removeEventListener('resize', r); s.destroy(); near.disconnect() }
+  }, [data])
+
+  if (!data) return <main className="loading"><p>{error ? t.error : t.loading}</p><a href={config.github}>GitHub</a></main>
+
+  const wd = data.regions.find(r => r.code === config.code)!, q = data.regions.find(r => r.code === '3')!, ch = t.chapters
+  const ss = (k: 'state' | 'mix' | 'competitive' | 'change') => wd.industries.reduce((s, i) => s + i.shiftShare[k], 0)
+  const signed = (v: number) => (v > 0 ? '+' : v < 0 ? '−' : '') + n(Math.abs(v))
+  const ind = Object.fromEntries(wd.industries.map(i => [i.id, i]))
+  const cats = data.mesh.byCategory, pct = (v: number) => n(100 * v / data.mesh.population, 1)
+  const otherCats = data.mesh.population - cats.Residential - cats['Primary Production']
+  const values = data.projects.map(p => p.valueMillionAUD as number), statusCount = Object.fromEntries(t.statusOrder.map(s => [s, data.projects.filter(p => p.status === s).length]))
+  const done = (statusCount.Complete || 0) + (statusCount['Recently completed'] || 0)
+  const titles = Object.fromEntries([...ch.map(c => [c.id, c.kicker]), ['observatory', t.dashboard], ['methodology', t.methodologyKicker]])
+  const src = (label: string, href = config.source) => <><a href={href}>{label}</a> · {t.updated} {DATE.toLocaleDateString(locale)}</>
+  const s6 = socialScale[layer], unitFmt = (v: number) => s6.unit === 'aud' ? `A$${n(v)}` : `${n(v)}%`
+  const share = <Share lang={lang} url={config.site} title={`Western Downs: ${t.subtitle}`} />
+
+  return <>
+    <a className="skip" href="#content">{t.skip}</a>
+    <Header lang={lang} setLang={setLang} active={active} titles={titles} />
+    <main id="content">
+      <section className="hero" id="top">
+        <div className="hero-copy">
+          <p className="kicker light">{t.edition}</p>
+          <h1>{t.title}<em>{t.subtitle}</em></h1>
+          <p className="hero-dek">{t.dek}</p>
+          <p className="byline"><b>{config.author}</b> · {t.authorRole}<br /><span>{t.updated} {DATE.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })}</span></p>
+          <div className="hero-actions"><a className="button primary" href="#observatory">{t.explore}</a><a className="text-link light" href="/brief">{t.brief}</a><a className="text-link light" href="#methodology">{t.method}</a></div>
+        </div>
+        <figure className="hero-figure"><HeroDots boundary={geo} dots={dots} /><figcaption>{t.heroMapNote}</figcaption></figure>
+        <a className="scroll-cue" href="#findings"><span>{t.scroll}</span><i aria-hidden="true" /></a>
+      </section>
+
+      <section className="findings" id="findings">
+        <div className="findings-inner">
+          <p className="kicker">{t.keyKicker}</p><h2 className="reveal">{t.keyTitle}</h2>
+          <ol className="findings-list">
+            {[[n(wd.erp.erp2025), t.key[0](n(wd.erp.erp2025), n(wd.erp.changePct, 1), n(q.erp.changePct, 1))],
+              [`${pct(cats.Residential)}%`, t.key[1](pct(cats.Residential), pct(cats['Primary Production']))],
+              [`${n(ind.A.workplaceLQ, 2)}×`, t.key[2](n(ind.A.workplaceLQ, 2))],
+              [signed(ss('change')), t.key[3](signed(ss('change')), signed(ss('state') + ss('mix')))],
+              [`${done}/${values.length}`, t.key[4](n(Math.min(...values)), n(Math.max(...values)), String(done), String(values.length))]].map(([big, text], i) =>
+              <li key={i} className="reveal"><span className="finding-n">{String(i + 1).padStart(2, '0')}</span><strong>{big}</strong><p>{text}</p></li>)}
+          </ol>
+          {share}
+        </div>
+      </section>
+
+      <section className="atlas" id="atlas" aria-label={t.atlas.region}>
+        <div className="atlas-sticky">
+          {mapOn ? <Boundary fallback={<div className="atlas-map"><p className="map-error">{t.atlas.mapError}</p></div>}><Suspense fallback={<div className="atlas-map" />}><AtlasMap step={step} lang={lang} layer={layer} /></Suspense></Boundary> : <div className="atlas-map" />}
+          <div className="map-legend" aria-live="polite">
+            {step === 4 && <p><span className="lg-dot" />{t.atlas.legendDots}</p>}
+            {step === 5 && <ul>{([['Residential', cats.Residential, 'res'], ['Primary Production', cats['Primary Production'], 'pp'], ['Other', otherCats, 'oth']] as const).map(([k, v, c]) => <li key={k}><span className={`lg-dot ${c}`} />{t.atlas.legendCats[k]} · <b>{n(v)}</b> ({pct(v)}%)</li>)}</ul>}
+            {step === 6 && <><p className="lg-title">{t[layer]} · 2021</p><div className="lg-classes">{s6.colors.map((c, i) => <span key={c} style={{ background: c, color: i > 1 ? '#fff' : undefined }}>{i === 0 ? `< ${unitFmt(s6.breaks[0])}` : i === 3 ? `≥ ${unitFmt(s6.breaks[2])}` : `${unitFmt(s6.breaks[i - 1])}–${unitFmt(s6.breaks[i])}`}</span>)}</div><p className="lg-note">{t.atlas.dalbyNote}</p></>}
+            <p className="map-source">{t.atlas.mapSource}</p>
+          </div>
+        </div>
+        <div className="atlas-steps">{t.atlas.steps.map(([title, text], i) => <article key={i} className={`atlas-step ${step === i ? 'is-active' : ''}`} id={ATLAS_IDS[i]}>
+          <div className="step-card">
+            {i in ATLAS_HEAD && <><p className="kicker"><span className="kicker-n">{String(ATLAS_HEAD[i] + 1).padStart(2, '0')}</span>{ch[ATLAS_HEAD[i]].kicker}</p><h2>{ch[ATLAS_HEAD[i]].question}</h2></>}
+            {!(i in ATLAS_HEAD && ch[ATLAS_HEAD[i]].kicker === title) && <h3>{title}</h3>}<p>{text}</p>
+            {i === 6 && <label className="inline-select">{t.atlas.layer}<select value={layer} onChange={e => setLayer(e.target.value as SocialKey)}>{(['income', 'rent', 'participation', 'unemployment'] as SocialKey[]).map(k => <option key={k} value={k}>{t[k]}</option>)}</select></label>}
+          </div>
+        </article>)}</div>
+      </section>
+
+      <section className="chapter tone-ivory" id="demography">
+        <ChapterHead n={4} ch={ch[3]} lang={lang} />
+        <div className="grid-2">
+          <Figure title={t.erpLine} source={<>{src('ABS Regional population 2024–25', config.erpSource)} · ABS TSP T01</>} table={{ label: t.viewData, head: [lang === 'en' ? 'Year' : 'Año', t.erpLine, t.censusCount], rows: Object.entries(wd.erp.series).map(([y, v]) => { const c = wd.history.find(h => h.year === +y); return [y, n(v), c ? n(c.population) : '—'] }) }}><PopulationChart region={wd} lang={lang} /></Figure>
+          <Figure title={t.pyramidTitle} note={t.pyramidNote} source={src('ABS GCP G04 · 2021')}><Pyramid region={wd} state={q} lang={lang} /></Figure>
+        </div>
+        <div className="metric-row reveal">
+          <div className="metric"><span>{t.erp}</span><strong>{n(wd.erp.erp2025)}</strong><small>{signed(wd.erp.change)} · {n(wd.erp.changePct, 1)}% · 2024–25</small></div>
+          <div className="metric"><span>{t.censusCount} · 2021</span><strong>{n(wd.population)}</strong><small>+{n(wd.populationGrowth, 1)}% · 2011–2021</small></div>
+          <div className="metric"><span>{t.dependency}</span><strong>{n(wd.dependency, 1)}</strong><small>{t.dependencyNote(n(wd.dependency, 1), n(q.dependency, 1), String(wd.medianAge), String(q.medianAge))}</small></div>
+        </div>
+        <Takeaways ch={ch[3]} lang={lang} finding={ch[3].finding(n(wd.erp.erp2025), n(wd.erp.changePct, 1), signed(wd.erp.naturalIncrease), n(Math.abs(wd.erp.netInternal)), signed(wd.erp.netOverseas))} />
+      </section>
+
+      <section className="chapter tone-paper" id="economy">
+        <ChapterHead n={5} ch={ch[4]} lang={lang} />
+        <Figure className="wide" title={t.dumbbellTitle} note={t.classified} source={src('ABS GCP G54 · WPP W09 · 2021')} table={{ label: t.viewData, head: [lang === 'en' ? 'Industry' : 'Industria', t.resident, t.workplace], rows: wd.industries.map(s => [lang === 'en' ? s.name : s.es, n(s.resident), n(s.workplace)]) }}><Dumbbell region={wd} lang={lang} /></Figure>
+        <Figure className="wide" title={t.compareTitle} note={t.rateDefinition} source={src('ABS GCP G43 · 2021; ABS Regional population 2024–25')}>
+          <CompareStrips regions={data.regions} lang={lang} focus={config.code} metrics={[
+            { key: 'participation', label: t.participation, get: r => r.participation, unit: 'pct' },
+            { key: 'unemployment', label: t.unemployment, get: r => r.unemployment, unit: 'pct' },
+            { key: 'erp', label: `${t.erpLine} · 2024–25`, get: r => r.erp.changePct, unit: 'pct' },
+          ]} />
+        </Figure>
+        <Takeaways ch={ch[4]} lang={lang} finding={ch[4].finding(n(wd.workplaceTotal), n(wd.employed), n(ind.B.workplace), n(ind.B.resident))} />
+      </section>
+
+      <section className="chapter tone-ivory" id="specialisation">
+        <ChapterHead n={6} ch={ch[5]} lang={lang} />
+        <div className="grid-2 wide-left">
+          <Figure title={t.lqTitle} note={t.lqNote} source={src('ABS WPP W09 · 2021 · Western Downs / Queensland')} table={{ label: t.viewData, head: [lang === 'en' ? 'Industry' : 'Industria', `LQ · ${t.workplace}`, `LQ · ${t.resident}`], rows: wd.industries.map(s => [lang === 'en' ? s.name : s.es, n(s.workplaceLQ, 2), n(s.residentLQ, 2)]) }}><LqLollipop region={wd} lang={lang} /></Figure>
+          <Figure title={t.hhi} note={t.hhiNote} source={src('ABS WPP W09 · 2021')}><HhiStrip regions={data.regions} lang={lang} focus={config.code} /><div className="formula">LQ = (eᵢ / e) ÷ (Eᵢ / E)<br />HHI = Σ sᵢ²</div></Figure>
+        </div>
+        <Takeaways ch={ch[5]} lang={lang} finding={ch[5].finding(n(ind.A.workplaceLQ, 2), n(ind.D.workplaceLQ, 2), n(ind.B.workplaceLQ, 2))} />
+      </section>
+
+      <section className="chapter tone-dark" id="change">
+        <ChapterHead n={7} ch={ch[6]} lang={lang} />
+        <div className="grid-2">
+          <Figure title={t.waterfallTitle} note={t.axisNote} source={src('ABS TSP T34 · 2011–2021 · Western Downs / Queensland')}><Waterfall region={wd} lang={lang} /></Figure>
+          <Figure title={t.residualTitle} source={src('ABS TSP T34 · 2011–2021')}><ResidualBars region={wd} lang={lang} /></Figure>
+        </div>
+        <Takeaways ch={ch[6]} lang={lang} finding={ch[6].finding(signed(ss('change')), signed(ss('state')), signed(ss('mix')), signed(ss('competitive')))} />
+      </section>
+
+      <section className="chapter tone-paper" id="investment">
+        <ChapterHead n={8} ch={ch[7]} lang={lang} />
+        <div className="lanes">{t.statusOrder.map(s => <div className="lane reveal" key={s}>
+          <p className="lane-head" style={{ color: statusStyle[s].color }}><span aria-hidden="true">{statusStyle[s].glyph}</span> {t.status[s]} <b>{statusCount[s] || 0}</b></p>
+          {data.projects.filter(p => p.status === s).map(p => <article className="project" key={p.name}>
+            <h3>{p.name}</h3><p className="project-meta">{p.location} · {t.industry[p.industry]}</p>
+            <div className="value-bar"><i style={{ width: `${(p.valueMillionAUD / Math.max(...values)) * 100}%`, background: statusStyle[s].color }} /></div>
+            <p className="project-value"><strong>A${n(p.valueMillionAUD)}m</strong> <small>{t.investment}</small></p>
+            <a className="source-link" href={`${p.source}#page=${p.page}`}>{t.viewSource} · Development Status Report 2026, p. {p.page}</a>
+          </article>)}
+        </div>)}</div>
+        <p className="note">{t.notSummed}</p>
+        <Takeaways ch={ch[7]} lang={lang} finding={ch[7].finding(String(values.length), n(Math.min(...values)), n(Math.max(...values)), t.statusMix(statusCount))} />
+      </section>
+
+      <section className="chapter tone-ivory" id="challenges">
+        <ChapterHead n={9} ch={ch[8]} lang={lang} />
+        <Figure className="wide" title={t.compareTitle} note={t.housingNote} source={src('ABS GCP G02 · 2021')}>
+          <CompareStrips regions={data.regions} lang={lang} focus={config.code} metrics={[
+            { key: 'income', label: t.income, get: r => r.income, unit: 'aud' },
+            { key: 'rent', label: t.rent, get: r => r.rent, unit: 'aud' },
+          ]} />
+        </Figure>
+        <blockquote className="pull-quote reveal"><p>“{t.quote}”</p><cite><a href={data.sources.find(s => s.id === 'workforce.pdf')?.original_url + '#page=4'}>{t.quoteSource}</a></cite></blockquote>
+        <Takeaways ch={ch[8]} lang={lang} finding={ch[8].finding(n(wd.income), n(wd.rent), n(q.income), n(q.rent))} />
+      </section>
+
+      <section className="chapter tone-paper" id="opportunities">
+        <ChapterHead n={10} ch={ch[9]} lang={lang} />
+        <div className="opps">{t.opp.map((o, i) => <article className="opp reveal" key={o.title}><p className="opp-n">{String.fromCharCode(65 + i)}</p><h3>{o.title}</h3>
+          <dl>{[o.evidence, o.mechanism, o.opportunity, o.risk, o.next].map((v, j) => <div key={j}><dt>{t.chain[j]}</dt><dd>{v}</dd></div>)}</dl></article>)}</div>
+        <div className="strategy reveal"><h3>{t.strategyTitle}</h3><p className="note">{t.strategyNote}</p>
+          <div className="table-scroll"><table><thead><tr><th scope="col">{t.official}</th><th scope="col">{t.indicator}</th><th scope="col">{t.opportunity}</th></tr></thead>
+            <tbody>{data.strategy.map((p, i) => <tr key={p.pillar}><th scope="row">{lang === 'en' ? p.pillar : p.es}<a href={`${p.source}#page=5`}>WDRC 2023–2028 · p. 5</a></th><td>{t.pillarIndicators[i]}</td><td>{lang === 'en' ? p.opportunity : p.opportunityEs}</td></tr>)}</tbody></table></div>
+        </div>
+        <div className="brief-cta reveal"><div><p className="kicker">{t.brief}</p><p>Western Downs Regional Economic Development — Independent Economic Intelligence Brief</p></div><div className="cta-links"><a className="button primary" href="/brief">{t.brief}</a><a className="text-link" href="/western-downs-economic-intelligence-brief.pdf">{t.briefPdf}</a></div></div>
+      </section>
+
+      <Observatory data={data} geo={geo} lang={lang} />
+
+      <section className="chapter tone-ivory methodology" id="methodology">
+        <header className="chapter-head"><p className="kicker">{t.methodologyKicker}</p><h2>{t.methodologyTitle}</h2><p className="lede">{t.methodologyText}</p></header>
+        <div className="method-grid">{t.methods.map(([title, body]) => <details key={title}><summary>{title}</summary><p>{body}</p></details>)}</div>
+        <div className="link-row"><a href={`${config.github}/blob/main/docs/METHODOLOGY.md`}>{t.fullMethods}</a><a href={`${config.github}/blob/main/docs/CLAIM_AUDIT.csv`}>{t.claimAudit}</a><a href="/brief">{t.brief}</a><a href="/data/sources.json" download>{t.downloadSources}</a></div>
+        <h3>{t.sources}</h3>
+        <ul className="source-list">{data.sources.map(s => <li key={s.id}><a href={s.original_url}>{s.institution} · {s.name}</a><small>{s.reference_period} · {s.license}</small></li>)}</ul>
+        <div className="about"><h3>{t.aboutTitle}</h3><p>{t.aboutText}</p><p><a href={config.portfolio}>{t.portfolio}</a> · <a href={config.github}>GitHub</a></p>{share}</div>
+      </section>
+    </main>
+    <Footer lang={lang} />
+  </>
 }
 export default App
