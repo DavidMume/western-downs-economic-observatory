@@ -1,4 +1,14 @@
 {
+  "byCategory": {
+    "Commercial": 283,
+    "Education": 93,
+    "Hospital/Medical": 149,
+    "Industrial": 24,
+    "Other": 76,
+    "Parkland": 34,
+    "Primary Production": 9681,
+    "Residential": 23478
+  },
   "population": 33818,
   "dwellings": 16140,
   "dots": 1960,

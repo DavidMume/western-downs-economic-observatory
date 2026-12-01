@@ -21,11 +21,11 @@ def main():
     p=Point(rng.uniform(minx,maxx),rng.uniform(miny,maxy))
     if r.geometry.contains(p) and original.loc[r.MB_CODE21].contains(Point(*transform.transform(p.x,p.y))):break
    else:raise ValueError('Sampling failed')
-   points.append({'geometry':p,'people':weight,'mb':r.MB_CODE21})
+   points.append({'geometry':p,'people':weight,'mb':r.MB_CODE21,'cat':r.MB_CAT21})
  dots=gpd.GeoDataFrame(points,crs=3577).to_crs(4326)
  assert dots.people.sum()==mb.Person.sum()
  (ROOT/'public/data/population-dots.geojson').write_text(dots.to_json(drop_id=True))
- stats=dict(population=int(mb.Person.sum()),dwellings=int(mb.Dwelling.sum()),dots=len(dots),seed=37310,peoplePerDot=20,residual=int(mb.Person.sum())-int(next(r for r in json.loads((ROOT/'data/processed/regions.json').read_text()) if r['code']=='LGA37310')['population']))
+ stats=dict(byCategory={k:int(v) for k,v in mb.groupby('MB_CAT21').Person.sum().items() if v},population=int(mb.Person.sum()),dwellings=int(mb.Dwelling.sum()),dots=len(dots),seed=37310,peoplePerDot=20,residual=int(mb.Person.sum())-int(next(r for r in json.loads((ROOT/'data/processed/regions.json').read_text()) if r['code']=='LGA37310')['population']))
  (ROOT/'public/data/mesh-summary.json').write_text(json.dumps(stats,indent=2))
  mb.drop(columns='geometry').to_csv(ROOT/'public/data/meshblock-counts.csv',index=False)
  print(stats)

@@ -4,8 +4,10 @@ import geopandas as gpd,pandas as pd,numpy as np,json
 from shapely.geometry import Point,mapping
 from process_data import table
 ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/'public/data';OUT.mkdir(exist_ok=True)
-def write(g,name,tolerance):
+def write(g,name,tolerance,grid=None):
  g=g[g.geometry.notna() & ~g.geometry.is_empty].copy();g.geometry=g.geometry.make_valid();g=g.to_crs(3577);g.geometry=g.geometry.simplify(tolerance,preserve_topology=True);g=g.to_crs(4326);g.geometry=g.geometry.make_valid()
+ # Context-only layers can be snapped to a coarser grid (degrees) to cut download size; statistical layers are not.
+ if grid:g.geometry=g.geometry.set_precision(grid).make_valid();g=g[~g.geometry.is_empty]
  assert g.geometry.is_valid.all()
  (OUT/name).write_text(g.to_json(drop_id=True))
 def main():
@@ -14,7 +16,7 @@ def main():
  comparisons=lga[lga.LGA_CODE21.isin(['37310','36910','34860','36630'])][['LGA_CODE21','LGA_NAME21','AREASQKM21','geometry']]
  write(comparisons,'regions.geojson',250)
  states=gpd.read_file(ROOT/'data/raw/STE_2021_AUST_GDA2020_SHP.zip')[['STE_CODE21','STE_NAME21','geometry']]
- write(states,'australia.geojson',3500)
+ write(states,'australia.geojson',6000,grid=0.01)
  sa=gpd.read_file(ROOT/'data/raw/SA2_2021_AUST_GDA2020_SHP.zip',bbox=tuple(wd.total_bounds))
  sa=sa[sa.geometry.representative_point().within(region)].copy()
  print('SA2',sa.SA2_NAME21.tolist(),flush=True)
