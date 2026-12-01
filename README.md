@@ -2,6 +2,10 @@
 
 **An independent, bilingual investigation of regional Queensland by Juan David Muñoz Mendivelso — Economist & Data Scientist.**
 
+**Live:** https://western-downs-economic-observatory.pages.dev · **Brief:** [web](https://western-downs-economic-observatory.pages.dev/brief) · [PDF](https://western-downs-economic-observatory.pages.dev/western-downs-economic-intelligence-brief.pdf) · **Audit:** [CLAUDE_AUDIT](docs/CLAUDE_AUDIT.md) · [claim inventory](docs/CLAIM_AUDIT.csv) · [independent recalculation](docs/INDEPENDENT_RECALCULATION.md)
+
+> This is an independent research and portfolio project. It is not affiliated with, endorsed by, or commissioned by Western Downs Regional Council.
+
 An editorial scrollytelling experience and a standalone economic observatory built from original ABS data and page-linked public documents. English is the default; Spanish is available without reloading. This is independent research, not an official or commissioned Council product.
 
 ![Real application — desktop](docs/screenshots/desktop-en.jpg)
@@ -18,13 +22,16 @@ An editorial scrollytelling experience and a standalone economic observatory bui
 - Independent region/period/indicator comparisons; CSV downloads; source register; printable English Economic Development Brief.
 - Centralised EN/ES translations, saved preference, localised values, reduced motion, keyboard controls and mobile layout.
 
-This is a **first public research release**, not the complete long-term research programme. Current ERP, businesses, RTA series, SEIFA, GRP, project-coordinate mapping and local NLP are pending. See [project status](docs/PROJECT_STATUS.md) and [limitations](docs/DATA_LIMITATIONS.md).
+- ABS Estimated Resident Population 2001–2025 and 2024–25 components, shown separately from Census counts.
+- Independent recalculation of all 460 published regional values from raw ABS archives (`npm run audit:recalculate`), official-value tests and Playwright browser tests.
+
+This is a **first public research release**, not the complete long-term research programme. Business counts, RTA series, SEIFA, ABS-consistent GRP, SALM, projections, project-coordinate mapping and local NLP are pending. See [project status](docs/PROJECT_STATUS.md) and [limitations](docs/DATA_LIMITATIONS.md).
 
 ## Evidence at a glance
 
-Western Downs recorded **33,843** usual residents in 2021, versus **31,591** in 2011 (+7.1%). Agriculture had **2,732** workplace employed people and a classified-employment **LQ of 6.51** relative to Queensland. These Census measures describe structure and specialisation; they are not current population, productivity or causal estimates.
+Western Downs recorded **33,843** usual residents in the 2021 Census, versus **31,591** in 2011 (+7.1%). The ABS estimates **35,452** residents at 30 June 2025 (ERP, preliminary; +0.6% in 2024–25). Agriculture had **2,732** workplace employed people and a classified-employment **LQ of 6.51** relative to Queensland. These Census measures describe structure and specialisation; they are not current population, productivity or causal estimates.
 
-Source: original ABS 2021 GCP/TSP/WPP archives. [Methods](docs/METHODOLOGY.md) · [Source register](data/metadata/sources.json) · [Economic findings](docs/ECONOMIC_FINDINGS.md).
+Source: original ABS 2021 GCP/TSP/WPP archives and ABS Regional population 2024–25. [Methods](docs/METHODOLOGY.md) · [Source register](data/metadata/sources.json) · [Economic findings](docs/ECONOMIC_FINDINGS.md).
 
 ## Run locally
 
@@ -41,6 +48,8 @@ npm run lint
 npm test
 npm run validate:data
 npm run build
+npm run test:e2e        # Playwright, uses installed Chrome
+npm run audit:recalculate  # needs raw archives
 ```
 
 The committed public data are sufficient to build the website without downloading national archives. To reproduce the analysis, use the Python sequence in [DEPLOYMENT.md](docs/DEPLOYMENT.md). Raw archives and local Parquet intermediates are ignored; original source URLs and SHA-256 hashes are tracked. `requirements-lock.txt` records the tested Python environment. No backend, commercial map key, local computer or language model is required by the published site.
