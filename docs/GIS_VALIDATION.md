@@ -21,3 +21,10 @@ Points are uniform within each block. 181 Primary Production blocks hold 9,681 r
 ## Density versus absolute counts
 
 The dot map shows absolute counts; dot size encodes only the remainder weight. The SA2 choropleth shows rates and medians, not counts. Density (persons/km²) is published only as a single LGA figure, so no colour scale exaggerates differences in density.
+
+## Phase 2 additions (December 2026)
+
+- Basemap: OpenFreeMap vector tiles (OpenMapTiles schema, © OpenStreetMap contributors), custom muted style; ABS layers drawn above it. Town labels are OSM place points, not ABS geography.
+- Dots now carry their Mesh Block `MB_CAT21`. Positions and weights are identical to the audited file, checked coordinate by coordinate. Residents by category: Residential 23,478 (69.4%), Primary Production 9,681 (28.6%), others 659 (1.9%), out of 33,818. This is a land-use category of the block, not an ABS urban/rural (Section of State) classification.
+- Context layer `australia.geojson` is simplified to a 0.01° grid (about 1 km) and is used only for display. Statistical layers are unchanged (SHA-256 identical).
+- Neighbour labels and SA2 value labels sit at polygon centroids of the official shapes.

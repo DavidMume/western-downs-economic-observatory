@@ -49,3 +49,20 @@ All 54 inventoried claims are in `docs/CLAIM_AUDIT.csv`:
 - 3 removed or superseded
 
 No reference was fabricated, and every cited page was opened and its text checked. The audit does not certify narrative text outside that inventory beyond the reading described here.
+
+## Phase 2 (redesign, 1–2 December 2026)
+
+Scope: design and UX only; data, formulas and audited conclusions unchanged (independent recalculation 460/460 after the redesign). Issues found and fixed during the phase:
+
+| ID | Severity | Issue | Fix | Regression test |
+|---|---|---|---|---|
+| B-01 | HIGH | Interrupting a padded `flyTo`/`fitBounds` produced NaN coordinates; the throw inside a React effect unmounted the whole page | Padding set once; animations stopped before a new one; camera wrapped; error boundary around the map | Playwright atlas-step test (no page errors) |
+| B-02 | HIGH | Map canvas collapsed to zero height: MapLibre's `.maplibregl-map{position:relative}` overrode the layout | Higher-specificity absolute positioning | Atlas canvas visible test |
+| B-03 | MEDIUM | Deep links into the atlas landed off-target after web-font loading shifted the layout | Instant scroll, repeated after `document.fonts.ready` | Anchor test |
+| B-04 | MEDIUM | Author's own draft copy (before publication) contained four inaccurate statements: incomes and rents "lower than neighbours" (actually between them); "most projects not yet operating" (3 of 6); a miscounted status breakdown; "bordered by" three councils (seven share the border) | All rewritten from computed values and checked by assertions | Claims C055–C066; Vitest EN/ES figure parity |
+| B-05 | MEDIUM | First pyramid draft dropped the 90+ bands | Bands from 85 upward merged into "85+" | Visual review |
+| B-06 | MEDIUM | WCAG contrast: gold text 4.4:1, terracotta text 3.3:1, gold on alternate card 4.2:1 | Text tokens darkened (≥ 5.4:1) | Lighthouse accessibility 97 |
+| B-07 | LOW | Brief renderer emitted empty `<ul>` elements | Renderer fixed | Playwright `ul:empty` check |
+| B-08 | LOW | Tablet layout let the step card cover the towns | Rising-card layout below 1000 px | 768 px visual review |
+
+Custom domain: **not configured**. See DEPLOYMENT.md, "Custom domain (pending)".

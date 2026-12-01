@@ -2,7 +2,7 @@
 
 **An independent, bilingual investigation of regional Queensland by Juan David Muñoz Mendivelso — Economist & Data Scientist.**
 
-**Live:** https://western-downs-economic-observatory.pages.dev · **Brief:** [web](https://western-downs-economic-observatory.pages.dev/brief) · [PDF](https://western-downs-economic-observatory.pages.dev/western-downs-economic-intelligence-brief.pdf) · **Audit:** [CLAUDE_AUDIT](docs/CLAUDE_AUDIT.md) · [claim inventory](docs/CLAIM_AUDIT.csv) · [independent recalculation](docs/INDEPENDENT_RECALCULATION.md)
+**Live:** https://western-downs-economic-observatory.pages.dev (custom domain western-downs.juandamunoz.com pending — see [DEPLOYMENT](docs/DEPLOYMENT.md)) · **Brief:** [web](https://western-downs-economic-observatory.pages.dev/brief) · [PDF](https://western-downs-economic-observatory.pages.dev/western-downs-economic-intelligence-brief.pdf) · **Audit:** [CLAUDE_AUDIT](docs/CLAUDE_AUDIT.md) · [claim inventory](docs/CLAIM_AUDIT.csv) · [independent recalculation](docs/INDEPENDENT_RECALCULATION.md)
 
 > This is an independent research and portfolio project. It is not affiliated with, endorsed by, or commissioned by Western Downs Regional Council.
 
@@ -12,7 +12,7 @@ An editorial scrollytelling experience and a standalone economic observatory bui
 
 ## What is implemented
 
-- React + TypeScript + Vite, Scrollama camera narrative, MapLibre maps and D3 charts.
+- Editorial scrollytelling (React + TypeScript + Vite, Scrollama): one sticky MapLibre atlas on an OpenFreeMap vector basemap, D3 charts, Source Serif 4 + Inter. Design notes, before/after and Lighthouse: [REDESIGN](docs/REDESIGN.md).
 - Official ASGS Edition 3 / 2021 LGA boundaries; 688 Mesh Blocks with reproducible aggregate population dots.
 - Census population 2011/2016/2021 on harmonised 2021 geography, age pyramid and demographic dependency.
 - Four SA2 map layers: household income, rent, participation and unemployment.
@@ -48,7 +48,7 @@ npm run lint
 npm test
 npm run validate:data
 npm run build
-npm run test:e2e        # Playwright, uses installed Chrome
+npm run test:e2e        # Playwright (16 tests, 7 widths), uses installed Chrome
 npm run audit:recalculate  # needs raw archives
 ```
 

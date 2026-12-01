@@ -50,3 +50,7 @@ Use DATA_LIMITATIONS.md for the priority order and safe comparability requiremen
 - Census 2021 DataPacks remain the latest Census release; the 2026 Census was held in August 2026 and its first results are not yet published.
 - ABS Regional population 2024–25 (released 31 March 2026) was the latest ERP release at audit time and has been incorporated.
 - Checked but not yet incorporated (each needs its own geography/vintage handling; none is substituted with modelled data): ABS Counts of Australian Businesses (8165.0), SEIFA 2021 (2033.0.55.001), DEWR Small Area Labour Markets, Jobs and Skills Australia vacancy data, RTA median rents, QGSO population projections, ABARES farm statistics, AEMO generation information. Reason: time-boxed first release; listed as priorities in PROJECT_STATUS.md.
+
+## Basemap (Phase 2)
+
+OpenFreeMap vector tiles (https://openfreemap.org), OpenMapTiles schema, data © OpenStreetMap contributors (ODbL); attribution shown on the map. Free, no API key, no stated traffic limit. It replaced direct use of tile.openstreetmap.org. Fonts: Source Serif 4 and Inter, SIL Open Font License, self-hosted.

@@ -58,3 +58,33 @@ The portfolio already has Git integration. Its project card is changed only afte
 - Later commits that only change docs do not alter `dist`. Redeploy after any change to `src/`, `public/` or `index.html`.
 - Automatic Git deployment is **not configured**: a direct-upload project cannot be switched to Git integration. Options: add the wrangler-action job described above (requires you to create a scoped API token), or create a new Git-connected Pages project in the dashboard.
 - Portfolio: card and `/western-downs` route committed as `f333698` in `DavidMume/juan-david-portfolio`. Its Git-integrated Cloudflare build succeeded, and https://juandamunoz.com/western-downs returns 200.
+
+## Phase 2 production record (2 December 2026, Claude)
+
+- Production `main` deployed from the redesign; verified with `BASE_URL=https://western-downs-economic-observatory.pages.dev npx playwright test` (16/16) and Lighthouse (mobile 93/97/100/100, desktop 100/97/100/100).
+- A preview branch `redesign` (https://redesign.western-downs-economic-observatory.pages.dev) was used for pre-release checks. Cloudflare marks preview URLs `noindex`.
+
+## Custom domain `western-downs.juandamunoz.com` (pending, not configured)
+
+Why it is not done:
+
+- Wrangler's OAuth token has `pages (write)` and `zone (read)`, but no DNS write scope.
+- Wrangler has no command for Pages custom domains.
+- The Cloudflare dashboard was signed out in the built-in browser, and Claude in Chrome was not connected.
+- No DNS record was created or changed.
+
+To finish (about 2 minutes, in the Cloudflare dashboard):
+
+1. Workers & Pages → `western-downs-economic-observatory` → Custom domains → **Set up a custom domain** → `western-downs.juandamunoz.com` → Continue → Activate. Because `juandamunoz.com` is a zone in the same account, Cloudflare creates the proxied `CNAME western-downs → western-downs-economic-observatory.pages.dev` itself. No other record is touched.
+2. Wait until the status reads **Active** (SSL certificate issued, usually a few minutes).
+3. Switch the canonical URLs and redeploy:
+
+```sh
+sed -i '' 's#https://western-downs-economic-observatory.pages.dev#https://western-downs.juandamunoz.com#g' index.html public/robots.txt public/sitemap.xml src/config/region.ts scripts/generate_brief.py e2e/site.spec.ts
+.venv/bin/python scripts/generate_brief.py && npm run build
+npx wrangler pages deploy dist --project-name western-downs-economic-observatory --branch main
+BASE_URL=https://western-downs.juandamunoz.com npx playwright test
+```
+
+4. Optional redirect from pages.dev: add a Bulk Redirect (or a Pages Function matching only the exact host `western-downs-economic-observatory.pages.dev`) to the custom domain. Preview hosts (`*.western-downs-economic-observatory.pages.dev`) must stay unredirected so pre-release checks keep working.
+5. In the portfolio, change `liveUrl` in `src/data/projects.js` to the custom domain.
