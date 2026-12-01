@@ -1,0 +1,46 @@
+region,code,year,metric,value,unit,source
+Western Downs,LGA37310,2011,population,31591.0,persons,ABS 2021 TSP T01; 2021 geography
+Western Downs,LGA37310,2016,population,33444.0,persons,ABS 2021 TSP T01; 2021 geography
+Western Downs,LGA37310,2021,population,33843.0,persons,ABS 2021 TSP T01; 2021 geography
+Western Downs,LGA37310,2021,income,1374.0,AUD/week,ABS 2021 GCP/WPP; see methodology
+Western Downs,LGA37310,2021,rent,240.0,AUD/week,ABS 2021 GCP/WPP; see methodology
+Western Downs,LGA37310,2021,dependency,62.655581719448314,per 100 persons aged 15-64,ABS 2021 GCP/WPP; see methodology
+Western Downs,LGA37310,2021,participation,59.56158820875319,percent,ABS 2021 GCP/WPP; see methodology
+Western Downs,LGA37310,2021,unemployment,4.62723312922164,percent,ABS 2021 GCP/WPP; see methodology
+Western Downs,LGA37310,2021,workplaceHHI,0.08530089202769835,0-1,ABS 2021 GCP/WPP; see methodology
+Toowoomba,LGA36910,2011,population,151188.0,persons,ABS 2021 TSP T01; 2021 geography
+Toowoomba,LGA36910,2016,population,160779.0,persons,ABS 2021 TSP T01; 2021 geography
+Toowoomba,LGA36910,2021,population,173204.0,persons,ABS 2021 TSP T01; 2021 geography
+Toowoomba,LGA36910,2021,income,1461.0,AUD/week,ABS 2021 GCP/WPP; see methodology
+Toowoomba,LGA36910,2021,rent,300.0,AUD/week,ABS 2021 GCP/WPP; see methodology
+Toowoomba,LGA36910,2021,dependency,64.08109132247063,per 100 persons aged 15-64,ABS 2021 GCP/WPP; see methodology
+Toowoomba,LGA36910,2021,participation,60.073941134242645,percent,ABS 2021 GCP/WPP; see methodology
+Toowoomba,LGA36910,2021,unemployment,4.985480922051074,percent,ABS 2021 GCP/WPP; see methodology
+Toowoomba,LGA36910,2021,workplaceHHI,0.09311700312833321,0-1,ABS 2021 GCP/WPP; see methodology
+Maranoa,LGA34860,2011,population,13075.0,persons,ABS 2021 TSP T01; 2021 geography
+Maranoa,LGA34860,2016,population,12664.0,persons,ABS 2021 TSP T01; 2021 geography
+Maranoa,LGA34860,2021,population,12825.0,persons,ABS 2021 TSP T01; 2021 geography
+Maranoa,LGA34860,2021,income,1588.0,AUD/week,ABS 2021 GCP/WPP; see methodology
+Maranoa,LGA34860,2021,rent,220.0,AUD/week,ABS 2021 GCP/WPP; see methodology
+Maranoa,LGA34860,2021,dependency,59.66376089663761,per 100 persons aged 15-64,ABS 2021 GCP/WPP; see methodology
+Maranoa,LGA34860,2021,participation,65.56160316674914,percent,ABS 2021 GCP/WPP; see methodology
+Maranoa,LGA34860,2021,unemployment,2.4754716981132074,percent,ABS 2021 GCP/WPP; see methodology
+Maranoa,LGA34860,2021,workplaceHHI,0.08681119319471796,0-1,ABS 2021 GCP/WPP; see methodology
+South Burnett,LGA36630,2011,population,31029.0,persons,ABS 2021 TSP T01; 2021 geography
+South Burnett,LGA36630,2016,population,32186.0,persons,ABS 2021 TSP T01; 2021 geography
+South Burnett,LGA36630,2021,population,32996.0,persons,ABS 2021 TSP T01; 2021 geography
+South Burnett,LGA36630,2021,income,1045.0,AUD/week,ABS 2021 GCP/WPP; see methodology
+South Burnett,LGA36630,2021,rent,245.0,AUD/week,ABS 2021 GCP/WPP; see methodology
+South Burnett,LGA36630,2021,dependency,76.79241238881148,per 100 persons aged 15-64,ABS 2021 GCP/WPP; see methodology
+South Burnett,LGA36630,2021,participation,47.16112531969309,percent,ABS 2021 GCP/WPP; see methodology
+South Burnett,LGA36630,2021,unemployment,5.6089246978617915,percent,ABS 2021 GCP/WPP; see methodology
+South Burnett,LGA36630,2021,workplaceHHI,0.09173973163583404,0-1,ABS 2021 GCP/WPP; see methodology
+Queensland,3,2011,population,4332739.0,persons,ABS 2021 TSP T01; 2021 geography
+Queensland,3,2016,population,4703192.0,persons,ABS 2021 TSP T01; 2021 geography
+Queensland,3,2021,population,5156138.0,persons,ABS 2021 TSP T01; 2021 geography
+Queensland,3,2021,income,1675.0,AUD/week,ABS 2021 GCP/WPP; see methodology
+Queensland,3,2021,rent,365.0,AUD/week,ABS 2021 GCP/WPP; see methodology
+Queensland,3,2021,dependency,55.482557383910645,per 100 persons aged 15-64,ABS 2021 GCP/WPP; see methodology
+Queensland,3,2021,participation,61.61540641612744,percent,ABS 2021 GCP/WPP; see methodology
+Queensland,3,2021,unemployment,5.370678820908455,percent,ABS 2021 GCP/WPP; see methodology
+Queensland,3,2021,workplaceHHI,0.08035727800538318,0-1,ABS 2021 GCP/WPP; see methodology

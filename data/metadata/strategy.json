@@ -1,0 +1,47 @@
+[
+  {
+    "pillar": "Jobs & Skills",
+    "es": "Empleo y habilidades",
+    "indicator": "participation",
+    "opportunity": "Link training provision to measured employer needs.",
+    "opportunityEs": "Relacionar la formaci\u00f3n con necesidades empresariales medidas.",
+    "page": 5,
+    "source": "https://www.wdrc.qld.gov.au/files/assets/public/v/1/business-amp-development/economic-development/economic-development-strategy-document-ver-22.02.23.pdf"
+  },
+  {
+    "pillar": "Liveability & Infrastructure",
+    "es": "Habitabilidad e infraestructura",
+    "indicator": "rent",
+    "opportunity": "Track accommodation needs alongside project phases.",
+    "opportunityEs": "Seguir las necesidades de alojamiento seg\u00fan las fases de proyectos.",
+    "page": 5,
+    "source": "https://www.wdrc.qld.gov.au/files/assets/public/v/1/business-amp-development/economic-development/economic-development-strategy-document-ver-22.02.23.pdf"
+  },
+  {
+    "pillar": "Population",
+    "es": "Poblaci\u00f3n",
+    "indicator": "population",
+    "opportunity": "Monitor retention and age-specific migration using newer data.",
+    "opportunityEs": "Medir retenci\u00f3n y migraci\u00f3n por edad con datos m\u00e1s recientes.",
+    "page": 5,
+    "source": "https://www.wdrc.qld.gov.au/files/assets/public/v/1/business-amp-development/economic-development/economic-development-strategy-document-ver-22.02.23.pdf"
+  },
+  {
+    "pillar": "Productivity & Innovation",
+    "es": "Productividad e innovaci\u00f3n",
+    "indicator": "workplaceLQ",
+    "opportunity": "Investigate local supplier capabilities; LQ is not productivity.",
+    "opportunityEs": "Investigar proveedores locales; LQ no mide productividad.",
+    "page": 5,
+    "source": "https://www.wdrc.qld.gov.au/files/assets/public/v/1/business-amp-development/economic-development/economic-development-strategy-document-ver-22.02.23.pdf"
+  },
+  {
+    "pillar": "Sustainability & Resilience",
+    "es": "Sostenibilidad y resiliencia",
+    "indicator": "workplaceHHI",
+    "opportunity": "Monitor exposure to sector-specific employment shocks.",
+    "opportunityEs": "Medir exposici\u00f3n del empleo a choques sectoriales.",
+    "page": 5,
+    "source": "https://www.wdrc.qld.gov.au/files/assets/public/v/1/business-amp-development/economic-development/economic-development-strategy-document-ver-22.02.23.pdf"
+  }
+]

@@ -1,0 +1,29 @@
+"""Offline public-artifact contract: fail closed on inconsistent data."""
+from pathlib import Path
+import json,math,csv
+ROOT=Path(__file__).resolve().parents[1]
+def main():
+ p=ROOT/'public/data';d=json.loads((p/'observatory.json').read_text())
+ assert len({r['code'] for r in d['regions']})==len(d['regions'])==5
+ assert next(r for r in d['regions'] if r['code']=='LGA37310')['population']==33843
+ for r in d['regions']:
+  assert r['population']>0 and 0<r['dependency']<150
+  assert 0<=r['unemployment']<=100 and 0<=r['participation']<=100
+  assert [h['year'] for h in r['history']]==[2011,2016,2021]
+  assert len(r['industries'])==19
+  for basis in ['resident','workplace']:
+   total=sum(s[basis] for s in r['industries']);assert total==r[basis+'ClassifiedTotal']
+   assert 1/19<=r[basis+'HHI']<=1
+   for s in r['industries']:assert s[basis]>=0 and math.isfinite(s[basis+'LQ'])
+  for s in r['industries']:
+   v=s['shiftShare'];assert math.isclose(v['state']+v['mix']+v['competitive'],v['change'],abs_tol=1e-7)
+ dots=json.loads((p/'population-dots.geojson').read_text())['features']
+ assert sum(f['properties']['people'] for f in dots)==d['mesh']['population']
+ assert all(1<=f['properties']['people']<=20 for f in dots)
+ for file in ['regions.geojson','social.geojson','australia.geojson']:
+  geo=json.loads((p/file).read_text());assert geo['features']
+  assert all(f['geometry'] is not None for f in geo['features'])
+ assert all(s.get('sha256') and len(s['sha256'])==64 for s in d['sources'])
+ assert all(x['coordinates'] is None and x['jobs'] is None for x in d['projects'])
+ print('PASS: codes, uniqueness, periods, denominators, ranges, shift-share identities, exact dot weights, geometry presence, source checksums, unknown project fields')
+if __name__=='__main__':main()

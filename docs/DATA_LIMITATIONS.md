@@ -1,0 +1,29 @@
+# Data limitations and research backlog
+
+Version 0.1 is a Census-based baseline plus 2026 document context, not a live economic monitoring system. The 2021 Census occurred during COVID-19 restrictions. Census snapshots cannot identify causal effects, current vacancies, labour shortages or current rents.
+
+- Published independently adjusted totals do not always reconcile. Mesh Block population 33,818 versus LGA 33,843; exact original block totals are preserved. G01/G04/G46/G54/TSP/WPP can differ by small amounts. No unreported “balancing” adjustment is made.
+- Mesh Block points assume uniform distribution inside each polygon. They are aggregate cartography, never household locations. Rural blocks can cover extensive uninhabited land.
+- SA2s are broad statistical geographies, not individual town boundaries. Wambo includes Dalby and rural surrounds; Miles–Wandoan combines communities. Representative-point selection is documented, not assumed to produce exact LGA partitions. Whole-area values retain their original scope.
+- ABS 2021 area differs from the figure Council documents quote. The selected source/vintage is explicit.
+- LQ and HHI use classified employment, exclude not-stated/inadequately described, depend on industry aggregation and are not productivity or welfare estimates. Shift-share is static/descriptive and sensitive to benchmark/base year.
+- Project records are six selected examples. Status is report wording as at the 2026 document, not continuous verification. Project values are not executed spending; null jobs and coordinates are unknown.
+- Council document PDF extraction can contain encoding errors. Curated records are page-checked; extraction is not a comprehensive audited project register.
+- The UI is bilingual; original source titles, geography names, licences and some source metadata retain their official language. The professional printable brief is intentionally English.
+- Browser basemap tiles and Google Fonts require external connections. Statistical GeoJSON/JSON is hosted locally; no commercial mapping key is required. OpenStreetMap attribution is retained. Basemap place labels are not a verified road network or travel-time analysis.
+
+## Not delivered by this release
+
+Current annual ERP; age-sex annual series; migration components; QGSO official projections; business counts/entries/exits/density; GRP and GRP per capita; building approvals; RTA quarterly rents; SA1/SEIFA; Moran’s I; housing affordability/stress; verified project coordinates and announced employment; complete town comparison; road distances/travel times; all Council annual/corporate/housing/action/framework documents; local NLP/Ollama; national multi-LGA acquisition.
+
+These are pending, not claims that data are unavailable. The core sources were prioritised for a reproducible first public release. Some further official catalogues are recorded in DATA_SOURCES.md for acquisition; they have not all been downloaded or analysed. No simulated or commercially modelled substitute fills these gaps.
+
+## Safe next steps
+
+1. Acquire annual ABS ERP and confirm Edition 3/4 geography before comparison.
+2. Add ABS business counts with suppression/rounding and definitions; compute business density using a compatible ERP denominator.
+3. Add RTA rental series with geography, dwelling type, quarter and small-cell restrictions; never label Census rent current.
+4. Download SEIFA at SA1; explain area disadvantage versus individual poverty and define spatial weights before Moran’s I.
+5. Validate site coordinates against original planning/energy sources before project mapping.
+6. Add full Council evidence matrix with exact adopted KPIs, document pages and date.
+7. Optional local NLP only after the statistical baseline is audited. Model extractions must cite original page/spans and pass exact-value checks.

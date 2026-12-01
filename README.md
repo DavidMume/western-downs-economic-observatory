@@ -1,0 +1,77 @@
+# Western Downs: Anatomy of a Regional Economy
+
+**An independent, bilingual investigation of regional Queensland by Juan David Muñoz Mendivelso — Economist & Data Scientist.**
+
+An editorial scrollytelling experience and a standalone economic observatory built from original ABS data and page-linked public documents. English is the default; Spanish is available without reloading. This is independent research, not an official or commissioned Council product.
+
+![Real application — desktop](docs/screenshots/desktop-en.jpg)
+
+## What is implemented
+
+- React + TypeScript + Vite, Scrollama camera narrative, MapLibre maps and D3 charts.
+- Official ASGS Edition 3 / 2021 LGA boundaries; 688 Mesh Blocks with reproducible aggregate population dots.
+- Census population 2011/2016/2021 on harmonised 2021 geography, age pyramid and demographic dependency.
+- Four SA2 map layers: household income, rent, participation and unemployment.
+- Nineteen industry divisions; residence/workplace employment switch; Queensland-relative LQ, HHI and resident shift-share.
+- Six source-linked development records with reported status and value, without invented project coordinates or jobs.
+- Council strategic-pillar matrix, evidence-based research opportunities, transparent limitations.
+- Independent region/period/indicator comparisons; CSV downloads; source register; printable English Economic Development Brief.
+- Centralised EN/ES translations, saved preference, localised values, reduced motion, keyboard controls and mobile layout.
+
+This is a **first public research release**, not the complete long-term research programme. Current ERP, businesses, RTA series, SEIFA, GRP, project-coordinate mapping and local NLP are pending. See [project status](docs/PROJECT_STATUS.md) and [limitations](docs/DATA_LIMITATIONS.md).
+
+## Evidence at a glance
+
+Western Downs recorded **33,843** usual residents in 2021, versus **31,591** in 2011 (+7.1%). Agriculture had **2,732** workplace employed people and a classified-employment **LQ of 6.51** relative to Queensland. These Census measures describe structure and specialisation; they are not current population, productivity or causal estimates.
+
+Source: original ABS 2021 GCP/TSP/WPP archives. [Methods](docs/METHODOLOGY.md) · [Source register](data/metadata/sources.json) · [Economic findings](docs/ECONOMIC_FINDINGS.md).
+
+## Run locally
+
+```sh
+npm ci
+npm run dev
+```
+
+Node 22+ recommended. Build and check:
+
+```sh
+npm run typecheck
+npm run lint
+npm test
+npm run validate:data
+npm run build
+```
+
+The committed public data are sufficient to build the website without downloading national archives. To reproduce the analysis, use the Python sequence in [DEPLOYMENT.md](docs/DEPLOYMENT.md). Raw archives and local Parquet intermediates are ignored; original source URLs and SHA-256 hashes are tracked. `requirements-lock.txt` records the tested Python environment. No backend, commercial map key, local computer or language model is required by the published site.
+
+## Structure
+
+```text
+├── data/{raw,processed,geo,metadata} # originals and Parquet locally; tracked provenance
+├── scripts/                       # download, extract, geo, indicators, export, brief
+├── tests/                         # economic identities and geography/source integrity
+├── public/data/                   # small published JSON, GeoJSON and CSV subsets
+├── public/brief.html              # printable professional brief
+├── src/
+│   ├── components/                # progressive map loading
+│   ├── charts/                    # D3 geography, trend, pyramid and industry bars
+│   ├── dashboard/                 # independent indicator comparison and CSV export
+│   ├── maps/                      # MapLibre camera/layers/selection
+│   ├── config/region.ts           # regional identity and comparator configuration
+│   └── i18n/translations.ts       # centralised EN/ES copy
+├── docs/                          # methodology, findings, limitations and deployment
+└── .github/workflows/validate.yml  # reproducible offline frontend checks
+```
+
+## Extend
+
+Edit translations in `src/i18n/translations.ts`; values remain in the shared dataset. Add an indicator by retaining original table/column, unit, universe, time period and geography in the Python extraction, then add its definition and dashboard option. Add a region to `CODES` in `scripts/process_data.py` and the region configuration; acquire matching source geometry and verify geographic nesting. The pipeline is modular but acquisition is not yet a national plug-and-play system.
+
+Source inspection of `DavidMume/indice-chocorramo` informed the sticky narrative, centralised translation and saved-preference patterns. The original repository was read-only and left unchanged. No source assets or unrelated projects were modified.
+
+![Real population-map view](docs/screenshots/population-map.jpg)
+
+## Licence
+
+Code: MIT. ABS data/derived geometry: CC BY 4.0 subject to ABS conditions. Council/TSBE documents retain their copyright and are linked rather than republished. OpenStreetMap attribution is retained. See [data sources and separate licences](docs/DATA_SOURCES.md).

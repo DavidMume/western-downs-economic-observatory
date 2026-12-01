@@ -1,0 +1,11 @@
+.agent-coordination/
+.venv/
+node_modules/
+dist/
+data/raw/
+data/processed/
+__pycache__/
+.pytest_cache/
+.env*
+.wrangler/
+.DS_Store
