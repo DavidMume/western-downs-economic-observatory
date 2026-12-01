@@ -5,7 +5,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEV = 'https://www.wdrc.qld.gov.au/files/assets/public/v/1/business-amp-development/western-downs-development-status-report-2026-v7.pdf'
 WFP = 'https://www.wdrc.qld.gov.au/files/assets/public/v/1/business-amp-development/economic-development/regional-workforce-plan/wdrc-2506034-regional-workforce-plan_web-version6.pdf'
 EDS = 'https://www.wdrc.qld.gov.au/files/assets/public/v/1/business-amp-development/economic-development/economic-development-strategy-document-ver-22.02.23.pdf'
-SITE = 'https://western-downs-economic-observatory.pages.dev'
+SITE = 'https://western-downs.juandamunoz.com'
 REPO = 'https://github.com/DavidMume/western-downs-economic-observatory'
 
 
@@ -171,19 +171,21 @@ def render(text):
             rows = [[c.strip() for c in l.strip('|').split('|')] for l in lines if not set(l) <= set('|-')]
             out.append('<table><thead><tr>' + ''.join(f'<th>{inline(c)}</th>' for c in rows[0]) + '</tr></thead><tbody>'
                        + ''.join('<tr>' + ''.join(f'<td>{inline(c)}</td>' for c in row) + '</tr>' for row in rows[1:]) + '</tbody></table>')
-        elif all(l.startswith('- ') for l in lines[1:]) and not lines[0].startswith('- '):
+        elif len(lines) > 1 and all(l.startswith('- ') for l in lines[1:]) and not lines[0].startswith('- '):
             out.append(f'<p>{inline(lines[0])}</p><ul>' + ''.join(f'<li>{inline(l[2:])}</li>' for l in lines[1:]) + '</ul>')
         elif lines[0].startswith('- '): out.append('<ul>' + ''.join(f'<li>{inline(l[2:])}</li>' for l in lines) + '</ul>')
         else: out.append(f'<p>{inline(block)}</p>')
-    css = ('body{font:16px/1.6 Georgia,serif;color:#183e32;max-width:900px;margin:48px auto;padding:0 20px;background:#fff}'
-           'h1{font-size:34px;line-height:1.15}h2{font:600 20px Arial,sans-serif;margin-top:32px;border-top:1px solid #cfd8d3;padding-top:14px}'
+    css = ('body{font:16px/1.65 Georgia,serif;color:#202524;max-width:880px;margin:0 auto;padding:40px 20px 64px;background:#F8F6F0}'
+           'h1{font-size:36px;line-height:1.12;color:#173D35;font-weight:500}h2{font:600 19px system-ui,Arial,sans-serif;color:#173D35;margin-top:34px;border-top:2px solid #173D35;padding-top:12px}'
            'a{color:inherit}table{border-collapse:collapse;width:100%;font:13px/1.4 Arial,sans-serif;margin:12px 0;display:block;overflow-x:auto}'
-           'th,td{border-bottom:1px solid #dfe6e2;padding:6px 8px;text-align:left;vertical-align:top}th{background:#eef3f0}'
-           'button{padding:10px 16px;background:#183e32;color:#fff;border:0;cursor:pointer}'
-           '@media print{body{margin:0;font-size:10.5pt}button{display:none}h2{break-after:avoid}table{display:table;font-size:8.5pt}tr,p,ul{break-inside:avoid}@page{margin:16mm}}')
+           'th,td{border-bottom:1px solid #D9D1C2;padding:6px 8px;text-align:left;vertical-align:top}th{background:#F1ECE2}.top{display:flex;gap:16px;flex-wrap:wrap;align-items:center;font:14px system-ui,Arial,sans-serif;margin-bottom:28px}'
+           'button{padding:10px 16px;background:#173D35;color:#fff;border:0;cursor:pointer;font:600 14px system-ui,sans-serif}'
+           '@media print{body{margin:0;padding:0;font-size:10.5pt;background:#fff}button,.top a{display:none}h2{break-after:avoid}table{display:table;font-size:8.5pt}tr,p,ul{break-inside:avoid}@page{margin:16mm}}')
     return ('<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            '<title>Western Downs · Independent Economic Intelligence Brief</title><style>' + css + '</style><script src="/brief.js" defer></script></head>'
-            '<body><button id="print-brief">Print / Save as PDF</button>' + ''.join(out) + '</body></html>')
+            '<title>Western Downs · Independent Economic Intelligence Brief</title><meta name="description" content="Independent Economic Intelligence Brief on Western Downs, Queensland, by Juan David Muñoz Mendivelso.">'
+            f'<link rel="canonical" href="{SITE}/brief"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta property="og:title" content="Western Downs — Independent Economic Intelligence Brief"><meta property="og:image" content="{SITE}/og.jpg"><meta name="twitter:card" content="summary_large_image">'
+            '<style>' + css + '</style><script src="/brief.js" defer></script></head>'
+            f'<body><div class="top"><a href="/">← Western Downs observatory</a><a href="/western-downs-economic-intelligence-brief.pdf">PDF</a><button id="print-brief">Print / Save as PDF</button></div>' + ''.join(out) + '</body></html>')
 
 
 if __name__ == '__main__':
