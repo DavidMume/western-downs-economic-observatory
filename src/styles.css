@@ -283,6 +283,7 @@ svg text.label { font: 12.5px var(--sans); fill: var(--muted); letter-spacing: 0
 .obs-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: rgba(255, 255, 255, .15); margin-bottom: 28px }
 .obs-card { background: var(--forest); padding: 22px 24px }
 .obs-card.alt { background: #1E4A40 }
+.obs-card.alt .obs-region { color: var(--sand) }
 .obs-region { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--gold) }
 .obs-card strong { display: block; font: 500 clamp(36px, 4vw, 52px)/1.1 var(--serif); margin: 8px 0 6px; font-variant-numeric: lining-nums tabular-nums }
 .obs-card strong.na { font: 500 18px/1.4 var(--sans); color: #C9D3CC }

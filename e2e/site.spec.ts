@@ -80,7 +80,7 @@ test('content stays visible with reduced motion', async ({ browser }) => {
 
 test('social and SEO metadata are present', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://western-downs.juandamunoz.com/')
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://western-downs-economic-observatory.pages.dev/')
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /og\.jpg$/)
   expect(JSON.parse(await page.locator('script[type="application/ld+json"]').innerText()).author.name).toBe('Juan David Muñoz Mendivelso')
   for (const path of ['/robots.txt', '/sitemap.xml', '/og.jpg', '/favicon.svg']) expect((await page.request.get(path)).status(), path).toBe(200)

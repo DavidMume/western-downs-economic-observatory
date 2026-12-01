@@ -1,6 +1,6 @@
 # Western Downs Regional Economic Development — Independent Economic Intelligence Brief
 
-Juan David Muñoz Mendivelso · Economist & Data Scientist · 1 December 2026 · [Interactive observatory](https://western-downs.juandamunoz.com) · [Code and data](https://github.com/DavidMume/western-downs-economic-observatory)
+Juan David Muñoz Mendivelso · Economist & Data Scientist · 1 December 2026 · [Interactive observatory](https://western-downs-economic-observatory.pages.dev) · [Code and data](https://github.com/DavidMume/western-downs-economic-observatory)
 
 This is an independent research and portfolio project. It is not affiliated with, endorsed by, or commissioned by Western Downs Regional Council.
 

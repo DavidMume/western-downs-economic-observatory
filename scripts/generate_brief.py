@@ -5,7 +5,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEV = 'https://www.wdrc.qld.gov.au/files/assets/public/v/1/business-amp-development/western-downs-development-status-report-2026-v7.pdf'
 WFP = 'https://www.wdrc.qld.gov.au/files/assets/public/v/1/business-amp-development/economic-development/regional-workforce-plan/wdrc-2506034-regional-workforce-plan_web-version6.pdf'
 EDS = 'https://www.wdrc.qld.gov.au/files/assets/public/v/1/business-amp-development/economic-development/economic-development-strategy-document-ver-22.02.23.pdf'
-SITE = 'https://western-downs.juandamunoz.com'
+SITE = 'https://western-downs-economic-observatory.pages.dev'
 REPO = 'https://github.com/DavidMume/western-downs-economic-observatory'
 
 
