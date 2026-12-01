@@ -1,6 +1,6 @@
 /* ── Design system ─────────────────────────────────────────────── */
 :root {
-  --forest: #173D35; --deep: #102923; --gold: #C9A45C; --gold-dark: #8E6E2E; --sand: #E8DDCB; --ivory: #F8F6F0;
+  --forest: #173D35; --deep: #102923; --gold: #C9A45C; --gold-dark: #75581F; --sand: #E8DDCB; --ivory: #F8F6F0;
   --paper: #F1ECE2; --terracotta: #B76E51; --slate: #52616B; --charcoal: #202524; --ink: #2B3431; --muted: #5F6A66; --rule: #D9D1C2;
   --serif: 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif;
   --sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -99,7 +99,7 @@ svg { display: block; overflow: visible }
 .atlas-steps { position: relative; z-index: 1; margin-top: calc(-100svh + var(--header)); padding: 30vh var(--gutter) 40vh; pointer-events: none }
 .atlas-step { min-height: 100vh; display: flex; align-items: center }
 .step-card { pointer-events: auto; width: min(430px, 100%); background: rgba(248, 246, 240, .97); border-top: 3px solid var(--forest); padding: 26px 28px 28px; box-shadow: 0 10px 30px rgba(16, 41, 35, .1); transition: opacity .4s ease }
-.atlas-step:not(.is-active) .step-card { opacity: .55 }
+.atlas-step:not(.is-active) .step-card { border-top-color: var(--rule); box-shadow: none }
 .step-card .kicker { font: 600 12px/1.4 var(--sans) }
 .step-card h2 { font: 500 clamp(28px, 3vw, 36px)/1.12 var(--serif); margin-bottom: 18px }
 .step-card h3 { font: 600 14px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--gold-dark); margin-bottom: 8px }
@@ -230,7 +230,7 @@ svg text.label { font: 12.5px var(--sans); fill: var(--muted); letter-spacing: 0
 .strip-dot.state { background: #fff; border: 2px solid var(--charcoal) }
 .strip-dot.focus { background: var(--terracotta); width: 15px; height: 15px; bottom: 4.5px; z-index: 1 }
 .strip-values { font-size: 14px; margin-top: 8px }
-.strip-values b { color: var(--terracotta) }
+.strip-values b { color: #8F4A33 }
 .strip-values span { color: var(--muted) }
 .strip-range { font-size: 12px; color: var(--muted) }
 

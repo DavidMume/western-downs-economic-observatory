@@ -1,6 +1,6 @@
 // Design tokens shared by CSS (mirrored as custom properties in styles.css), D3 charts and MapLibre styles.
 export const colors = {
-  forest: '#173D35', deep: '#102923', gold: '#C9A45C', goldDark: '#8E6E2E', sand: '#E8DDCB', ivory: '#F8F6F0',
+  forest: '#173D35', deep: '#102923', gold: '#C9A45C', goldDark: '#75581F', sand: '#E8DDCB', ivory: '#F8F6F0',
   paper: '#F1ECE2', terracotta: '#B76E51', slate: '#52616B', charcoal: '#202524', ink: '#2B3431',
   water: '#CBD5D3', road: '#DCCFB8', grid: '#DDD6C8', muted: '#6B7570',
 }
