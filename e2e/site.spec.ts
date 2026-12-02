@@ -7,7 +7,7 @@ const noSmooth = (page: Page) => page.addStyleTag({ content: 'html{scroll-behavi
 // Positions the story so a given step sits at its own scroll anchor (fraction of the step), as a reader would.
 const toStep = async (page: Page, k: number, frac = 0.3) => { await page.locator('[data-step]').nth(23).waitFor({ state: 'attached' }); return page.evaluate(([k, frac]) => { const el = document.querySelectorAll('[data-step]')[k] as HTMLElement; const a = innerWidth < 1000 ? 0.9 : 0.6; scrollTo(0, el.getBoundingClientRect().top + scrollY + el.offsetHeight * frac - innerHeight * a) }, [k, frac]) }
 const opacity = (page: Page, sel: string) => page.locator(sel).evaluate(e => Number(getComputedStyle(e).opacity))
-const STEP = { dots: 5, landuse: 6, reset: 7, lq: 16, seifa: 21, status: 22 }
+const STEP = { dots: 5, landuse: 6, reset: 7, lq: 16, seifa: 21, status: 22, matrixLq: 24, matrix: 25, quadrants: 26, outlook: 27 }
 
 test('narrative loads with verified headline figures and no errors', async ({ page }) => {
   const errs = errors(page)
@@ -17,7 +17,7 @@ test('narrative loads with verified headline figures and no errors', async ({ pa
   await expect(page.getByText('33,843').first()).toBeAttached()
   await expect(page.getByText('35,452').first()).toBeAttached()
   await expect(page.getByText('This is an independent research and portfolio project.')).toBeAttached()
-  await expect(page.locator('[data-step]')).toHaveCount(24)
+  await expect(page.locator('[data-step]')).toHaveCount(28)
   await page.mouse.wheel(0, 300) // the map loads on first interaction
   await expect(page.locator('.story-stage .maplibregl-canvas')).toBeVisible({ timeout: 20_000 })
   if (shots) { await page.waitForTimeout(1500); await page.screenshot({ path: `${shots}/desktop-en.png` }) }
@@ -210,5 +210,52 @@ test.describe('motion and robustness', () => {
     await toStep(page, STEP.reset); await expect.poll(() => opacity(page, '.stage-canvas')).toBeGreaterThan(0.95)
     await toStep(page, STEP.dots); await expect.poll(() => opacity(page, '.stage-canvas')).toBeLessThan(0.05)
     await page.close()
+  })
+})
+
+test.describe('regional development intelligence', () => {
+  const canvasSig = (page: Page) => page.locator('.stage-canvas').evaluate(c => (c as HTMLCanvasElement).toDataURL('image/png').length)
+  test('the opportunity matrix transforms as the reader scrolls, forward and back', async ({ page }) => {
+    const errs = errors(page)
+    await page.goto('/'); await noSmooth(page)
+    await toStep(page, STEP.matrixLq); await expect.poll(() => opacity(page, '.stage-canvas')).toBeGreaterThan(0.95); await page.waitForTimeout(700)
+    const a = await canvasSig(page)
+    await toStep(page, STEP.quadrants); await page.waitForTimeout(900)
+    const b = await canvasSig(page)
+    await toStep(page, STEP.outlook); await page.waitForTimeout(900)
+    const c = await canvasSig(page)
+    expect(new Set([a, b, c]).size).toBe(3)
+    await toStep(page, STEP.matrixLq); await page.waitForTimeout(900)   // reverse retraces the same state
+    expect(Math.abs((await canvasSig(page)) - a)).toBeLessThan(a * 0.02)
+    await expect(page.locator('#intelligence')).toContainText('Regional Development Intelligence')
+    await expect(page.locator('[data-step]').nth(STEP.quadrants).locator('.data-table tbody tr')).toHaveCount(19)
+    expect(errs).toEqual([])
+  })
+
+  test('scorecard switches dimensions, shows periods and no composite score', async ({ page }) => {
+    const errs = errors(page)
+    await page.goto('/#development-intelligence')
+    const sec = page.locator('#development-intelligence')
+    await expect(sec).toBeInViewport()
+    await expect(sec).toContainText('not endorsed, accredited or prescribed by EDA')
+    await expect(sec.locator('.score-table')).toContainText('5,215')
+    await sec.getByRole('tab', { name: /Housing and liveability/ }).click()
+    await expect(sec.getByRole('tab', { name: /Housing and liveability/ })).toHaveAttribute('aria-selected', 'true')
+    await expect(sec.locator('.score-table')).toContainText('September quarter 2026')
+    await sec.getByRole('tab', { name: /Environmental sustainability/ }).click()
+    await expect(sec.locator('.gap-cell').first()).toContainText('Not yet measured')
+    await expect(sec).not.toContainText(/overall score|composite index|ranking:/i)
+    await expect(sec.locator('.avail-table tbody tr')).toHaveCount(8)
+    await expect(sec.locator('.align-table tbody tr')).toHaveCount(8)
+    expect(errs).toEqual([])
+  })
+
+  test('Spanish keeps the same figures and translates the section', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('wd-language', 'es'))
+    await page.goto('/#development-intelligence')
+    const sec = page.locator('#development-intelligence')
+    await expect(sec).toContainText('Inteligencia para el Desarrollo Regional')
+    await expect(sec.locator('.score-table')).toContainText('5.215')
+    await expect(sec).toContainText('No está avalado')
   })
 })
