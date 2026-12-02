@@ -24,9 +24,10 @@ An editorial scrollytelling experience and a standalone economic observatory bui
 - Centralised EN/ES translations, saved preference, localised values, reduced motion, keyboard controls and mobile layout.
 
 - ABS Estimated Resident Population 2001–2025 and 2024–25 components, shown separately from Census counts.
-- Independent recalculation of all 470 published regional values from raw ABS archives (`npm run audit:recalculate`), official-value tests and Playwright browser tests.
+- **Regional Development Intelligence** (Phase 5): an independent eight-dimension framework inspired by Economic Development Australia's public professional themes (not endorsed by EDA). It adds a Regional Industry Opportunity Matrix and a population outlook in the story, plus an interactive scorecard, a logic model, a strategic alignment matrix and a data availability matrix. New official data: ABS business counts 2023–2025, DEWR SALM to June 2026, RTA rents to September 2026 and QGSO projections (2025 edition). See [framework](docs/REGIONAL_DEVELOPMENT_FRAMEWORK.md) · [EDA research](docs/EDA_RESEARCH.md) · [alignment](docs/STRATEGIC_ALIGNMENT.md) · [evaluation](docs/ECONOMIC_DEVELOPMENT_EVALUATION.md) · [indicator registry](docs/INDICATOR_REGISTRY.csv).
+- Independent recalculation of all 509 published regional values from raw ABS archives (`npm run audit:recalculate`), official-value tests and Playwright browser tests.
 
-This is a **first public research release**, not the complete long-term research programme. Business counts, RTA series, ABS-consistent GRP, SALM, projections, project-coordinate mapping and local NLP are pending. See [project status](docs/PROJECT_STATUS.md) and [limitations](docs/DATA_LIMITATIONS.md).
+This is a **first public research release**, not the complete long-term research programme. ABS-consistent GRP, business entries and exits, environmental indicators, project-coordinate mapping and local NLP are pending. See [project status](docs/PROJECT_STATUS.md) and [limitations](docs/DATA_LIMITATIONS.md).
 
 ## Evidence at a glance
 
@@ -49,7 +50,7 @@ npm run lint
 npm test
 npm run validate:data
 npm run build
-npm run test:e2e        # Playwright (25 tests: story, motion, robustness, 7 widths), uses installed Chrome
+npm run test:e2e        # Playwright (28 tests: story, motion, robustness, intelligence, 7 widths), uses installed Chrome
 node e2e/perf-profile.mjs <url> <label>   # lab scroll profile (desktop + iPhone 4× CPU) → docs/perf-<label>.json
 npm run audit:recalculate  # needs raw archives
 ```

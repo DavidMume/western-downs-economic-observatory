@@ -28,6 +28,7 @@ python3 -m venv .venv
 .venv/bin/python scripts/process_geography.py
 .venv/bin/python scripts/build_dots.py
 .venv/bin/python scripts/analyse_documents.py
+.venv/bin/python scripts/process_development.py   # Phase 5: ABS business counts, SALM, RTA rents, QGSO projections, opportunity matrix
 .venv/bin/python scripts/export_frontend_data.py
 .venv/bin/python scripts/generate_brief.py
 .venv/bin/python -m pytest -q
