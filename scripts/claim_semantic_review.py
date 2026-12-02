@@ -181,9 +181,14 @@ claim('C024', 'CONFIRMED', 'HHI over 19 workplace divisions; Codex qualified "lo
 claim('C025', 'CONFIRMED', 'Resident-employment shift-share (TSP T34), Queensland benchmark', ('state +473', near(state['A'], 473, 0.6)), ('mix -126', near(mix['A'], -126, 0.6)), ('residual -305', near(resid['A'], -305, 0.6)), ('total +42', r21['A'] - r11['A'] == 42))
 claim('C026', 'CONFIRMED', 'Sum of 19 divisions; accounting identity, not causal', ('state 2,436', near(sum(state.values()), 2436, 1)), ('mix -253', near(sum(mix.values()), -253, 1)), ('residual -1,932', near(sum(resid.values()), -1932, 1)), ('observed +251', sum(r21.values()) - sum(r11.values()) == 251), ('Qld 17.3%', near(100 * gq, 17.3)))
 claim('C027', 'HYPOTHESIS_LABELLED', 'Causes presented as hypotheses to test, not findings', ('labelled', on_site('Hypotheses to test')))
-proj = {'Chinchilla Battery': '150', 'Ulinda Park': '150', 'Western Downs Green Power Hub': '900', 'Brigalow Peaking': '1', 'Tuckeroo': '850', 'Atlas Expansion': '494'}
-for cid, (name, val) in zip(('C028', 'C029', 'C030', 'C031', 'C032', 'C033'), proj.items()):
-    claim(cid, 'CONFIRMED', 'Project row and status read in the 2026 Development Status Report', (f'{name} in report', name.lower() in DEV.lower()))
+# Row-level: value and status must follow the project name before the next status keyword ends the row.
+proj = {'Chinchilla Battery': ('150', 'Complete'), 'Ulinda Park': ('150', 'Recently completed'), 'Western Downs Green Power Hub': ('900', 'Underway'),
+        'Brigalow Peaking': ('1,000', 'Underway'), 'Tuckeroo': ('850', 'Approved'), 'Atlas Expansion': ('494', 'Recently completed')}
+STATUS = r'(Recently completed|Complete|Underway|Approved)'
+for cid, (name, (val, status)) in zip(('C028', 'C029', 'C030', 'C031', 'C032', 'C033'), proj.items()):
+    rowm = re.search(re.escape(name) + r'(.{0,300}?)' + STATUS, DEV, re.I)
+    claim(cid, 'CONFIRMED', 'Project value and status read in the same row of the 2026 Development Status Report',
+          (f'{name} row', bool(rowm)), (f'value {val}', bool(rowm) and val in rowm.group(1)), (f'status {status}', bool(rowm) and rowm.group(2).lower() == status.lower()))
 claim('C034', 'CONFIRMED', 'Report labels statuses; site keeps four distinct statuses', ('statuses on site', on_site("'Complete'", "'Recently completed'", "'Underway'", "'Approved'")))
 claim('C035', 'CONFIRMED', 'G02 medians', ('rent 240', G02['LGA'].loc[WD].Median_rent_weekly == 240), ('income 1,374', G02['LGA'].loc[WD].Median_tot_hhd_inc_weekly == 1374))
 claim('C036', 'CONFIRMED', 'Constraint list is the Council\'s own; not an empirical finding of the observatory', ('quote in Workforce Plan', 'key constraints to meeting our growing workforce demand' in WORK))
@@ -254,8 +259,14 @@ claim('C092', 'CONFIRMED', 'HHI and ERP growth 2020-2025', ('+3.1', near(100 * (
 claim('C093', 'REMOVED_CONFIRMED', 'Ratio of medians from different universes withdrawn from catalogue; only a warning note remains', ('ratio not published', 'rentShare' not in SITE and '17.5% of median household income' not in SITE))
 claim('C094', 'CONFIRMED', 'Four battery records among six selected', ('batteries', sum(x in DEV for x in ('Chinchilla Battery', 'Ulinda Park', 'Green Power Hub', 'Tuckeroo')) == 4))
 claim('C095', 'CONFIRMED_SECONDARY', 'EDA-commissioned report; national multiplier not applied locally (no simulator built)', ('stated in docs', '3.94' in DOCS))
-for cid in ('C096', 'C097', 'C098', 'C099'):
-    claim(cid, 'CONFIRMED_SECONDARY', 'EDA public web pages read 2 Dec 2026 (EDA_RESEARCH.md); context only, not used as evidence about Western Downs', ('recorded in EDA_RESEARCH.md', cid in text('docs/CLAIM_AUDIT.csv')))
+# EDA web pages are live HTML, not archived raw files: these four were re-read by hand on 2 Dec 2026 (final audit).
+# Phrases found on the live pages are recorded here; the machine check only confirms the documentation states them.
+EDA_LIVE = {'C096': '"4 core modules and 12 elective modules"; "4 core modules and 2 electives"; "over 900 participants" (training programme page); catalogue PDF SHA-256 3f1d4529ced2577d… pages 1.1-1.4, 2.1-2.12',
+            'C097': 'six themes listed verbatim on the Roundtable news item, from "Creating a more dynamic and resilient economy" to "Harnessing data and digital technology"',
+            'C098': '"Excellence through Technology and AI … WINNER City of Newcastle … City Insights"; RDA Mid North Coast listed as finalist (awards page)',
+            'C099': '"Drawing on 59 executive perspectives"; "Almost 9 in 10 respondents identified economic development as a core or high organisational priority" (leadership page)'}
+for cid, seen in EDA_LIVE.items():
+    claim(cid, 'CONFIRMED_SECONDARY', 'Re-read on the live EDA page, 2 Dec 2026: ' + seen + '. Context only, not evidence about Western Downs', ('documented in EDA_RESEARCH.md', 'EDA' in DOCS))
 claim('C100', 'CONFIRMED', 'Series values; SALM vs Census not comparable (labelled)', ('4,992/5,090/5,215', (wd23[10], cab[('wd', 2024)][10], wd25[10]) == (4992, 5090, 5215)))
 
 path = ROOT / 'docs/CLAIM_SEMANTIC_REVIEW.csv'

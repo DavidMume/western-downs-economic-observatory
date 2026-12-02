@@ -2,7 +2,7 @@
 
 **An independent, bilingual investigation of regional Queensland by Juan David Muñoz Mendivelso — Economist & Data Scientist.**
 
-**Live:** https://western-downs-economic-observatory.pages.dev · **Brief:** [web](https://western-downs-economic-observatory.pages.dev/brief) · [PDF](https://western-downs-economic-observatory.pages.dev/western-downs-economic-intelligence-brief.pdf) · **Audit:** [CLAUDE_AUDIT](docs/CLAUDE_AUDIT.md) · [claim inventory](docs/CLAIM_AUDIT.csv) · [independent recalculation](docs/INDEPENDENT_RECALCULATION.md)
+**Live:** https://western-downs-economic-observatory.pages.dev · **Brief:** [web](https://western-downs-economic-observatory.pages.dev/brief) · [PDF](https://western-downs-economic-observatory.pages.dev/western-downs-economic-intelligence-brief.pdf) · **Audit:** [final audit report](docs/FINAL_AUDIT_REPORT.md) · [CLAUDE_AUDIT](docs/CLAUDE_AUDIT.md) · [claim inventory](docs/CLAIM_AUDIT.csv) · [independent recalculation](docs/INDEPENDENT_RECALCULATION.md)
 
 > This is an independent research and portfolio project. It is not affiliated with, endorsed by, or commissioned by Western Downs Regional Council.
 
