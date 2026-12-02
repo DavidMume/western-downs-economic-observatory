@@ -1,4 +1,21 @@
-# Project status — 2 December 2026 (Claude, after Phase 4)
+# Project status — 2 December 2026 (Claude, after Phase 5)
+
+**Version 0.6: Regional Development Intelligence** (see REGIONAL_DEVELOPMENT_FRAMEWORK.md, EDA_RESEARCH.md, STRATEGIC_ALIGNMENT.md, ECONOMIC_DEVELOPMENT_EVALUATION.md, INDICATOR_REGISTRY.csv).
+- **Framework:** an independent eight-dimension framework inspired by EDA's public themes; not endorsed by EDA.
+- **New official data:**
+  - ABS business counts, June 2023–2025;
+  - DEWR SALM to the June quarter 2026;
+  - RTA rents to the September quarter 2026;
+  - QGSO projections, 2025 edition.
+- **New visuals:** the opportunity matrix and population outlook in the story; scorecard, logic model, alignment and data availability matrices.
+- **Verification:**
+  - independent recalculation 509/509;
+  - Vitest 14, pytest 16, Playwright 28 (local, preview and production);
+  - claims C080–C100 added.
+- **Lighthouse (production):** mobile 94/100/100/100 (LCP 2.8 s simulated), desktop 100/100/100/100.
+- **Lab scroll profile (phase5):** iPhone at 4× CPU has 0 long tasks and a p99 of 16.8 ms.
+
+Phase 4 status below, kept for reference.
 
 **Version 0.5: motion design system and performance pass** (see MOTION_DESIGN_SYSTEM.md, PERFORMANCE_REPORT.md, UX_AUDIT.md, VISUAL_REGRESSION.md, CODEX_HANDOFF.md).
 - Lab results:
@@ -33,8 +50,8 @@ Phase 3 status below, kept for reference.
 
 ## Pending (priority)
 
-1. **HIGH** — Data: ABS business counts, DEWR SALM, RTA rents.
+1. **HIGH** — Data: business entries and exits by LGA; building approvals; environmental baseline (emissions, small-scale solar); First Nations labour-force tables (with engagement).
 2. **MEDIUM** — QGSO projections, age-sex ERP (SEIFA done in Phase 3); Codex reciprocal review of Phases 1–4 (Phase 4 checklist in CODEX_HANDOFF.md).
-2b. **MEDIUM** — Mobile LCP 2.7 s (simulated): pre-render the opening text.
+2b. **MEDIUM** — Mobile LCP 2.8 s (simulated): pre-render the opening text and/or lazy-load the intelligence section.
 3. **MEDIUM** — Automatic deployment (wrangler-action or Git-connected project).
 4. **LOW** — Further split of the MapLibre bundle; dasymetric dots (G-NAF); verified project coordinates.
