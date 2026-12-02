@@ -16,10 +16,14 @@ def main():
  series=rows('Table 1','32180DS0004_2001-25.xlsx',LGAS.values())
  comp=rows('Table 3','32180DS0002_2024-25.xlsx',LGAS.values())|rows('Table 8','32180DS0002_2024-25.xlsx',['3'])
  out={}
+ # Queensland 2001-2025 from DS0003 Table 5 (states); must agree with DS0002 Table 8 for 2024 and 2025.
+ st=pd.read_excel(ROOT/'data/raw/32180DS0003_2001-25.xlsx',sheet_name='Table 5',header=None,dtype={0:str})
+ qld=st[st[0]=='3'].iloc[0]; qseries={str(y):float(v) for y,v in zip(range(2001,2026),qld.iloc[2:27])}
  for code,raw in {**LGAS,'3':'3'}.items():
   c=comp[raw];e=dict(zip(COMPONENTS,[float(v) for v in c.iloc[2:11]]))
   assert e['erp2025']-e['erp2024']==e['change'],code
-  e['series']={str(y):float(v) for y,v in zip(range(2001,2026),series[raw].iloc[2:27])} if raw in series else {'2024':e['erp2024'],'2025':e['erp2025']}
+  e['series']={str(y):float(v) for y,v in zip(range(2001,2026),series[raw].iloc[2:27])} if raw in series else qseries
+  if raw=='3':assert qseries['2024']==e['erp2024'] and qseries['2025']==e['erp2025'],'DS0003 vs DS0002 Queensland mismatch'
   if raw in series:assert e['series']['2025']==e['erp2025'] and e['series']['2024']==e['erp2024'],code
   out[code]=e
  (ROOT/'data/processed/erp.json').write_text(json.dumps(out,indent=2))

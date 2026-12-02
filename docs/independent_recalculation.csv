@@ -459,3 +459,13 @@ Queensland,3,Other services resident,95768.0,95768.0,0,MATCH
 Queensland,3,Other services workplace,95498.0,95498.0,0,MATCH
 Queensland,3,Other services residentLQ,1.0,1.0,1e-09,MATCH
 Queensland,3,Other services workplaceLQ,1.0,1.0,1e-09,MATCH
+Western Downs,LGA37310,SEIFA IRSD score,946.0,946.0,0,MATCH
+Western Downs,LGA37310,SEIFA IRSD decile (Australia),3,3.0,0,MATCH
+Toowoomba,LGA36910,SEIFA IRSD score,979.0,979.0,0,MATCH
+Toowoomba,LGA36910,SEIFA IRSD decile (Australia),6,6.0,0,MATCH
+Maranoa,LGA34860,SEIFA IRSD score,995.0,995.0,0,MATCH
+Maranoa,LGA34860,SEIFA IRSD decile (Australia),7,7.0,0,MATCH
+South Burnett,LGA36630,SEIFA IRSD score,907.0,907.0,0,MATCH
+South Burnett,LGA36630,SEIFA IRSD decile (Australia),2,2.0,0,MATCH
+Queensland,3,ERP 2001,3571469.0,3571469.0,0,MATCH
+Queensland,3,ERP 2025,5669764.0,5669764.0,0,MATCH

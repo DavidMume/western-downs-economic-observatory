@@ -4,8 +4,11 @@ ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/'public/data'
 def main():
  def read(path):return json.loads((ROOT/path).read_text())
  regions=read('data/processed/indicators.json');erp=read('data/processed/erp.json')
- for r in regions:r['erp']=erp[r['code']]
- data={'regions':regions,'geography':read('public/data/geography.json'),'mesh':read('public/data/mesh-summary.json'),'sources':read('data/metadata/sources.json'),'projects':read('data/metadata/projects.json'),'strategy':read('data/metadata/strategy.json')}
+ seifa=read('data/processed/seifa.json')
+ for r in regions:r['erp']=erp[r['code']];r['seifa']=seifa['lga'].get(r['code'])  # None for Queensland: SEIFA has no state score
+ data={'regions':regions,'geography':read('public/data/geography.json'),'mesh':read('public/data/mesh-summary.json'),'sources':read('data/metadata/sources.json'),'projects':read('data/metadata/projects.json'),'strategy':read('data/metadata/strategy.json'),
+  # SA2 values used in the narrative (whole-SA2 Census 2021 and SEIFA 2021; not town estimates).
+  'social':[{k:f['properties'].get(k) for k in ['SA2_CODE21','income','rent','participation','unemployment','irsd']}|{'name':f['properties']['SA2_NAME21'],'decileAus':f['properties'].get('irsdDecile'),'decileQld':f['properties'].get('irsdDecileQld')} for f in read('public/data/social.geojson')['features']]}
  (OUT/'observatory.json').write_text(json.dumps(data,ensure_ascii=False,separators=(',',':')))
  shutil.copy(ROOT/'data/metadata/sources.json',OUT/'sources.json')
  with (OUT/'indicators.csv').open('w') as f:

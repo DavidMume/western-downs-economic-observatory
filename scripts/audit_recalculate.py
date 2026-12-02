@@ -94,6 +94,14 @@ def main():
             cmp(code, f"{s['name']} workplace", s['workplace'], e['work'][i], 0)
             cmp(code, f"{s['name']} residentLQ", s['residentLQ'], e['residentLQ'][i], 1e-9)
             cmp(code, f"{s['name']} workplaceLQ", s['workplaceLQ'], e['workplaceLQ'][i], 1e-9)
+    # SEIFA 2021 IRSD (LGA) and Queensland ERP 2001/2025, read straight from the ABS workbooks.
+    seifa = pd.read_excel(RAW / 'seifa-2021-lga.xlsx', sheet_name='Table 1', header=None, dtype={0: str}).set_index(0)
+    for code in ('37310', '36910', '34860', '36630'):
+        cmp('LGA' + code, 'SEIFA IRSD score', pub['LGA' + code]['seifa']['irsd'], seifa.loc[code, 2], 0)
+        cmp('LGA' + code, 'SEIFA IRSD decile (Australia)', pub['LGA' + code]['seifa']['decileAus'], seifa.loc[code, 3], 0)
+    states = pd.read_excel(RAW / '32180DS0003_2001-25.xlsx', sheet_name='Table 5', header=None, dtype={0: str}).set_index(0)
+    for i, year in ((2, '2001'), (26, '2025')):
+        cmp('3', f'ERP {year}', pub['3']['erp']['series'][year], states.loc['3', i], 0)
     path = ROOT / 'docs/independent_recalculation.csv'
     with path.open('w', newline='') as f:
         w = csv.writer(f, lineterminator='\n')

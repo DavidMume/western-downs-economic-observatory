@@ -30,3 +30,11 @@ def test_projects_match_report_rows():
 def test_independent_recalculation_matches_every_published_value():
     r = subprocess.run([sys.executable, str(ROOT / 'scripts/audit_recalculate.py')], capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr
+
+def test_seifa_and_queensland_erp():
+    assert (WD['seifa']['irsd'], WD['seifa']['decileAus'], WD['seifa']['decileQld']) == (946, 3, 5)  # SEIFA 2021 LGA Tables 1-2
+    q = next(r for r in D['regions'] if r['code'] == '3')
+    assert q['seifa'] is None                                           # no state-level SEIFA score
+    assert q['erp']['series']['2001'] == 3571469 and q['erp']['series']['2025'] == 5669764  # 3218.0 DS0003 T5 / DS0002 T8
+    sa2 = {f['properties']['SA2_NAME21']: f['properties'] for f in json.loads((ROOT / 'public/data/social.geojson').read_text())['features']}
+    assert (sa2['Tara']['irsd'], sa2['Tara']['irsdDecile']) == (841, 1)
