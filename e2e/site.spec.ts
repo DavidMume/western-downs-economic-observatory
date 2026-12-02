@@ -18,6 +18,7 @@ test('narrative loads with verified headline figures and no errors', async ({ pa
   await expect(page.getByText('35,452').first()).toBeAttached()
   await expect(page.getByText('This is an independent research and portfolio project.')).toBeAttached()
   await expect(page.locator('[data-step]')).toHaveCount(24)
+  await page.mouse.wheel(0, 300) // the map loads on first interaction
   await expect(page.locator('.story-stage .maplibregl-canvas')).toBeVisible({ timeout: 20_000 })
   if (shots) { await page.waitForTimeout(1500); await page.screenshot({ path: `${shots}/desktop-en.png` }) }
   expect(errs).toEqual([])
@@ -25,7 +26,7 @@ test('narrative loads with verified headline figures and no errors', async ({ pa
 
 test('scrolling forward transforms map into charts, and scrolling back restores the map', async ({ page }) => {
   const errs = errors(page)
-  await page.goto('/'); await noSmooth(page)
+  await page.goto('/'); await noSmooth(page); await page.mouse.wheel(0, 300)
   await expect(page.locator('.story-stage .maplibregl-canvas')).toBeVisible({ timeout: 20_000 })
   await toStep(page, STEP.landuse)
   await expect(page.locator('.map-legend')).toContainText('Primary production · 9,681')
@@ -53,6 +54,7 @@ test('fast jumps through the whole story settle in a consistent state', async ({
 
 test('keyboard paging advances the story', async ({ page }) => {
   await page.goto('/'); await noSmooth(page)
+  await page.locator('[data-step]').nth(23).waitFor({ state: 'attached' })
   const before = await page.evaluate(() => scrollY)
   await page.locator('body').press('PageDown'); await page.locator('body').press('PageDown')
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before + 200)

@@ -97,3 +97,11 @@ Los conteos de Mesh Blocks se vinculan por código de 11 dígitos; se verifica a
 Los documentos se extraen por página con pypdf. Seis proyectos conservan estado, valor y localidad reportados en 2026, con coordenadas y empleos desconocidos (null). “Underway” no se convierte automáticamente en construcción. Los valores no representan gasto ejecutado. No se suma la cartera. Los pilares del Council son oficiales; las oportunidades son interpretaciones del autor y no compromisos del gobierno local.
 
 No se presentan estimaciones de GRP, ERP actual, empresas, proyecciones, SEIFA, Moran’s I, estrés habitacional o efectos causales. Cuatro áreas SA2 no permiten una inferencia espacial robusta. Los datos ausentes no se convierten en cero ni se rellenan con años distintos. El registro de fuentes conserva licencias, URLs y SHA-256; las fechas de publicación desconocidas figuran como null. Las referencias académicas anteriores fundamentan métodos, no resultados locales. Ollama no es necesario para reproducir ni servir esta versión.
+
+### SEIFA and indexed ERP (added Phase 3)
+
+SEIFA 2021 Index of Relative Socio-economic Disadvantage (IRSD) is published for SA2s and LGAs; deciles rank areas nationally (and within the state). It describes areas, not individuals, and lower deciles indicate greater relative disadvantage. The ERP comparison with Queensland is indexed (2001 = 100) because absolute populations differ by two orders of magnitude; both series are ABS ERP at 30 June on consistent boundaries.
+
+### Animated representations (added Phase 3)
+
+Particles in the story are counting units, not people: map dots (up to 20 residents, located in their Mesh Block), age-table dots (≈20 people, rounded per age-sex group, no location) and job dots (≈10 workers by place of work, rounded per industry). Transitions between these universes are labelled resets. Bar, share and LQ morphs keep a single linear (shares) or logarithmic (LQ) scale per state; the waterfall's truncated axis is stated on screen.

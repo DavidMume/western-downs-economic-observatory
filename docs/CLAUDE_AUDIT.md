@@ -66,3 +66,17 @@ Scope: design and UX only; data, formulas and audited conclusions unchanged (ind
 | B-08 | LOW | Tablet layout let the step card cover the towns | Rising-card layout below 1000 px | 768 px visual review |
 
 Custom domain: **not configured**. See DEPLOYMENT.md, "Custom domain (pending)".
+
+## Phase 3 (continuous storytelling, 2 December 2026)
+
+Data additions: SEIFA 2021 (IRSD; SA2 and LGA) and the Queensland ERP series 2001–2025. Independent recalculation: 470/470. New published statements: C067–C079.
+
+| ID | Severity | Issue | Fix | Regression test |
+|---|---|---|---|---|
+| D-01 | MEDIUM | Draft step text said the 860 jobs outside the 19 divisions were "industry not stated". In fact 604 are inadequately described, 233 not stated and 23 are ABS cell adjustment. Claim C021's note listed only the 233. LQ and shares always used the correct 15,604 base | Wording corrected EN/ES; C021 note completed | Claim C072 asserted in the verification script |
+| D-02 | MEDIUM | Mobile: cards scrolled over the visual, hiding it | Compact sticky stage above the text layer; anchor at 90% | 390 px visual review; overflow tests |
+| D-03 | MEDIUM | Loading MapLibre at first paint dropped mobile Lighthouse performance to 68 (TBT 1.2 s) | Map loaded on first interaction or deep link | Lighthouse 95 |
+| D-04 | LOW | The Playwright click on the sticky-header language button scrolled the page itself (test artefact; native clicks keep the position) | Test uses a native click | Language-position test |
+| D-05 | LOW | The towns camera over-zoomed; duplicate Brisbane label; "−0" residual; inverted legend text colours; canvas labels clipped at narrow widths | Fixed | Visual review |
+
+Statistical universes in the animation: Mesh Block dots (location, up to 20 people), the age table (no location, about 20 people), and jobs by place of work (about 10 workers). Each transition between them is an explicit, labelled reset. No point carries attributes from another dataset.

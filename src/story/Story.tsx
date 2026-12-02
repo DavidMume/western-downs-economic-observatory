@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useRef, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Data, Language } from '../types'
 import { translations } from '../i18n/translations'
 import { region as config } from '../config/region'
@@ -9,13 +9,21 @@ import { useScrollStory } from './scroll'
 import ChartStage from './ChartStage'
 import type { Bridge } from './MapStage'
 
-// MapLibre (~1 MB) is split out and loaded right after the first paint.
 const MapStage = lazy(() => import('./MapStage'))
 const LEGEND_COLORS = { income: ['#E8DDCB', '#B9C2A6', '#6F8F79', '#173D35'], warm: ['#EFE0CF', '#DDB096', '#C5866A', '#8F4A33'] }
 
 export default function Story({ data, lang }: { data: Data; lang: Language }) {
   const root = useRef<HTMLElement>(null), bridge = useRef<Bridge>({ project: () => null, dots: null })
   const { story, active } = useScrollStory(root, true)
+  // MapLibre (~1 MB) is fetched on the reader's first interaction (or at once for deep links), keeping it off the
+  // critical path: the opening title does not need the map.
+  const [mapOn, setMapOn] = useState(() => !!location.hash)
+  useEffect(() => {
+    if (mapOn) return
+    const on = () => setMapOn(true), evs = ['scroll', 'pointerdown', 'keydown', 'touchstart'] as const
+    evs.forEach(e => addEventListener(e, on, { once: true, passive: true }))
+    return () => evs.forEach(e => removeEventListener(e, on))
+  }, [mapOn])
   const t = translations[lang], n = (v: number, d = 0) => fmtNum(lang, v, d)
   const wd = data.regions.find(r => r.code === config.code)!, q = data.regions.find(r => r.code === '3')!
 
@@ -61,7 +69,7 @@ export default function Story({ data, lang }: { data: Data; lang: Language }) {
   return <section className="story" ref={root} aria-label={t.story.mapLabel}>
     <div className="story-stage">
       <Boundary fallback={<p className="map-error">{t.story.mapError}</p>}>
-        <Suspense fallback={null}><MapStage story={story} lang={lang} bridge={bridge} /></Suspense>
+        {mapOn && <Suspense fallback={null}><MapStage story={story} lang={lang} bridge={bridge} /></Suspense>}
       </Boundary>
       <ChartStage data={data} lang={lang} story={story} bridge={bridge} />
       <div className="stage-tint" aria-hidden="true" />

@@ -54,3 +54,13 @@ Use DATA_LIMITATIONS.md for the priority order and safe comparability requiremen
 ## Basemap (Phase 2)
 
 OpenFreeMap vector tiles (https://openfreemap.org), OpenMapTiles schema, data © OpenStreetMap contributors (ODbL); attribution shown on the map. Free, no API key, no stated traffic limit. It replaced direct use of tile.openstreetmap.org. Fonts: Source Serif 4 and Inter, SIL Open Font License, self-hosted.
+
+## Phase 3 additions
+
+| File | Institution | Reference | Use |
+|---|---|---|---|
+| [seifa-2021-sa2.xlsx](https://www.abs.gov.au/statistics/people/people-and-communities/socio-economic-indexes-areas-seifa-australia/2021) (Statistical Area Level 2, Indexes, SEIFA 2021) | ABS | Census 2021; released 2023 | IRSD score, national and state deciles for the four SA2s |
+| seifa-2021-lga.xlsx (Local Government Area, Indexes, SEIFA 2021) | ABS | Census 2021 | IRSD for Western Downs and comparators |
+| [32180DS0003_2001-25.xlsx](https://www.abs.gov.au/statistics/people/population/regional-population/2024-25/32180DS0003_2001-25.xlsx) | ABS | ERP at 30 June 2001–2025 | Queensland series (Table 5) for the indexed comparison |
+
+Joins are verified, not assumed. The SEIFA usual-resident population equals the Census figure for every SA2 and LGA used (for example, Western Downs 33,843). Queensland 2024 and 2025 ERP in DS0003 equal DS0002 Table 8. SEIFA has no state-level score, so Queensland's is null.

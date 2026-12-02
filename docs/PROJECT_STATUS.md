@@ -1,6 +1,6 @@
-# Project status — 2 December 2026 (Claude, after Phase 2 redesign)
+# Project status — 2 December 2026 (Claude, after Phase 3)
 
-**Version 0.3: editorial redesign published.**
+**Version 0.4: continuous scroll-driven documentary published** (see STORYTELLING.md). Independent recalculation 470/470; Vitest 14, pytest 12, Playwright 19 (local and Cloudflare preview); Lighthouse mobile 95/100/100, desktop 99/100/100.
 
 - Live site: https://western-downs-economic-observatory.pages.dev
 - Portfolio page: https://juandamunoz.com/western-downs
@@ -25,6 +25,6 @@
 
 1. **HIGH** — Custom domain western-downs.juandamunoz.com. Needs a signed-in Cloudflare dashboard; exact steps are in DEPLOYMENT.md. Then switch the canonical URLs and the portfolio link.
 2. **HIGH** — Data: ABS business counts, DEWR SALM, RTA rents.
-3. **MEDIUM** — SEIFA, QGSO projections, age-sex ERP; Codex reciprocal review of Phase 1 and Phase 2 commits.
+3. **MEDIUM** — QGSO projections, age-sex ERP (SEIFA done in Phase 3); Codex reciprocal review of Phase 1 and Phase 2 commits.
 4. **MEDIUM** — Automatic deployment (wrangler-action or Git-connected project).
 5. **LOW** — Further split of the MapLibre bundle; dasymetric dots (G-NAF); verified project coordinates.
