@@ -12,7 +12,7 @@ An editorial scrollytelling experience and a standalone economic observatory bui
 
 ## What is implemented
 
-- A continuous, scroll-driven data documentary (React + TypeScript + Vite): one persistent MapLibre map and one morphing canvas stage. The map flies from Australia to the Mesh Block; dots become a population pyramid, an ERP line, industry clusters, location quotients, a shift-share waterfall and investment bubbles, with every change of statistical universe labelled. Architecture: [STORYTELLING](docs/STORYTELLING.md) · design system: [REDESIGN](docs/REDESIGN.md) · [screen recording](docs/media/story-scroll.webm).
+- A continuous, scroll-driven data documentary (React + TypeScript + Vite): one persistent MapLibre map and one morphing canvas stage. The map flies from Australia to the Mesh Block; dots become a population pyramid, an ERP line, industry clusters, location quotients, a shift-share waterfall and investment bubbles, with every change of statistical universe labelled. Architecture: [STORYTELLING](docs/STORYTELLING.md) · design system: [REDESIGN](docs/REDESIGN.md) · motion and performance: [MOTION_DESIGN_SYSTEM](docs/MOTION_DESIGN_SYSTEM.md), [PERFORMANCE_REPORT](docs/PERFORMANCE_REPORT.md), [UX_AUDIT](docs/UX_AUDIT.md) · [screen recording](docs/media/story-scroll.webm).
 - SEIFA 2021 (IRSD) for SA2s and councils; Queensland ERP 2001–2025 for an indexed comparison.
 - Official ASGS Edition 3 / 2021 LGA boundaries; 688 Mesh Blocks with reproducible aggregate population dots.
 - Census population 2011/2016/2021 on harmonised 2021 geography, age pyramid and demographic dependency.
@@ -26,7 +26,7 @@ An editorial scrollytelling experience and a standalone economic observatory bui
 - ABS Estimated Resident Population 2001–2025 and 2024–25 components, shown separately from Census counts.
 - Independent recalculation of all 470 published regional values from raw ABS archives (`npm run audit:recalculate`), official-value tests and Playwright browser tests.
 
-This is a **first public research release**, not the complete long-term research programme. Business counts, RTA series, SEIFA, ABS-consistent GRP, SALM, projections, project-coordinate mapping and local NLP are pending. See [project status](docs/PROJECT_STATUS.md) and [limitations](docs/DATA_LIMITATIONS.md).
+This is a **first public research release**, not the complete long-term research programme. Business counts, RTA series, ABS-consistent GRP, SALM, projections, project-coordinate mapping and local NLP are pending. See [project status](docs/PROJECT_STATUS.md) and [limitations](docs/DATA_LIMITATIONS.md).
 
 ## Evidence at a glance
 
@@ -49,7 +49,8 @@ npm run lint
 npm test
 npm run validate:data
 npm run build
-npm run test:e2e        # Playwright (16 tests, 7 widths), uses installed Chrome
+npm run test:e2e        # Playwright (25 tests: story, motion, robustness, 7 widths), uses installed Chrome
+node e2e/perf-profile.mjs <url> <label>   # lab scroll profile (desktop + iPhone 4× CPU) → docs/perf-<label>.json
 npm run audit:recalculate  # needs raw archives
 ```
 
