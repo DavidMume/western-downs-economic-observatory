@@ -259,3 +259,16 @@ test.describe('regional development intelligence', () => {
     await expect(sec).toContainText('No está avalado')
   })
 })
+
+test('pre-rendered opening matches what React renders (EN and ES) and hydrates without errors', async ({ page, request }) => {
+  const html = await (await request.get('/')).text()
+  const shell = (lang: 'en' | 'es') => { const part = html.split('<template id="shell-es">')[lang === 'en' ? 0 : 1]; return ['hero-dek', 'wm-sub', 'kicker light'].map(c => part.match(new RegExp(`class="${c}">([^<]*)`))?.[1].trim()) }
+  for (const lang of ['en', 'es'] as const) {
+    const errs = errors(page)
+    await page.addInitScript(l => localStorage.setItem('wd-language', l), lang)
+    await page.goto('/'); await expect(page.locator('.story-step')).toHaveCount(28)
+    const live = await page.evaluate(() => ['.hero-dek', '.wm-sub', '.opening .kicker'].map(s => document.querySelector(s)!.textContent!.trim()))
+    expect(live).toEqual(shell(lang))
+    expect(errs).toEqual([])
+  }
+})

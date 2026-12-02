@@ -12,12 +12,14 @@ import type { Bridge } from './MapStage'
 const MapStage = lazy(() => import('./MapStage'))
 const LEGEND_COLORS = { income: ['#E8DDCB', '#B9C2A6', '#6F8F79', '#173D35'], warm: ['#EFE0CF', '#DDB096', '#C5866A', '#8F4A33'] }
 
-export default function Story({ data, lang }: { data: Data; lang: Language }) {
+// Before the data arrive (data = null) the story renders only its opening: index.html contains exactly that
+// markup, and React hydrates it in place, so the first paint is never re-created (LCP stays at first paint).
+export default function Story({ data, lang }: { data: Data | null; lang: Language }) {
   const root = useRef<HTMLElement>(null), bridge = useRef<Bridge>({ project: () => null, dots: null })
-  const { story, active } = useScrollStory(root, true)
+  const { story, active } = useScrollStory(root, !!data)
   // MapLibre (~1 MB) is fetched on the reader's first interaction (or at once for deep links), keeping it off the
   // critical path: the opening title does not need the map.
-  const [mapOn, setMapOn] = useState(() => !!location.hash)
+  const [mapOn, setMapOn] = useState(() => typeof location !== 'undefined' && !!location.hash)
   useEffect(() => {
     if (mapOn) return
     const on = () => setMapOn(true), evs = ['scroll', 'pointermove', 'pointerdown', 'keydown', 'touchstart'] as const
@@ -37,10 +39,11 @@ export default function Story({ data, lang }: { data: Data; lang: Language }) {
     return () => { removeEventListener('scroll', on); cancelAnimationFrame(raf) }
   }, [])
   const t = translations[lang], n = (v: number, d = 0) => fmtNum(lang, v, d)
-  const wd = data.regions.find(r => r.code === config.code)!, q = data.regions.find(r => r.code === '3')!
 
   // Every number in the narrative comes from the audited dataset.
   const d = useMemo(() => {
+    if (!data) return null
+    const wd = data.regions.find(r => r.code === config.code)!, q = data.regions.find(r => r.code === '3')!
     const n = (v: number, dp = 0) => fmtNum(lang, v, dp), signed = (v: number) => (v > 0 ? '+' : v < 0 ? '−' : '') + n(Math.abs(Math.round(v)))
     const ind = Object.fromEntries(wd.industries.map(i => [i.id, i]))
     const jobs = wd.industries.reduce((s, i) => s + i.workplace, 0), qJobs = q.industries.reduce((s, i) => s + i.workplace, 0)
@@ -70,9 +73,9 @@ export default function Story({ data, lang }: { data: Data; lang: Language }) {
       taraDec: String(sa2.Tara?.decileAus ?? ''), taraIrsd: n(sa2.Tara?.irsd ?? 0), wdDec: String(wd.seifa?.decileAus ?? ''), wdDecQ: String(wd.seifa?.decileQld ?? ''),
       projN: String(data.projects.length), mix_status: t.statusMix(counts),
     }
-  }, [data, wd, q, t, lang])
+  }, [data, t, lang])
 
-  const legend: Partial<Record<string, ReactNode>> = {
+  const legend: Partial<Record<string, ReactNode>> = !data ? {} : {
     dots: <p><span className="lg-dot" />{t.story.legend.dots}</p>,
     landuse: <ul>{([['Residential', 'res'], ['Primary Production', 'pp'], ['Other', 'oth']] as const).map(([k, c]) => { const v = k === 'Other' ? data.mesh.population - data.mesh.byCategory.Residential - data.mesh.byCategory['Primary Production'] : data.mesh.byCategory[k]
       return <li key={k}><span className={`lg-dot ${c}`} />{t.atlas.legendCats[k]} · <b>{n(v)}</b> ({n((100 * v) / data.mesh.population, 1)}%)</li> })}</ul>,
@@ -87,16 +90,16 @@ export default function Story({ data, lang }: { data: Data; lang: Language }) {
   return <section className="story" ref={root} aria-label={t.story.mapLabel}>
     <div className="story-stage">
       <Boundary fallback={<p className="map-error">{t.story.mapError}</p>}>
-        {mapOn && <Suspense fallback={null}><MapStage story={story} lang={lang} bridge={bridge} /></Suspense>}
+        {data && mapOn && <Suspense fallback={null}><MapStage story={story} lang={lang} bridge={bridge} /></Suspense>}
       </Boundary>
-      <ChartStage data={data} lang={lang} story={story} bridge={bridge} />
+      {data && <ChartStage data={data} lang={lang} story={story} bridge={bridge} />}
       <div className="stage-tint" ref={tint} aria-hidden="true" />
       {/* Legends stay mounted and cross-fade, so a step change never pops one in or out. */}
       {Object.entries(legend).map(([k, node]) => <div key={k} className={`map-legend ${k === key ? 'is-on' : ''}`} aria-hidden={k !== key} aria-live={k === key ? 'polite' : undefined}>{node}</div>)}
     </div>
     <div className="story-steps">
-      {STEPS.map((s, k) => {
-        const [title, text] = t.story.steps[s.key]({ ...d, mix: s.key === 'status' ? d.mix_status : d.mix })
+      {(data ? STEPS : STEPS.slice(0, 1)).map((s, k) => {
+        const [title, text] = t.story.steps[s.key](d ? { ...d, mix: s.key === 'status' ? d.mix_status : d.mix } : { scroll: '' })
         const first = 'id' in s
         if (s.key === 'opening') return <article key={s.key} data-step data-chapter="territory" id="top" className="story-step step-opening">
           <div className="opening" ref={opening}>
@@ -135,8 +138,9 @@ function Classes({ title, colors, labels }: { title: string; colors: string[]; l
 }
 
 /** Text equivalents of the canvas scenes (screen readers, no-WebGL, and anyone who wants the numbers). */
-function useTables(data: Data, lang: Language) {
+function useTables(data: Data | null, lang: Language) {
   return useMemo(() => {
+    if (!data) return {} as Record<string, ReactNode>
     const t = translations[lang], n = (v: number, d = 0) => fmtNum(lang, v, d), wd = data.regions.find(r => r.code === config.code)!
     const T = ({ head, rows }: { head: string[]; rows: (string | number)[][] }) => <table><thead><tr>{head.map(h => <th key={h} scope="col">{h}</th>)}</tr></thead><tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => (j ? <td key={j}>{c}</td> : <th key={j} scope="row">{c}</th>))}</tr>)}</tbody></table>
     const ind = (id: string) => t.story.ind[id as keyof typeof t.story.ind]

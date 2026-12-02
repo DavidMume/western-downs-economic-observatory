@@ -6,6 +6,7 @@ import { CompareStrips, Figure, fmtNum } from './charts/Charts'
 import Observatory from './dashboard/Observatory'
 import Story from './story/Story'
 import Intelligence from './intelligence/Intelligence'
+import { boot } from './boot'
 import { Header, ChapterHead, Takeaways, Share, Footer, useActiveChapter } from './components/Editorial'
 
 const DATE = new Date('2026-12-01T12:00:00+10:00')
@@ -18,9 +19,11 @@ function App() {
 
   useEffect(() => { document.documentElement.lang = lang === 'en' ? 'en-AU' : 'es'; document.title = `Western Downs: ${t.subtitle}`; try { localStorage.setItem('wd-language', lang) } catch { /* storage optional */ } }, [lang, t.subtitle])
   useEffect(() => {
-    const c = new AbortController(), get = (u: string) => fetch(u, { signal: c.signal }).then(r => { if (!r.ok) throw Error(u); return r.json() })
-    Promise.all([get('/data/observatory.json'), get('/data/regions.geojson')]).then(([d, g]) => { setData(d); setGeo(g) }).catch(e => { if (e.name !== 'AbortError') setError(true) })
-    return () => c.abort()
+    // The story renders as soon as the audited data arrive; the observatory map geometry follows on its own.
+    let live = true
+    boot.data.then(d => live && setData(d), () => live && setError(true))
+    boot.geo.then(g => live && setGeo(g), () => {})
+    return () => { live = false }
   }, [])
   // Sections render after data arrive, so honour #anchors once they exist (again after web fonts settle the layout).
   useEffect(() => {
@@ -29,7 +32,14 @@ function App() {
     requestAnimationFrame(go); document.fonts?.ready.then(() => requestAnimationFrame(go))
   }, [data])
 
-  if (!data) return <main className="loading"><p>{error ? t.error : t.loading}</p><a href={config.github}>GitHub</a></main>
+  if (error) return <main className="loading"><p>{t.error}</p><a href={config.github}>GitHub</a></main>
+  // Until the data arrive: header and story opening only. This is the markup pre-rendered in index.html, which React
+  // hydrates in place; the rest of the page is added around it when the data arrive.
+  if (!data) return <>
+    <a className="skip" href="#content">{t.skip}</a>
+    <Header lang={lang} setLang={setLang} active={active} titles={t.story.toc} />
+    <main id="content"><Story data={null} lang={lang} /></main>
+  </>
 
   const wd = data.regions.find(r => r.code === config.code)!, q = data.regions.find(r => r.code === '3')!, ch = t.chapters
   const ss = (k: 'state' | 'mix' | 'change') => wd.industries.reduce((s, i) => s + i.shiftShare[k], 0)
