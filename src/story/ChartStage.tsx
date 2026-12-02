@@ -16,6 +16,8 @@ const AGE_UNIT = 20, JOB_UNIT = 10
 const hex = (h: string) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))
 const C = { forest: hex(colors.forest), gold: hex(colors.gold), terra: hex(colors.terracotta), slate: hex(colors.slate), teal: hex('#3F7A68'), grey: hex('#8C948F') }
 const rand = (k: number, salt: number) => (((k + 1) * 2654435761 ^ (salt * 40503)) >>> 0) / 2 ** 32
+// Opportunity matrix categories (ANZSIC divisions grouped as in scripts/process_development.py).
+const CAT = { primary: C.gold, industrial: C.terra, population: C.slate, business: C.teal }
 const industryColor = (id: string) => (id === 'A' ? C.gold : id === 'B' ? C.terra : id === 'D' ? C.teal : C.slate)
 type Layout = Float32Array // per particle: x, y, r, alpha, red, green, blue
 const F = 7
@@ -57,6 +59,32 @@ export default function ChartStage({ data, lang, story, bridge }: { data: Data; 
     const lineGeom = () => {
       const x0 = box.x + 52, x1 = box.x + box.w - (W < 1000 ? 120 : 170), y0 = box.y + box.h * 0.12, y1 = box.y + box.h * 0.82
       return { x: (yr: number) => lerp(x0, x1, (yr - 2001) / 24), yAbs: (v: number) => lerp(y1, y0, (v - 27000) / 10000), yIdx: (v: number) => lerp(y1, y0, (v - 90) / 80), x0, x1, y0, y1 }
+    }
+    const dev = data.development, matrix = dev.matrix.industries
+    const matrixGeom = () => {
+      const maxE = Math.max(...matrix.map(m => m.employment)), rMax = Math.min(box.w, box.h) * (W < 1000 ? 0.05 : 0.055)
+      // The right margin leaves room for the largest bubble at the top of the LQ range.
+      const x0 = box.x + (W < 1000 ? 34 : 56), x1 = box.x + box.w - rMax - (W < 1000 ? 4 : 12), y0 = box.y + box.h * 0.1, y1 = box.y + box.h * (W < 1000 ? 0.76 : 0.86)
+      return { x0, x1, y0, y1, x: (lq: number) => lerp(x0, x1, (Math.log2(clamp(lq, 0.125, 8)) + 3) / 6), y: (v: number) => lerp(y1, y0, (v + 60) / 100), r: (e: number) => rMax * Math.sqrt(e / maxE) }
+    }
+    const outlookGeom = () => {
+      const x0 = box.x + 56, x1 = box.x + box.w - (W < 1000 ? 96 : 150), y0 = box.y + box.h * 0.08, y1 = box.y + box.h * 0.86
+      return { x0, x1, y1, x: (yr: number) => lerp(x0, x1, (yr - 2001) / 45), y: (v: number) => lerp(y1, y0, (v - 27000) / 15000) }
+    }
+    // Matrix labels: placed once per layout, greedily, so no two labels overlap; the data table lists every industry.
+    let labels: Record<string, { show: boolean; left: boolean }> = {}
+    const placeLabels = () => {
+      const g = matrixGeom(), boxes: number[][] = []
+      ctx.font = `600 ${fs() - 2}px 'Inter Variable', system-ui, sans-serif`; lastFont = ctx.font
+      labels = {}
+      ;[...matrix].sort((a, b) => b.employment - a.employment).forEach(m => {
+        const r = g.r(m.employment), y = g.y(m.relGrowth), wd = ctx.measureText(tr.story.ind[m.id as keyof typeof tr.story.ind]).width, h = fs()
+        const free = (bx: number[]) => bx[0] > 2 && bx[2] < W - 4 && !boxes.some(o => bx[0] < o[2] && bx[2] > o[0] && bx[1] < o[3] && bx[3] > o[1])
+        const right = [g.x(m.lq) + r + 4, y - h / 2, g.x(m.lq) + r + 4 + wd, y + h / 2], left = [g.x(m.lq) - r - 4 - wd, y - h / 2, g.x(m.lq) - r - 4, y + h / 2]
+        const side = free(right) ? right : free(left) ? left : null
+        if (side) boxes.push(side)
+        labels[m.id] = { show: !!side, left: side === left }
+      })
     }
     const rowsGeom = () => {
       const labelW = W < 1000 ? Math.min(120, box.w * 0.34) : 190, rh = box.h * 0.9 / inds.length
@@ -119,17 +147,18 @@ export default function ChartStage({ data, lang, story, bridge }: { data: Data; 
     // Layouts are in CSS pixels, so a pixel-ratio change only resizes the backing store; a size change rebuilds layouts.
     const sizeCanvas = () => { const dpr = Math.min(2, devicePixelRatio || 1) * quality; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); lastPos = -1; lastFont = '' }
     const resize = () => {
-      projected = false; W = cv.clientWidth; H = cv.clientHeight; box = stageBox(W, H); sizeCanvas(); build()
+      projected = false; W = cv.clientWidth; H = cv.clientHeight; box = stageBox(W, H); sizeCanvas(); build(); placeLabels()
     }
 
     // ── Drawing helpers ──
     const fs = () => (W < 1000 ? 11 : 13)
-    const text = (s: string, x: number, y: number, o: { size?: number; weight?: number; color?: string; align?: CanvasTextAlign; alpha?: number; serif?: boolean } = {}) => {
+    const text = (s: string, x: number, y: number, o: { size?: number; weight?: number; color?: string; align?: CanvasTextAlign; alpha?: number; serif?: boolean; max?: number } = {}) => {
       if ((o.alpha ?? 1) < 0.01 && !ghost) return
       ctx.globalAlpha = ghost ? 0.001 : o.alpha ?? 1; ctx.fillStyle = o.color ?? colors.ink; ctx.textAlign = o.align ?? 'left'; ctx.textBaseline = 'middle'
       const font = `${o.weight ?? 500} ${o.size ?? fs()}px ${o.serif ? "'Source Serif 4 Variable', Georgia, serif" : "'Inter Variable', system-ui, sans-serif"}`
       if (font !== lastFont) { ctx.font = font; lastFont = font } // font parsing is costly; set only on change
-      ctx.fillText(s, x, y); ctx.globalAlpha = 1
+      if (o.max) ctx.fillText(s, x, y, o.max); else ctx.fillText(s, x, y)
+      ctx.globalAlpha = 1
     }
     const rect = (x: number, y: number, w: number, h: number, col: string, a = 1) => { if (a < 0.01) return; ctx.globalAlpha = a; ctx.fillStyle = col; ctx.fillRect(x, y, w, h); ctx.globalAlpha = 1 }
     const line = (pts: number[][], col: string, width: number, a = 1, dash: number[] = []) => { if (a < 0.01 || pts.length < 2) return; ctx.globalAlpha = a; ctx.strokeStyle = col; ctx.lineWidth = width; ctx.setLineDash(dash); ctx.beginPath(); pts.forEach(([x, y], k) => (k ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1 }
@@ -311,6 +340,70 @@ export default function ChartStage({ data, lang, story, bridge }: { data: Data; 
           text(u > 0.5 ? tr.status[p.status] : p.location, x, y + Math.max(r, 12) + 27, { align: 'center', size: fs() - 2, color: colors.muted, alpha: iv * vis })
         })
         text(c.notSummed, box.x + box.w / 2, box.y + box.h * 0.99, { align: 'center', size: fs() - 1, color: colors.muted, alpha: iv })
+      }
+
+      // Regional Industry Opportunity Matrix: LQ axis → bubbles rise to the growth gap → quadrants.
+      const mv = w(S.matrixLq) + w(S.matrix) + w(S.quadrants)
+      if (mv > 0.01) {
+        const g = matrixGeom(), rise = i === S.matrixLq ? ease.inOut(t) : i >= S.matrix ? 1 : 0
+        const quad = i === S.matrix ? t : i >= S.quadrants ? 1 : 0, cy = g.y(0)
+        title2(c.matrixLqTitle, c.matrixTitle, rise, mv)
+        text(c.matrixUniverse, box.x, box.y - 8, { size: fs() - 1, color: colors.muted, alpha: ta(mv), max: W - box.x - 8 })
+        // Axes: LQ (log) always; growth gap axis appears as bubbles rise.
+        line([[g.x0, cy], [g.x1, cy]], colors.charcoal, 1, mv * (1 - rise) + mv * rise * 0.35)
+        for (const v of [0.25, 0.5, 1, 2, 4, 8]) text(`${fmt(v, v < 1 ? 2 : 0)}`, g.x(v), g.y1 + 14, { align: 'center', size: fs() - 2, color: colors.muted, alpha: mv })
+        text(c.lqAxis, (g.x0 + g.x1) / 2, g.y1 + 32, { align: 'center', size: fs() - 1, color: colors.muted, alpha: mv })
+        for (const v of [-40, -20, 0, 20]) { text(`${v > 0 ? '+' : v < 0 ? '−' : ''}${fmt(Math.abs(v))}`, g.x0 - 8, g.y(v), { align: 'right', size: fs() - 2, color: colors.muted, alpha: mv * rise }); if (v) line([[g.x0, g.y(v)], [g.x1, g.y(v)]], colors.grid, 1, mv * rise * 0.6) }
+        text(c.gapAxis, g.x0 - 8, g.y0 - 16, { align: 'left', size: fs() - 1, color: colors.muted, alpha: mv * rise })
+        // Quadrant boundaries and labels.
+        line([[g.x(1), g.y0], [g.x(1), g.y1]], colors.charcoal, 1.2, mv * quad, [4, 4])
+        line([[g.x0, cy], [g.x1, cy]], colors.charcoal, 1.2, mv * quad, [4, 4])
+        const ql = ta(quad) * mv, qd = W < 1000 ? c.quadShort : c.quad
+        text(qd.sg, g.x1 - 4, g.y0 + 8, { align: 'right', size: fs() - 1, weight: 700, color: colors.forest, alpha: ql })
+        text(qd.sl, g.x1 - 4, g.y1 - 10, { align: 'right', size: fs() - 1, weight: 700, color: colors.forest, alpha: ql })
+        text(qd.ug, g.x0 + 4, g.y0 + 8, { size: fs() - 1, weight: 700, color: colors.forest, alpha: ql })
+        text(qd.ul, g.x0 + 4, g.y1 - 10, { size: fs() - 1, weight: 700, color: colors.forest, alpha: ql })
+        matrix.forEach((m, k) => {
+          const vis = ease.out(seg(pos - S.matrixLq, -0.4 + (k % 10) * 0.03, -0.12 + (k % 10) * 0.03)), x = g.x(m.lq), y = lerp(cy, g.y(m.relGrowth), rise), r = g.r(m.employment) * vis
+          const col = CAT[m.category]
+          ctx.globalAlpha = mv * 0.78; ctx.fillStyle = `rgb(${col.join(',')})`; ctx.beginPath(); ctx.arc(x, y, Math.max(0.5, r), 0, 6.28); ctx.fill()
+          if (m.small) { ctx.globalAlpha = mv * quad; ctx.strokeStyle = colors.charcoal; ctx.lineWidth = 1; ctx.setLineDash([2, 2]); ctx.beginPath(); ctx.arc(x, y, r + 3, 0, 6.28); ctx.stroke(); ctx.setLineDash([]) }
+          ctx.globalAlpha = 1
+          const lab = labels[m.id]
+          if (lab) text(tr.story.ind[m.id as keyof typeof tr.story.ind], lab.left ? x - r - 4 : x + r + 4, y, { align: lab.left ? 'right' : 'left', size: fs() - 2, weight: 600, alpha: mv * vis * (rise > 0.5 ? ta(rise) : m.lq >= 1.5 ? ta(1 - rise) : 0) * (lab.show ? 1 : 0) })
+        })
+        // Category legend and the small-sample key.
+        const keys = ['primary', 'industrial', 'population', 'business'] as const, lw = box.w / (W < 1000 ? 2 : 4)
+        keys.forEach((k, n) => { const lx = box.x + (n % (W < 1000 ? 2 : 4)) * lw, ly = W < 1000 ? box.y + box.h - 14 + (n > 1 ? 16 : 0) : box.y + box.h + 6
+          ctx.globalAlpha = mv; ctx.fillStyle = `rgb(${CAT[k].join(',')})`; ctx.beginPath(); ctx.arc(lx + 5, ly, 5, 0, 6.28); ctx.fill(); ctx.globalAlpha = 1
+          text(c.cat[k], lx + 14, ly, { size: fs() - 2, alpha: mv }) })
+        text(c.smallNote(fmt(dev.matrix.smallThreshold)), g.x1, W < 1000 ? g.y1 + 48 : g.y0 - 16, { align: 'right', size: fs() - 2, color: colors.muted, alpha: mv * quad })
+      }
+
+      // Outlook: ABS ERP 2001–2025, then QGSO 2025-edition projections (low–high band, medium line) to 2046.
+      const ov = w(S.outlook)
+      if (ov > 0.01) {
+        const g = outlookGeom(), pr = dev.projections.LGA37310, years = Object.keys(pr.medium).map(Number)
+        const draw2 = ease.out(seg(lp(S.outlook) + 0.35, 0.05, 0.6))
+        title(c.outlookTitle, ov)
+        text(c.outlookNote, box.x, box.y - 8, { size: fs() - 1, color: colors.muted, alpha: ta(ov), max: W - box.x - 8 })
+        for (const v of [30000, 35000, 40000]) { line([[g.x0, g.y(v)], [g.x1, g.y(v)]], colors.grid, 1, ov * 0.7); text(fmt(v), g.x0 - 8, g.y(v), { align: 'right', size: fs() - 2, color: colors.muted, alpha: ov }) }
+        for (const yr of [2001, 2011, 2021, 2031, 2046]) text(String(yr), g.x(yr), g.y1 + 16, { align: 'center', size: fs() - 2, color: colors.muted, alpha: ov })
+        line(Object.entries(wd.erp.series).map(([yr, v]) => [g.x(+yr), g.y(v)]), colors.forest, 3, ov)
+        // Band between low and high, revealed left to right.
+        // Revealed left to right by clipping, so the band grows continuously rather than year by year.
+        const ys = years
+        if (draw2 > 0.001) {
+          ctx.save(); ctx.beginPath(); ctx.rect(g.x(2021) - 2, 0, g.x(2021 + 25 * draw2) - g.x(2021) + 4, H); ctx.clip()
+          ctx.globalAlpha = ov * 0.18; ctx.fillStyle = colors.gold; ctx.beginPath()
+          ys.forEach((yr, k) => (k ? ctx.lineTo(g.x(yr), g.y(pr.high[yr])) : ctx.moveTo(g.x(yr), g.y(pr.high[yr]))))
+          ;[...ys].reverse().forEach(yr => ctx.lineTo(g.x(yr), g.y(pr.low[yr]))); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1
+          line(ys.map(yr => [g.x(yr), g.y(pr.medium[yr])]), colors.goldDark, 2.2, ov, [6, 4])
+          ctx.restore()
+        }
+        const end = seg(draw2, 0.85, 1)
+        ;(['high', 'medium', 'low'] as const).forEach(k => text(`${c.series[k]} ${fmt(pr[k]['2046'])}`, g.x1 + 8, g.y(pr[k]['2046']), { size: fs() - 1, weight: k === 'medium' ? 700 : 500, color: colors.goldDark, alpha: ov * end }))
+        text(`ERP 2025 ${fmt(wd.erp.series['2025'])}`, g.x(2025) - 12, g.y(wd.erp.series['2025']) - 14, { align: 'right', size: fs() - 1, weight: 700, color: colors.forest, alpha: ov })
       }
     }
 

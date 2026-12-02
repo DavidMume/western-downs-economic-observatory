@@ -447,3 +447,44 @@ svg text.label { font: 12.5px var(--sans); fill: var(--muted); letter-spacing: 0
   .story-stage .map-legend { top: auto; bottom: calc(45% + 8px); left: 12px; right: 12px; padding: 8px 10px; font-size: 11.5px }
 }
 @media (max-width: 760px) { .opening h1 { font-size: 58px } }
+
+/* ── Regional Development Intelligence ───────────────────────────
+   Provenance has one colour each, used on labels only (never as the only cue: every label also says it in words). */
+.intelligence h3 { font: 500 clamp(24px, 2.6vw, 32px)/1.15 var(--serif); margin: 0 0 6px }
+.intelligence > div { margin-top: clamp(56px, 7vw, 88px) }
+.disclaimer { border-left: 3px solid var(--gold); padding-left: 14px }
+.prov-key { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 22px }
+.prov { display: inline-block; font-size: 12.5px; font-weight: 600; line-height: 1.3; padding: 3px 8px; border-radius: 3px; background: var(--paper); color: var(--ink); border-left: 3px solid }
+.prov-eda { border-color: var(--slate) } .prov-council { border-color: var(--forest) } .prov-indicator { border-color: var(--gold) }
+.prov-evidence { border-color: var(--gold-dark) } .prov-author { border-color: var(--terracotta) }
+.prov-line { margin-top: 12px; max-width: 820px } .prov-line .prov { margin-right: 6px }
+.dim-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 22px 0 0 }
+.dim-tabs button { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; padding: 10px 12px; font-size: 14.5px; font-weight: 600 }
+.dim-tabs button.is-on { background: var(--forest); border-color: var(--forest); color: #fff }
+.dim-tabs button:hover:not(.is-on) { border-color: var(--gold) }
+.status { font-size: 11.5px; font-weight: 600; padding: 1px 7px; border-radius: 10px; white-space: nowrap }
+.status-measured { background: #DCE8DF; color: #1F4D3B } .status-partial { background: #F2E6CC; color: #6A4E14 } .status-gap { background: #F1DDD4; color: #7A3A22 }
+.dim-panel { margin-top: 18px; padding: 24px clamp(16px, 3vw, 28px); background: #fff; border: 1px solid var(--rule); border-radius: 4px; animation: panel-in var(--dur-base) var(--ease-out) }
+@keyframes panel-in { from { opacity: 0; transform: translateY(6px) } }
+.dim-text p:first-child { max-width: 820px }
+.score-table th small, .align-table th small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.35 }
+.score-table th small a { color: inherit }
+.score-table td { white-space: nowrap }
+.score-table th[scope=row] { min-width: 200px }
+.score-table td.is-focus { font-weight: 700; color: var(--forest) }
+.score-table .gap-cell { white-space: normal; color: var(--muted); font-style: italic }
+.spark { width: 120px; height: 30px } .spark path { fill: none; stroke: var(--forest); stroke-width: 1.6 } .spark circle { fill: var(--gold-dark) }
+.logic-flow { list-style: none; padding: 0; margin: 22px 0 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; counter-reset: stage }
+.logic-flow > li { position: relative; background: var(--paper); border-top: 3px solid var(--forest); padding: 16px 16px 18px }
+.logic-flow > li:not(:last-child)::after { content: '→'; position: absolute; right: -13px; top: 14px; color: var(--gold-dark); font-weight: 700 }
+.logic-flow h4 { font: 600 15px/1.3 var(--sans); margin: 0 0 8px; color: var(--forest) }
+.logic-flow ul { margin: 0; padding-left: 16px; font-size: 14px; line-height: 1.45 } .logic-flow ul li + li { margin-top: 6px }
+.align-table td, .avail-table td { font-size: 13.5px; line-height: 1.45; vertical-align: top; min-width: 150px }
+.align-table th[scope=row] { min-width: 170px }
+.method-notes p { max-width: 820px; margin-top: 14px; font-size: 15px }
+.method-notes h4 { margin: 24px 0 6px; font: 600 15px var(--sans) } .method-notes ul { margin: 0; padding-left: 18px; font-size: 14.5px }
+@media (max-width: 900px) {
+  .logic-flow { grid-template-columns: 1fr } .logic-flow > li:not(:last-child)::after { content: '↓'; right: auto; left: 16px; top: auto; bottom: -19px }
+  .dim-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+@media (prefers-reduced-motion: reduce) { .dim-panel { animation: none } }

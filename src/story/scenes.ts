@@ -26,11 +26,15 @@ export const STEPS = [
   { key: 'seifa', stage: 'map', chapter: 'social' },
   { key: 'status', stage: 'chart', chapter: 'investment', id: 'investment' },
   { key: 'locality', stage: 'chart', chapter: 'investment' },
+  { key: 'matrixLq', stage: 'chart', chapter: 'intelligence', id: 'intelligence' },
+  { key: 'matrix', stage: 'chart', chapter: 'intelligence' },
+  { key: 'quadrants', stage: 'chart', chapter: 'intelligence' },
+  { key: 'outlook', stage: 'chart', chapter: 'intelligence' },
 ] as const satisfies readonly { key: string; stage: Stage; chapter: string; id?: string }[]
 
 export type StepKey = typeof STEPS[number]['key']
 export const S = Object.fromEntries(STEPS.map((s, i) => [s.key, i])) as Record<StepKey, number>
-export const CHAPTERS = ['territory', 'settlement', 'demography', 'population', 'economy', 'specialisation', 'change', 'social', 'investment', 'opportunities', 'observatory', 'methodology'] as const
+export const CHAPTERS = ['territory', 'settlement', 'demography', 'population', 'economy', 'specialisation', 'change', 'social', 'investment', 'intelligence', 'opportunities', 'observatory', 'methodology'] as const
 
 /** Layout region for a visual inside the sticky stage: beside the cards on desktop, above them on phones and tablets. */
 // On phones and tablets the stage itself is only the top 55% of the screen, so the box fills it.

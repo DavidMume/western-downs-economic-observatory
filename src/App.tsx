@@ -5,6 +5,7 @@ import { region as config } from './config/region'
 import { CompareStrips, Figure, fmtNum } from './charts/Charts'
 import Observatory from './dashboard/Observatory'
 import Story from './story/Story'
+import Intelligence from './intelligence/Intelligence'
 import { Header, ChapterHead, Takeaways, Share, Footer, useActiveChapter } from './components/Editorial'
 
 const DATE = new Date('2026-12-01T12:00:00+10:00')
@@ -44,6 +45,7 @@ function App() {
     <Header lang={lang} setLang={setLang} active={active} titles={t.story.toc} />
     <main id="content">
       <Story data={data} lang={lang} />
+      <Intelligence data={data} lang={lang} />
 
       <section className="findings" id="findings" data-chapter="opportunities">
         <div className="findings-inner">
@@ -61,7 +63,7 @@ function App() {
       </section>
 
       <section className="chapter tone-ivory" id="opportunities" data-chapter="opportunities">
-        <ChapterHead n={10} ch={{ ...ch[9], kicker: t.story.toc.opportunities }} lang={lang} />
+        <ChapterHead n={11} ch={{ ...ch[9], kicker: t.story.toc.opportunities }} lang={lang} />
         <div id="challenges" className="constraints">
           <h3 className="sub-head">{ch[8].question}</h3>
           <p className="note">{ch[8].context}</p>

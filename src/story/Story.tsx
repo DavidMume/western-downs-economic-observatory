@@ -52,7 +52,13 @@ export default function Story({ data, lang }: { data: Data; lang: Language }) {
     const counts = Object.fromEntries(t.statusOrder.map(s => [s, data.projects.filter(p => p.status === s).length]))
     const cats = data.mesh.byCategory, pct = (v: number) => n((100 * v) / data.mesh.population, 1)
     const idx = (r: typeof wd) => n((100 * r.erp.series['2025']) / r.erp.series['2001'], 1)
+    const mx = Object.fromEntries(data.development.matrix.industries.map(m => [m.id, m])), pp = (id: string) => `${mx[id].relGrowth >= 0 ? '+' : '−'}${n(Math.abs(mx[id].relGrowth), 1)} pp`
+    const sg = data.development.matrix.industries.filter(m => m.quadrant === 'specialised-growing').sort((a, b) => b.employment - a.employment)
+    const proj = data.development.projections.LGA37310, list = (xs: string[]) => new Intl.ListFormat(lang === 'en' ? 'en-AU' : 'es', { type: 'conjunction' }).format(xs)
     return {
+      agRLQ: n(ind.A.residentLQ, 2), utRLQ: n(ind.D.residentLQ, 2), miRLQ: n(ind.B.residentLQ, 2), gN: pp('N'), gD: pp('D'), gF: pp('F'), gB: pp('B'), gE: pp('E'),
+      nSG: String(sg.length), listSG: list(sg.map(m => t.story.ind[m.id as keyof typeof t.story.ind].toLowerCase())), small: n(data.development.matrix.smallThreshold),
+      pLow: n(proj.low['2046']), pMed: n(proj.medium['2046']), pHigh: n(proj.high['2046']), erp2021: n(wd.erp.series['2021']),
       scroll: '', qldArea: n(q.erp.area / 1e6, 2), area: n(data.geography.area), meshPop: n(data.mesh.population), resPct: pct(cats.Residential), ppPct: pct(cats['Primary Production']),
       ageDots: n(ageDots), ageTotal: n(ages), medAge: String(wd.medianAge), dep: n(wd.dependency, 1), qdep: n(q.dependency, 1),
       erp2001: n(wd.erp.series['2001']), erp2025: n(wd.erp.series['2025']), idxWd: idx(wd), idxQ: idx(q),
@@ -140,6 +146,8 @@ function useTables(data: Data, lang: Language) {
       bars: <T head={[t.industryLabel, t.workplace]} rows={[...wd.industries].sort((a, b) => b.workplace - a.workplace).map(s => [ind(s.id), n(s.workplace)])} />,
       lq: <T head={[t.industryLabel, 'LQ']} rows={[...wd.industries].sort((a, b) => b.workplaceLQ - a.workplaceLQ).map(s => [ind(s.id), n(s.workplaceLQ, 2)])} />,
       residual: <T head={[t.industryLabel, t.competitive]} rows={wd.industries.map(s => [ind(s.id), n(s.shiftShare.competitive)])} />,
+      quadrants: <T head={[t.industryLabel, 'LQ', t.story.c.growthWd, t.story.c.growthQ, t.story.c.gap, t.story.c.employed2021]} rows={[...data.development.matrix.industries].sort((a, b) => b.relGrowth - a.relGrowth).map(m => [ind(m.id), n(m.lq, 2), `${n(m.growth, 1)}%`, `${n(m.qldGrowth, 1)}%`, `${m.relGrowth >= 0 ? '+' : '−'}${n(Math.abs(m.relGrowth), 1)}`, n(m.employment) + (m.small ? ' ◌' : '')])} />,
+      outlook: <T head={[t.year, t.story.c.series.low, t.story.c.series.medium, t.story.c.series.high]} rows={Object.keys(data.development.projections.LGA37310.medium).map(y => [y, ...(['low', 'medium', 'high'] as const).map(k => n(data.development.projections.LGA37310[k][y]))])} />,
       status: <T head={[t.projectLabel, t.investment, 'Status']} rows={data.projects.map(p => [p.name, `A$${n(p.valueMillionAUD)}m`, t.status[p.status]])} />,
     } as Record<string, ReactNode>
   }, [data, lang])
