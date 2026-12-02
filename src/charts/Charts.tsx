@@ -3,7 +3,10 @@ import { max, min } from 'd3'
 import type { Language, Region } from '../types'
 
 const loc = (l: Language) => (l === 'en' ? 'en-AU' : 'es-CO')
-export const fmtNum = (l: Language, v: number, d = 0) => v.toLocaleString(loc(l), { maximumFractionDigits: d, minimumFractionDigits: d })
+// Intl.NumberFormat construction is expensive; reuse one formatter per locale and precision (also used per frame).
+const formatters = new Map<string, Intl.NumberFormat>()
+export const numberFormat = (l: Language, d = 0) => { const k = `${l}${d}`; let f = formatters.get(k); if (!f) { f = new Intl.NumberFormat(loc(l), { maximumFractionDigits: d, minimumFractionDigits: d }); formatters.set(k, f) } return f }
+export const fmtNum = (l: Language, v: number, d = 0) => numberFormat(l, d).format(v)
 
 /** Editorial figure: title, chart, source line and an optional accessible data table. */
 export function Figure({ title, note, source, table, children, className = '' }: { title: string; note?: string; source: ReactNode; table?: { head: string[]; rows: (string | number)[][]; label: string }; children: ReactNode; className?: string }) {

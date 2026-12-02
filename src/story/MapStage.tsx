@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import * as maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
-import { geoCentroid } from 'd3'
+import { geoCentroid, interpolateZoom } from 'd3'
 import type { Geo, Language } from '../types'
 import { translations } from '../i18n/translations'
 import { colors } from '../config/design'
 import { blend, lerp, seg } from './scroll'
+import { motion, reducedMotion } from '../motion/tokens'
 import { S, STEPS, stageBox } from './scenes'
 import type { Story } from './scroll'
 maplibregl.setWorkerUrl(workerUrl)
@@ -16,6 +17,13 @@ export type Bridge = { project: () => Float32Array | null; dots: Geo | null }
 
 const WD: [[number, number], [number, number]] = [[149.0973, -28.0144], [151.6745, -25.5988]]
 type Cam = { lng: number; lat: number; zoom: number }
+// Camera interpolation in Web Mercator world space along a van Wijk–Nuij path (d3.interpolateZoom): pan and zoom
+// are coupled the way a person would fly, instead of lerping lng/lat/zoom independently (which makes the target drift).
+const toWorld = (c: Cam, W: number): [number, number, number] => { const s = Math.sin((c.lat * Math.PI) / 180); return [(c.lng + 180) / 360, 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI), W / (512 * 2 ** c.zoom)] }
+const fromWorld = ([x, y, w]: number[], W: number): Cam => ({ lng: x * 360 - 180, lat: (360 / Math.PI) * Math.atan(Math.exp((0.5 - y) * 2 * Math.PI)) - 90, zoom: Math.log2(W / (512 * w)) })
+// d3-interpolate v3 exposes .rho at runtime; its type definitions omit it.
+const zoomPath = (rho: number) => (interpolateZoom as unknown as { rho: (r: number) => typeof interpolateZoom }).rho(rho)
+const flyBetween = (a: Cam, b: Cam, t: number, W: number) => (t <= 0 ? a : t >= 1 ? b : fromWorld(zoomPath(reducedMotion() ? 0.01 : motion.camera.rho)(toWorld(a, W), toWorld(b, W))(t), W))
 const name = (lang: Language): maplibregl.ExpressionSpecification => ['coalesce', ['get', `name:${lang}`], ['get', 'name:latin'], ['get', 'name']]
 // Opacity of each map layer for each step (index = step). Interpolated with the same blend as the camera.
 const on = (...keys: (keyof typeof S)[]) => STEPS.map((_, i) => (keys.some(k => S[k] === i) ? 1 : 0))
@@ -34,7 +42,7 @@ export default function MapStage({ story, lang, bridge }: { story: { current: St
     if (!host.current) return
     let m: maplibregl.Map
     try {
-      m = new maplibregl.Map({
+      m = new maplibregl.Map({ maxTileCacheSize: 400,
         container: host.current, interactive: false, attributionControl: false, fadeDuration: 0, center: [134, -27.5], zoom: 3,
         style: {
           version: 8, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf', transition: { duration: 0, delay: 0 },
@@ -71,8 +79,10 @@ export default function MapStage({ story, lang, bridge }: { story: { current: St
     } catch { setFailed(true); return }
     map.current = m
     m.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right')
-    let fit: Cam = { lng: 150.4, lat: -26.8, zoom: 7 }, loaded = false, raf = 0, labelKey = ''
-    const cams = (): Cam[] => {
+    let fit: Cam = { lng: 150.4, lat: -26.8, zoom: 7 }, loaded = false, raf = 0, labelKey = '', lastCam = '', shownVis = -1, cw = innerWidth
+    let keyframes: Cam[] = []
+    const cams = (): Cam[] => keyframes
+    const buildCams = (): Cam[] => {
       const phone = innerWidth < 600
       const aus = { lng: 134, lat: -27.5, zoom: phone ? 2.3 : innerWidth < 1000 ? 2.9 : 3.2 }, qld = { lng: 145.5, lat: -21.5, zoom: phone ? 3.4 : 4.4 }
       const seq = { lng: 151.6, lat: -27, zoom: phone ? 5.2 : 6.1 }, towns = fit
@@ -80,16 +90,23 @@ export default function MapStage({ story, lang, bridge }: { story: { current: St
       return STEPS.map(s => byKey[s.key] ?? fit)
     }
     const refit = () => {
-      const W = innerWidth, H = m.getContainer().clientHeight, b = stageBox(W, H)
+      const W = innerWidth, H = m.getContainer().clientHeight, b = stageBox(W, H); cw = m.getContainer().clientWidth
       m.setPadding(W < 1000 ? { top: 24, bottom: 12, left: 12, right: 12 } : { top: 70, bottom: 50, left: b.x, right: 50 })
-      const c = m.cameraForBounds(WD); if (c?.center) { const ll = maplibregl.LngLat.convert(c.center); fit = { lng: ll.lng, lat: ll.lat, zoom: Math.min(c.zoom ?? 7, 8) } }
+      const c = m.cameraForBounds(WD); if (c?.center) { const ll = maplibregl.LngLat.convert(c.center); fit = { lng: ll.lng, lat: ll.lat, zoom: Math.min(c.zoom ?? 7, 8) }
+      keyframes = buildCams() }
     }
     const last: Record<string, number> = {}
     const paint = (layer: string, prop: string, v: number) => { const key = layer + prop; if (Math.abs((last[key] ?? -1) - v) < 0.004) return; last[key] = v; m.setPaintProperty(layer, prop as never, v as never) }
     const frame = (pos: number) => {
       if (!loaded) return
-      const { i, j, t, f, w } = blend(pos), c = cams(), a = c[i], b = c[j]
-      m.jumpTo({ center: [lerp(a.lng, b.lng, t), lerp(a.lat, b.lat, t)], zoom: lerp(a.zoom, b.zoom, t) })
+      const { i, j, t, f, w } = blend(pos)
+      // Nothing to do while the map is fully hidden behind a chart scene.
+      const vis = STEPS.reduce((s, st, k) => s + (st.stage === 'map' ? w(k) : 0), 0)
+      if (wrap.current && Math.abs(vis - shownVis) > 0.002) { shownVis = vis; wrap.current.style.opacity = vis.toFixed(3) }
+      if (vis < 0.001) return
+      const c = cams(), cam = flyBetween(c[i], c[j], t, cw)
+      const camKey = `${cam.lng.toFixed(5)},${cam.lat.toFixed(5)},${cam.zoom.toFixed(4)}`
+      if (camKey !== lastCam) { lastCam = camKey; m.jumpTo({ center: [cam.lng, cam.lat], zoom: cam.zoom }) }
       const op = (k: string) => lerp(LAYERS[k][i], LAYERS[k][j], t)
       paint('qld', 'fill-opacity', op('qld') * 0.6); paint('capital', 'text-opacity', op('capital'))
       paint('wd-line', 'line-opacity', op('wdLine')); paint('wd-fill', 'fill-opacity', op('wdFill') * 0.3); paint('neighbours', 'line-opacity', op('neighbours') * 0.8)
@@ -104,7 +121,6 @@ export default function MapStage({ story, lang, bridge }: { story: { current: St
       paint('social-line', 'line-opacity', social); paint('labels', 'text-opacity', social + op('neighbours'))
       const want = w(S.boundary) > 0.5 ? 'lga' : [S.income, S.unemployment, S.seifa].includes(t < 0.5 ? i : j) ? STEPS[t < 0.5 ? i : j].key : ''
       setLabels(want)
-      if (wrap.current) wrap.current.style.opacity = String(STEPS.reduce((s, st, k) => s + (st.stage === 'map' ? w(k) : 0), 0))
     }
     let shown = '', regions: Geo | null = null, social: Geo | null = null
     const setLabels = (want: string) => {
@@ -121,6 +137,17 @@ export default function MapStage({ story, lang, bridge }: { story: { current: St
       regions = r; social = s; bridge.current.dots = dots
       ;(m.getSource('dots') as maplibregl.GeoJSONSource).setData(dots)
       frame(story.current.pos)
+      // Tile warm-up: while the reader is still on the opening (map under the tint), visit each keyframe camera
+      // once so its tiles are cached before the scroll-driven flight reaches it. Skipped if the story has moved on.
+      if (story.current.pos < 0.6) {
+        for (const cam of [...new Set(cams().slice(1, 6).map(c => JSON.stringify(c)))].map(c => JSON.parse(c) as Cam)) {
+          if (story.current.pos >= 0.6) break
+          m.jumpTo({ center: [cam.lng, cam.lat], zoom: cam.zoom })
+          await new Promise<void>(r => { const done = () => { clearTimeout(to); r() }, to = setTimeout(done, 1500); m.once('idle', done) })
+        }
+        lastCam = ''; frame(story.current.pos)
+      }
+      host.current?.classList.add('is-ready') // fade in only once the current view's tiles are warm
     })
     m.on('error', e => { if (!m.loaded() && /style|WebGL/i.test(String(e.error?.message))) setFailed(true) })
     // Screen positions of every dot under the current camera (used only around the map-to-chart hand-off).
@@ -132,7 +159,7 @@ export default function MapStage({ story, lang, bridge }: { story: { current: St
     }
     const listener = (pos: number) => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { try { frame(pos) } catch { /* a camera error must never break the page */ } }) }
     const listeners = story.current.listeners; listeners.add(listener)
-    const onResize = () => { refit(); listener(story.current.pos) }
+    const onResize = () => { refit(); lastCam = ''; listener(story.current.pos) }
     addEventListener('resize', onResize)
     return () => { listeners.delete(listener); removeEventListener('resize', onResize); cancelAnimationFrame(raf); map.current = null; m.remove() }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one persistent map; language only changes labels below
@@ -158,4 +185,3 @@ export const SOCIAL: Record<'income' | 'unemployment' | 'seifa', maplibregl.Expr
   unemployment: ['step', ['get', 'unemployment'], warm[0], 3, warm[1], 4, warm[2], 6, warm[3]],
   seifa: ['step', ['get', 'irsdDecile'], warm[3], 2, warm[2], 3, warm[1], 5, warm[0]],
 }
-export const SOCIAL_LEGEND = { income: { colors: ramp, breaks: ['< 1,100', '1,100–1,300', '1,300–1,500', '≥ 1,500'] }, unemployment: { colors: warm, breaks: ['< 3%', '3–4%', '4–6%', '≥ 6%'] }, seifa: { colors: [warm[3], warm[2], warm[1], warm[0]], breaks: ['D1', 'D2', 'D3–4', 'D5+'] } }

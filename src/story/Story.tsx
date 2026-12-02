@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { lazy, memo, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Data, Language } from '../types'
 import { translations } from '../i18n/translations'
 import { region as config } from '../config/region'
@@ -20,10 +20,22 @@ export default function Story({ data, lang }: { data: Data; lang: Language }) {
   const [mapOn, setMapOn] = useState(() => !!location.hash)
   useEffect(() => {
     if (mapOn) return
-    const on = () => setMapOn(true), evs = ['scroll', 'pointerdown', 'keydown', 'touchstart'] as const
+    const on = () => setMapOn(true), evs = ['scroll', 'pointermove', 'pointerdown', 'keydown', 'touchstart'] as const
     evs.forEach(e => addEventListener(e, on, { once: true, passive: true }))
     return () => evs.forEach(e => removeEventListener(e, on))
   }, [mapOn])
+  // Opening: title and tint fade with raw scroll. Opacity is written to two composited elements only
+  // (no inherited CSS variable, so no style recalculation of the whole story) and only while it changes.
+  const opening = useRef<HTMLDivElement>(null), tint = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    let raf = 0, last = -1
+    const paint = () => { raf = 0; const v = Math.min(1, scrollY / innerHeight); if (v === last || (v >= 1 && last >= 1)) return; last = v
+      if (opening.current) opening.current.style.opacity = String(Math.max(0, 1 - v * 1.4))
+      if (tint.current) tint.current.style.opacity = String(Math.max(0, 0.9 - v * 1.25)) }
+    const on = () => { if (!raf) raf = requestAnimationFrame(paint) }
+    addEventListener('scroll', on, { passive: true }); paint()
+    return () => { removeEventListener('scroll', on); cancelAnimationFrame(raf) }
+  }, [])
   const t = translations[lang], n = (v: number, d = 0) => fmtNum(lang, v, d)
   const wd = data.regions.find(r => r.code === config.code)!, q = data.regions.find(r => r.code === '3')!
 
@@ -58,8 +70,8 @@ export default function Story({ data, lang }: { data: Data; lang: Language }) {
     dots: <p><span className="lg-dot" />{t.story.legend.dots}</p>,
     landuse: <ul>{([['Residential', 'res'], ['Primary Production', 'pp'], ['Other', 'oth']] as const).map(([k, c]) => { const v = k === 'Other' ? data.mesh.population - data.mesh.byCategory.Residential - data.mesh.byCategory['Primary Production'] : data.mesh.byCategory[k]
       return <li key={k}><span className={`lg-dot ${c}`} />{t.atlas.legendCats[k]} · <b>{n(v)}</b> ({n((100 * v) / data.mesh.population, 1)}%)</li> })}</ul>,
-    income: <Classes title={t.story.legend.income} colors={LEGEND_COLORS.income} labels={['< 1,100', '1,100–1,300', '1,300–1,500', '≥ 1,500']} />,
-    unemployment: <Classes title={t.story.legend.unemployment} colors={LEGEND_COLORS.warm} labels={['< 3%', '3–4%', '4–6%', '≥ 6%']} />,
+    income: <Classes title={t.story.legend.income} colors={LEGEND_COLORS.income} labels={[`< ${n(1100)}`, `${n(1100)}–${n(1300)}`, `${n(1300)}–${n(1500)}`, `≥ ${n(1500)}`]} />,
+    unemployment: <Classes title={t.story.legend.unemployment} colors={LEGEND_COLORS.warm} labels={[`< ${n(3)}%`, `${n(3)}–${n(4)}%`, `${n(4)}–${n(6)}%`, `≥ ${n(6)}%`]} />,
     seifa: <Classes title={t.story.legend.seifa} colors={[...LEGEND_COLORS.warm].reverse()} labels={['D1', 'D2', 'D3–4', 'D5+']} />,
   }
   const key = STEPS[active].key
@@ -72,15 +84,16 @@ export default function Story({ data, lang }: { data: Data; lang: Language }) {
         {mapOn && <Suspense fallback={null}><MapStage story={story} lang={lang} bridge={bridge} /></Suspense>}
       </Boundary>
       <ChartStage data={data} lang={lang} story={story} bridge={bridge} />
-      <div className="stage-tint" aria-hidden="true" />
-      {legend[key] && <div className="map-legend" aria-live="polite">{legend[key]}</div>}
+      <div className="stage-tint" ref={tint} aria-hidden="true" />
+      {/* Legends stay mounted and cross-fade, so a step change never pops one in or out. */}
+      {Object.entries(legend).map(([k, node]) => <div key={k} className={`map-legend ${k === key ? 'is-on' : ''}`} aria-hidden={k !== key} aria-live={k === key ? 'polite' : undefined}>{node}</div>)}
     </div>
     <div className="story-steps">
       {STEPS.map((s, k) => {
         const [title, text] = t.story.steps[s.key]({ ...d, mix: s.key === 'status' ? d.mix_status : d.mix })
         const first = 'id' in s
         if (s.key === 'opening') return <article key={s.key} data-step data-chapter="territory" id="top" className="story-step step-opening">
-          <div className="opening">
+          <div className="opening" ref={opening}>
             <p className="kicker light">{t.edition}</p>
             <h1>{t.title}<em>{t.subtitle}</em></h1>
             <p className="hero-dek">{text}</p>
@@ -89,18 +102,24 @@ export default function Story({ data, lang }: { data: Data; lang: Language }) {
             <p className="scroll-cue" aria-hidden="true"><span>{t.scroll}</span><i /></p>
           </div>
         </article>
-        return <article key={s.key} data-step data-chapter={s.chapter} id={first ? (s as { id: string }).id : undefined} className={`story-step ${active === k ? 'is-active' : ''}`}>
-          <div className="step-card">
-            {first && <p className="kicker"><span className="kicker-n">{chapterNo(s.chapter)}</span>{t.story.toc[s.chapter as keyof typeof t.story.toc]}</p>}
-            {first ? <h2>{title}</h2> : <h3>{title}</h3>}
-            <p>{text}</p>
-            {tables[s.key] && <details className="data-table"><summary>{t.story.dataLabel}</summary><div className="table-scroll">{tables[s.key]}</div></details>}
-          </div>
-        </article>
+        return <StepCard key={s.key} chapter={s.chapter} id={first ? (s as { id: string }).id : undefined} active={active === k}
+          kicker={first ? t.story.toc[s.chapter as keyof typeof t.story.toc] : undefined} number={chapterNo(s.chapter)} title={title} text={text} table={tables[s.key]} dataLabel={t.story.dataLabel} />
       })}
     </div>
   </section>
 }
+
+/** A narrative card. Memoised: when the active step changes only the two affected cards re-render. */
+const StepCard = memo(function StepCard({ chapter, id, active, kicker, number, title, text, table, dataLabel }: { chapter: string; id?: string; active: boolean; kicker?: string; number: string; title: string; text: string; table?: ReactNode; dataLabel: string }) {
+  return <article data-step data-chapter={chapter} id={id} className={`story-step ${active ? 'is-active' : ''}`}>
+    <div className="step-card">
+      {kicker && <p className="kicker"><span className="kicker-n">{number}</span>{kicker}</p>}
+      {kicker ? <h2>{title}</h2> : <h3>{title}</h3>}
+      <p>{text}</p>
+      {table && <details className="data-table"><summary>{dataLabel}</summary><div className="table-scroll">{table}</div></details>}
+    </div>
+  </article>
+})
 
 // White text only on dark swatches (relative luminance below 0.45).
 const dark = (h: string) => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255); return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.45 }

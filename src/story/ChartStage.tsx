@@ -2,9 +2,11 @@ import { useEffect, useRef } from 'react'
 import type { Data, Language, Region } from '../types'
 import { translations } from '../i18n/translations'
 import { colors, statusStyle } from '../config/design'
-import { blend, clamp, ease, lerp, seg, type Story } from './scroll'
+import { blend, clamp, lerp, seg, type Story } from './scroll'
+import { ease, motion } from '../motion/tokens'
 import { S, STEPS, stageBox, type Box } from './scenes'
 import type { Bridge } from './MapStage'
+import { numberFormat } from '../charts/Charts'
 
 // Particle universes are explicit and never linked to each other:
 //   Mesh Block dots (location, up to 20 people) → age table dots (≈20 people, no location) → job dots (≈10 workers).
@@ -29,8 +31,8 @@ export default function ChartStage({ data, lang, story, bridge }: { data: Data; 
   const canvas = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const cv = canvas.current!, ctx = cv.getContext('2d')!
-    const tr = translations[lang], c = tr.story.c, loc = lang === 'en' ? 'en-AU' : 'es-CO'
-    const fmt = (v: number, d = 0) => v.toLocaleString(loc, { maximumFractionDigits: d, minimumFractionDigits: d })
+    const tr = translations[lang], c = tr.story.c
+    const fmt = (v: number, d = 0) => numberFormat(lang, d).format(v)
     const wd = data.regions.find(r => r.code === 'LGA37310')!, q = data.regions.find(r => r.code === '3')!
     const ages = ageRows(wd), qAges = ageRows(q)
     const ageDots = ages.map(a => [Math.round(a.m / AGE_UNIT), Math.round(a.f / AGE_UNIT)])
@@ -46,7 +48,7 @@ export default function ChartStage({ data, lang, story, bridge }: { data: Data; 
 
     // ── Layout builders (target state of the particles at each chart step) ──
     const pyramidGeom = () => {
-      const rows = ages.length, rh = box.h * 0.84 / rows, gap = Math.max(26, box.w * 0.06), cx = box.x + box.w * (W < 1000 ? 0.42 : 0.44)
+      const rows = ages.length, rh = box.h * 0.84 / rows, gap = Math.max(W < 600 ? 40 : 26, box.w * 0.06), cx = box.x + box.w * (W < 1000 ? 0.42 : 0.44)
       const maxCols = Math.max(...ageDots.flat().map(n => Math.ceil(n / 2)))
       const s = Math.min(rh / 2, (box.w * 0.36 - gap / 2) / maxCols), top = box.y + box.h * 0.1
       const rowY = (b: number) => top + (rows - 1 - b) * rh
@@ -104,43 +106,63 @@ export default function ChartStage({ data, lang, story, bridge }: { data: Data; 
     }
     const OWN = new Set(['reset', 'pyramid', 'groups', 'erp', 'workers', 'clusters', 'bars', 'shares'])
     // Map hand-off: particles start exactly where the audited dots are on screen, in their land-use colours.
+    let projected = false
     const refreshMapLayout = () => {
+      if (projected) return
       const p = bridge.current.project(), d = bridge.current.dots; if (!p || !d) return
+      projected = true
       const L = layouts[S.landuse]
       d.features.forEach((g, k) => { const cat = g.properties.cat; set(L, k, p[2 * k], p[2 * k + 1], 1.6, 0, cat === 'Residential' ? C.forest : cat === 'Primary Production' ? C.terra : C.slate) })
     }
 
+    let quality = 1, slow = 0, frames = 0, lastPos = -1, lastW = 0, lastFont = '', ghost = 0
+    // Layouts are in CSS pixels, so a pixel-ratio change only resizes the backing store; a size change rebuilds layouts.
+    const sizeCanvas = () => { const dpr = Math.min(2, devicePixelRatio || 1) * quality; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); lastPos = -1; lastFont = '' }
     const resize = () => {
-      const dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight
-      cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); box = stageBox(W, H); build()
+      projected = false; W = cv.clientWidth; H = cv.clientHeight; box = stageBox(W, H); sizeCanvas(); build()
     }
 
     // ── Drawing helpers ──
     const fs = () => (W < 1000 ? 11 : 13)
     const text = (s: string, x: number, y: number, o: { size?: number; weight?: number; color?: string; align?: CanvasTextAlign; alpha?: number; serif?: boolean } = {}) => {
-      if ((o.alpha ?? 1) < 0.01) return
-      ctx.globalAlpha = o.alpha ?? 1; ctx.fillStyle = o.color ?? colors.ink; ctx.textAlign = o.align ?? 'left'; ctx.textBaseline = 'middle'
-      ctx.font = `${o.weight ?? 500} ${o.size ?? fs()}px ${o.serif ? "'Source Serif 4 Variable', Georgia, serif" : "'Inter Variable', system-ui, sans-serif"}`
+      if ((o.alpha ?? 1) < 0.01 && !ghost) return
+      ctx.globalAlpha = ghost ? 0.001 : o.alpha ?? 1; ctx.fillStyle = o.color ?? colors.ink; ctx.textAlign = o.align ?? 'left'; ctx.textBaseline = 'middle'
+      const font = `${o.weight ?? 500} ${o.size ?? fs()}px ${o.serif ? "'Source Serif 4 Variable', Georgia, serif" : "'Inter Variable', system-ui, sans-serif"}`
+      if (font !== lastFont) { ctx.font = font; lastFont = font } // font parsing is costly; set only on change
       ctx.fillText(s, x, y); ctx.globalAlpha = 1
     }
     const rect = (x: number, y: number, w: number, h: number, col: string, a = 1) => { if (a < 0.01) return; ctx.globalAlpha = a; ctx.fillStyle = col; ctx.fillRect(x, y, w, h); ctx.globalAlpha = 1 }
     const line = (pts: number[][], col: string, width: number, a = 1, dash: number[] = []) => { if (a < 0.01 || pts.length < 2) return; ctx.globalAlpha = a; ctx.strokeStyle = col; ctx.lineWidth = width; ctx.setLineDash(dash); ctx.beginPath(); pts.forEach(([x, y], k) => (k ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1 }
-    const title = (s: string, a: number) => text(s, box.x, box.y - 30, { size: fs() + 1, weight: 600, color: colors.goldDark, alpha: a })
+    /** Text never cross-fades in place: it fades out over the first half of a transition and in over the second. */
+    const ta = (a: number) => seg(a, 0.5, 1)
+    /** Titles shrink to fit the stage width (long Spanish titles on phones); sizes are cached per string and width. */
+    const fit = new Map<string, number>()
+    const title = (s: string, a: number) => {
+      const key = s + W; let size = fit.get(key)
+      if (size === undefined) { size = fs() + 1; ctx.font = `600 ${size}px 'Inter Variable', system-ui, sans-serif`; lastFont = ctx.font; const room = W - box.x - 12, wd = ctx.measureText(s).width; if (wd > room) size = Math.max(9, Math.floor(size * room / wd * 10) / 10); fit.set(key, size) }
+      text(s, box.x, box.y - 30, { size, weight: 600, color: colors.goldDark, alpha: ta(a) })
+    }
+    /** Cross-fades two titles by u (0 → first, 1 → second) so labels never swap abruptly. */
+    const title2 = (a: string, b: string, u: number, vis: number) => { title(a, Math.min(vis, 1 - u)); title(b, Math.min(vis, u)) }
 
     const draw = (pos: number) => {
+      if (pos === lastPos && W === lastW) return
+      lastPos = pos; lastW = W
       const b = blend(pos), { i, j, t, f, w } = b
       const lp = (k: number) => (k === i ? f : k < i ? 1 : 0)
       const chartVis = STEPS.reduce((s, st, k) => s + (st.stage === 'chart' ? w(k) : 0), 0)
-      cv.style.opacity = String(chartVis)
+      if (!ghost) cv.style.opacity = String(chartVis)
       ctx.clearRect(0, 0, W, H)
       if (chartVis < 0.01 && !(i === S.landuse)) return
       if (i === S.landuse || (i === S.reset && t === 0 && f < 0.05)) refreshMapLayout()
 
       // Particles
-      const A = layouts[i], B = layouts[j]
+      const A = layouts[i], B = layouts[j]; let lastKey = -1
       for (let k = 0; k < N; k++) {
         const o = k * F, a = lerp(A[o + 3], B[o + 3], t); if (a < 0.02) continue
-        ctx.globalAlpha = a; ctx.fillStyle = `rgb(${lerp(A[o + 4], B[o + 4], t) | 0},${lerp(A[o + 5], B[o + 5], t) | 0},${lerp(A[o + 6], B[o + 6], t) | 0})`
+        const r = lerp(A[o + 4], B[o + 4], t) | 0, g = lerp(A[o + 5], B[o + 5], t) | 0, bl = lerp(A[o + 6], B[o + 6], t) | 0, key = (r << 16) | (g << 8) | bl
+        if (key !== lastKey) { lastKey = key; ctx.fillStyle = `rgb(${r},${g},${bl})` }
+        ctx.globalAlpha = a
         ctx.beginPath(); ctx.arc(lerp(A[o], B[o], t), lerp(A[o + 1], B[o + 1], t), Math.max(0.6, lerp(A[o + 2], B[o + 2], t)), 0, 6.2832); ctx.fill()
       }
       ctx.globalAlpha = 1
@@ -148,7 +170,7 @@ export default function ChartStage({ data, lang, story, bridge }: { data: Data; 
       // Dataset reset (age table)
       const wr = w(S.reset)
       title(c.ageUnit, Math.max(wr, w(S.pyramid), w(S.groups)))
-      text(`${fmt(M)} ${c.dots} ≈ ${fmt(ageTotal)} ${c.people}`, box.x, box.y - 8, { size: fs(), color: colors.muted, alpha: Math.max(wr, w(S.pyramid), w(S.groups)) })
+      text(`${fmt(M)} ${c.dots} ≈ ${fmt(ageTotal)} ${c.people}`, box.x, box.y - 8, { size: fs(), color: colors.muted, alpha: ta(Math.max(wr, w(S.pyramid), w(S.groups))) })
       text(c.resetNote, box.x + box.w / 2, box.y + box.h * 0.94, { align: 'center', alpha: wr, color: colors.muted })
 
       // Pyramid labels, Queensland outline, age groups
@@ -176,15 +198,15 @@ export default function ChartStage({ data, lang, story, bridge }: { data: Data; 
         const series = Object.entries(wd.erp.series).map(([y, v]) => ({ y: +y, v, idx: (100 * v) / wd.erp.series['2001'] }))
         const qs = Object.entries(q.erp.series).map(([y, v]) => ({ y: +y, idx: (100 * v) / q.erp.series['2001'] }))
         const yv = (p: { v: number; idx: number }) => lerp(g.yAbs(p.v), g.yIdx(p.idx), u), upto = 2001 + prog * 24
-        title(u < 0.5 ? c.erpTitle : c.indexTitle, ev)
-        ;[28000, 31000, 34000, 37000].forEach(v => { line([[g.x0, g.yAbs(v)], [g.x1, g.yAbs(v)]], colors.grid, 1, ev * (1 - u)); text(fmt(v), g.x0 - 8, g.yAbs(v), { align: 'right', size: fs() - 1, color: colors.muted, alpha: ev * (1 - u) }) })
-        ;[100, 125, 150].forEach(v => { line([[g.x0, g.yIdx(v)], [g.x1, g.yIdx(v)]], colors.grid, 1, ev * u); text(String(v), g.x0 - 8, g.yIdx(v), { align: 'right', size: fs() - 1, color: colors.muted, alpha: ev * u }) })
+        title2(c.erpTitle, c.indexTitle, u, ev)
+        ;[28000, 31000, 34000, 37000].forEach(v => { line([[g.x0, g.yAbs(v)], [g.x1, g.yAbs(v)]], colors.grid, 1, ev * ta(1 - u)); text(fmt(v), g.x0 - 8, g.yAbs(v), { align: 'right', size: fs() - 1, color: colors.muted, alpha: ev * ta(1 - u) }) })
+        ;[100, 125, 150].forEach(v => { line([[g.x0, g.yIdx(v)], [g.x1, g.yIdx(v)]], colors.grid, 1, ev * ta(u)); text(String(v), g.x0 - 8, g.yIdx(v), { align: 'right', size: fs() - 1, color: colors.muted, alpha: ev * ta(u) }) })
         ;[2001, 2011, 2021, 2025].forEach(y => text(String(y), g.x(y), g.y1 + 18, { align: 'center', size: fs() - 1, color: colors.muted, alpha: ev }))
         const drawn = series.filter(p => p.y <= upto)
         line(drawn.map(p => [g.x(p.y), yv(p)]), colors.forest, 3, ev)
         wd.history.forEach(h => { if (h.year > upto) return; const x = g.x(h.year), y = g.yAbs(h.population)
           ctx.globalAlpha = ev * (1 - u); ctx.strokeStyle = colors.terracotta; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(x, y, 5, 0, 6.28); ctx.stroke(); ctx.globalAlpha = 1 })
-        text(c.censusRings, g.x(2011), g.yAbs(33500) - 20, { size: fs() - 1, color: colors.terracotta, alpha: ev * (1 - u) * seg(prog, 0.45, 0.6) })
+        text(c.censusRings, g.x(2011), g.yAbs(33500) - 20, { size: fs() - 1, color: colors.terracotta, alpha: ev * ta(1 - u) * seg(prog, 0.45, 0.6) })
         const qp = i === S.index ? seg(f, 0.04, 0.42) : i > S.index ? 1 : 0
         line(qs.filter(p => p.y <= 2001 + qp * 24).map(p => [g.x(p.y), g.yIdx(p.idx)]), colors.slate, 2.2, ev * u, [6, 4])
         const last = series[series.length - 1], qlast = qs[qs.length - 1]
@@ -194,8 +216,8 @@ export default function ChartStage({ data, lang, story, bridge }: { data: Data; 
 
       // Jobs: cloud → clusters → ranked dots
       const jv = w(S.workers) + w(S.clusters) + w(S.bars)
-      title(c.jobUnit, jv)
-      text(`${fmt(E)} ${c.dots} ≈ ${fmt(jobs)} ${c.jobs}`, box.x, box.y - 8, { color: colors.muted, alpha: jv })
+      title(c.jobUnit, w(S.workers) + w(S.clusters)) // the bars scene has its own title in the same place
+      text(`${fmt(E)} ${c.dots} ≈ ${fmt(jobs)} ${c.jobs}`, box.x, box.y - 8, { color: colors.muted, alpha: ta(jv) })
       text(c.resetJobs, box.x + box.w / 2, box.y + box.h * 0.97, { align: 'center', color: colors.muted, alpha: w(S.workers) })
       if (w(S.clusters) > 0.01) {
         const cols = W < 1000 ? 4 : 5, rows = Math.ceil(inds.length / cols), cw = box.w / cols, chh = box.h / rows
@@ -209,9 +231,9 @@ export default function ChartStage({ data, lang, story, bridge }: { data: Data; 
         const lqOrder = [...inds].sort((a, b) => b.workplaceLQ - a.workplaceLQ).map(s => s.id)
         const xl = (v: number) => g.x0 + g.barW * (Math.log2(clamp(v, 0.125, 8)) + 3) / 6
         const qTick = i === S.shares ? seg(f, 0.05, 0.4) : i > S.shares ? 1 : 0
-        title(u < 0.5 ? (rectA > 0.5 ? c.shareTitle : c.barTitle) : c.lqTitle, sv)
+        title(c.barTitle, Math.min(sv, 1 - rectA)); title(c.shareTitle, Math.min(sv, rectA, 1 - u)); title(c.lqTitle, Math.min(sv, u))
         inds.forEach((ind, n) => {
-          const y = lerp(g.rowY(n), g.rowY(lqOrder.indexOf(ind.id)), ease(u)) + g.s * 1.5, col = `rgb(${industryColor(ind.id).join(',')})`
+          const y = lerp(g.rowY(n), g.rowY(lqOrder.indexOf(ind.id)), ease.inOut(u)) + g.s * 1.5, col = `rgb(${industryColor(ind.id).join(',')})`
           const len = (jobDots[n] / 3) * g.s, xs = lerp(g.x0, Math.min(xl(1), xl(ind.workplaceLQ)), u), xe = lerp(g.x0 + len, Math.max(xl(1), xl(ind.workplaceLQ)), u)
           rect(xs, y - g.s * lerp(1.35, 0.35, u), xe - xs, g.s * lerp(2.7, 0.7, u), col, sv * rectA)
           if (u > 0.01) { ctx.globalAlpha = sv * u; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(xl(ind.workplaceLQ), y, Math.max(3, g.s * 0.9), 0, 6.28); ctx.fill(); ctx.globalAlpha = 1 }
@@ -219,7 +241,9 @@ export default function ChartStage({ data, lang, story, bridge }: { data: Data; 
           line([[qx, y - g.s * 1.6], [qx, y + g.s * 1.6]], colors.charcoal, 2, sv * qTick * (1 - u))
           text(tr.story.ind[ind.id as keyof typeof tr.story.ind], g.x0 - 10, y, { align: 'right', size: fs() - 1, weight: ['A', 'B', 'D'].includes(ind.id) ? 700 : 500, alpha: sv })
           const share = `${fmt((100 * ind.workplace) / jobs, 1)}%`, val = u > 0.5 ? `${fmt(ind.workplaceLQ, 2)}×` : rectA > 0.5 ? share : fmt(ind.workplace)
-          text(val, lerp(g.x0 + len, Math.max(xl(1), xl(ind.workplaceLQ)), u) + 8, y, { size: fs() - 1, color: colors.muted, alpha: sv })
+          // A share label that the Queensland tick would cross moves past it while the bars morph into shares.
+          const end = lerp(g.x0 + len, Math.max(xl(1), xl(ind.workplaceLQ)), u), hit = qx > g.x0 + len - 2 && qx < g.x0 + len + fs() * 3.5
+          text(val, end + (hit ? (qx + 2 - (g.x0 + len)) * rectA * (1 - u) : 0) + 8, y, { size: fs() - 1, color: colors.muted, alpha: sv })
         })
         text(c.qldTick, g.x0, box.y + box.h * 0.99, { size: fs() - 1, color: colors.muted, alpha: sv * qTick * (1 - u) })
         line([[xl(1), box.y + box.h * 0.04], [xl(1), box.y + box.h * 0.97]], colors.charcoal, 1.2, sv * u, [4, 4])
@@ -235,9 +259,9 @@ export default function ChartStage({ data, lang, story, bridge }: { data: Data; 
         const start = wd.industries.reduce((s, x) => s + x.history['2011'], 0), end = wd.industries.reduce((s, x) => s + x.history['2021'], 0)
         const comps = [[c.state, sum('state')], [c.mix, sum('mix')], [c.resid, sum('competitive')]] as const
         const lo = 12500, hi = 17000, y = (v: number) => lerp(box.y + box.h * 0.86, box.y + box.h * 0.08, (v - lo) / (hi - lo)), bw = box.w / 5
-        const lp17 = lp(S.waterfall), shown = (k: number) => ease(seg(lp17, 0.06 + k * 0.12, 0.16 + k * 0.12))
+        const lp17 = lp(S.waterfall), shown = (k: number) => ease.out(seg(lp17, 0.06 + k * 0.12, 0.16 + k * 0.12))
         title(c.waterfallTitle, wv)
-        text(c.axisTrunc, box.x, box.y - 8, { size: fs() - 1, color: colors.muted, alpha: wv })
+        text(c.axisTrunc, box.x, box.y - 8, { size: fs() - 1, color: colors.muted, alpha: ta(wv) })
         let run = start
         const bars: [string, number, number, boolean, number][] = [[c.base2011, lo, start, true, 1]]
         comps.forEach(([lab, v], k) => { bars.push([lab, run, run + v * shown(k + 1), false, shown(k + 1)]); run += v * shown(k + 1) })
@@ -259,7 +283,7 @@ export default function ChartStage({ data, lang, story, bridge }: { data: Data; 
         const labelW = W < 1000 ? 110 : 190, x0 = box.x + labelW + (box.w - labelW) / 2, half = (box.w - labelW) / 2 - 50, rh = box.h * 0.92 / rows.length
         title(c.residualTitle, rv)
         line([[x0, box.y], [x0, box.y + box.h * 0.95]], colors.charcoal, 1, rv)
-        rows.forEach((r, k) => { const v = r.shiftShare.competitive, len = (Math.abs(v) / m) * half * ease(seg(lp(S.residual) + 0.3, 0, 0.6)), y = box.y + k * rh + rh / 2
+        rows.forEach((r, k) => { const v = r.shiftShare.competitive, len = (Math.abs(v) / m) * half * ease.out(seg(lp(S.residual) + 0.3, 0, 0.6)), y = box.y + k * rh + rh / 2
           rect(v < 0 ? x0 - len : x0, y - rh * 0.3, len, rh * 0.6, v < 0 ? colors.terracotta : '#8FB3A2', rv)
           text(tr.story.ind[r.id as keyof typeof tr.story.ind], box.x + labelW - 10, y, { align: 'right', size: fs() - 2, alpha: rv })
           text(Math.round(v) === 0 ? '0' : `${v >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round(v)))}`, v < 0 ? x0 - len - 6 : x0 + len + 6, y, { align: v < 0 ? 'right' : 'left', size: fs() - 2, color: colors.muted, alpha: rv }) })
@@ -272,15 +296,15 @@ export default function ChartStage({ data, lang, story, bridge }: { data: Data; 
         const statuses = tr.statusOrder, places = [...new Set(projects.map(p => p.location as string))]
         const R = Math.min(box.w / 4.6, box.h / 3.2) * 0.5
         const col = (n: number, total: number) => box.x + ((n + 0.5) / total) * box.w
-        title(u < 0.5 ? c.statusTitle : c.placeTitle, iv)
+        title2(c.statusTitle, c.placeTitle, u, iv)
         statuses.forEach((s, n) => text(`${statusStyle[s].glyph} ${tr.status[s]}`, col(n, statuses.length), box.y + 6, { align: 'center', weight: 700, size: fs() - 1, color: statusStyle[s].color, alpha: iv * (1 - u) }))
         places.forEach((p, n) => text(p, col(n, places.length), box.y + 6, { align: 'center', weight: 700, size: fs(), alpha: iv * u }))
         const stack: Record<string, number> = {}
         const pos1 = (p: typeof projects[number]) => { const n = statuses.indexOf(p.status), k = (stack['s' + n] = (stack['s' + n] ?? -1) + 1); return [col(n, statuses.length), box.y + box.h * (0.3 + k * 0.38)] }
         const pos2 = (p: typeof projects[number]) => { const n = places.indexOf(p.location), k = (stack['p' + n] = (stack['p' + n] ?? -1) + 1); return [col(n, places.length), box.y + box.h * (0.3 + k * 0.38)] }
         projects.forEach((p, k) => {
-          const vis = i === S.status ? ease(seg(f, 0.04 + k * 0.07, 0.14 + k * 0.07)) : i > S.status ? 1 : 0
-          const [x1, y1] = pos1(p), [x2, y2] = pos2(p), x = lerp(x1, x2, ease(u)), y = lerp(y1, y2, ease(u)), r = R * Math.sqrt((p.valueMillionAUD as number) / maxV) * vis
+          const vis = ease.out(seg(pos - S.status, -0.35 + k * motion.stagger, -0.1 + k * motion.stagger))
+          const [x1, y1] = pos1(p), [x2, y2] = pos2(p), x = lerp(x1, x2, ease.inOut(u)), y = lerp(y1, y2, ease.inOut(u)), r = R * Math.sqrt((p.valueMillionAUD as number) / maxV) * vis
           ctx.globalAlpha = iv * 0.9; ctx.fillStyle = statusStyle[p.status].color; ctx.beginPath(); ctx.arc(x, y, Math.max(0.5, r), 0, 6.28); ctx.fill(); ctx.globalAlpha = 1
           text(`A$${fmt(p.valueMillionAUD)}m`, x, y, { align: 'center', weight: 700, color: '#fff', size: fs() - 1, alpha: iv * vis * (r > 22 ? 1 : 0) })
           text(p.name, x, y + Math.max(r, 12) + 12, { align: 'center', size: fs() - 2, weight: 600, alpha: iv * vis })
@@ -290,9 +314,24 @@ export default function ChartStage({ data, lang, story, bridge }: { data: Data; 
       }
     }
 
-    const listener = (pos: number) => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => draw(pos)) }
+    // Adaptive quality: if drawing averages more than ~9 ms over 30 visible frames, fall back to 1x pixel ratio.
+    const measured = (pos: number) => {
+      const t0 = performance.now(); draw(pos); const dt = performance.now() - t0
+      if (dt > 0.3 && quality === 1 && Math.min(2, devicePixelRatio || 1) > 1) { slow += dt; if (++frames === 30) { if (slow / 30 > 9) { quality = 0.5; idle(() => { sizeCanvas(); draw(story.current.pos) }) } frames = 0; slow = 0 } }
+    }
+    const listener = (pos: number) => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => measured(pos)) }
+    // Expensive one-off work (backing-store reallocation, glyph rasterisation) runs between frames, never inside one.
+    const idle = (fn: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 400 }) : setTimeout(fn, 1))
+    // Glyph warm-up: draw every chart scene once with near-invisible text, one scene per idle period, so the first
+    // visible frame of each scene never pays for rasterising new glyphs. Only while the canvas is hidden (map scenes).
+    const warmScenes = (queue = STEPS.map((st, k) => (st.stage === 'chart' ? k : -1)).filter(k => k >= 0)) => {
+      const k = queue.shift(); if (k === undefined || story.current.pos >= S.reset - 0.5) { lastPos = -1; draw(story.current.pos); return }
+      ghost = 1; lastPos = -1; try { draw(k + 0.3) } finally { ghost = 0; lastPos = -1 }; draw(story.current.pos)
+      idle(() => warmScenes(queue))
+    }
+    const warmFonts = () => { ctx.save(); ctx.globalAlpha = 0; for (const wt of [500, 600, 700]) for (const sz of [fs() - 2.5, fs() - 2, fs() - 1, fs(), fs() + 1]) { ctx.font = `${wt} ${sz}px 'Inter Variable', system-ui, sans-serif`; ctx.fillText('Agriculture 0123456789 ·%×A$', 0, 0) } ctx.restore(); lastFont = '' }
     const onResize = () => { resize(); listener(story.current.pos) }
-    resize(); const listeners = story.current.listeners; listeners.add(listener); addEventListener('resize', onResize); listener(story.current.pos)
+    resize(); document.fonts?.ready.then(() => idle(() => { warmFonts(); idle(() => warmScenes()) })); const listeners = story.current.listeners; listeners.add(listener); addEventListener('resize', onResize); listener(story.current.pos)
     document.fonts?.ready.then(() => listener(story.current.pos))
     return () => { listeners.delete(listener); removeEventListener('resize', onResize); cancelAnimationFrame(raf) }
   }, [data, lang, story, bridge])
