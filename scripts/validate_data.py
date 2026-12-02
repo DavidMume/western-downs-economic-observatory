@@ -28,5 +28,13 @@ def main():
   assert all(f['geometry'] is not None for f in geo['features'])
  assert all(s.get('sha256') and len(s['sha256'])==64 for s in d['sources'])
  assert all(x['coordinates'] is None and x['jobs'] is None for x in d['projects'])
+ dev=d['development']
+ assert dev['businesses']['LGA37310']['2025']['total']==5215 and abs(dev['businesses']['3']['2025']['sumOfRows']/dev['businesses']['3']['2025']['total']-1)<0.001
+ assert all(dev['projections'][c]['medium']['2021']==r['erp']['series']['2021'] for r in d['regions'] for c in [r['code']])
+ for m in dev['matrix']['industries']:
+  assert m['quadrant']==('specialised' if m['lq']>=1 else 'under')+('-growing' if m['relGrowth']>=0 else '-lagging')
+  assert math.isclose(m['relGrowth'],m['growth']-m['qldGrowth'])
+ assert len(dev['matrix']['industries'])==19 and len(dev['salm']['quarters'])==len(dev['salm']['LGA37310']['rate'])
+ assert len(dev['rents']['quarters'])==len(dev['rents']['LGA37310']['All dwellings'])
  print('PASS: codes, uniqueness, periods, denominators, ranges, shift-share identities, exact dot weights, geometry presence, source checksums, unknown project fields')
 if __name__=='__main__':main()

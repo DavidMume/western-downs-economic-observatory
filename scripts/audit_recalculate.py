@@ -102,6 +102,34 @@ def main():
     states = pd.read_excel(RAW / '32180DS0003_2001-25.xlsx', sheet_name='Table 5', header=None, dtype={0: str}).set_index(0)
     for i, year in ((2, '2001'), (26, '2025')):
         cmp('3', f'ERP {year}', pub['3']['erp']['series'][year], states.loc['3', i], 0)
+    # Phase 5 datasets, read with openpyxl cell by cell (no pandas parsing shared with the pipeline).
+    import openpyxl
+    dev = json.loads((ROOT / 'public/data/observatory.json').read_text())['development']
+    names = {'LGA37310': 'Western Downs', 'LGA36910': 'Toowoomba', 'LGA34860': 'Maranoa', 'LGA36630': 'South Burnett'}
+    wb = openpyxl.load_workbook(RAW / 'cabee-8165DC10-jun2021-jun2025.xlsx', read_only=True)
+    for sheet, year in (('Table 1', '2025'), ('Table 2', '2024'), ('Table 3', '2023')):
+        for row in wb[sheet].iter_rows(values_only=True):
+            if row[0] == 'Total Queensland':
+                cmp('3', f'CABEE businesses {year}', dev['businesses']['3'][year]['total'], row[10], 0)
+            for code, name in names.items():
+                if str(row[1]) == code[3:] and row[4] == 'Total':
+                    cmp(code, f'CABEE businesses {year}', dev['businesses'][code][year]['total'], row[10], 0)
+    wb = openpyxl.load_workbook(RAW / 'salm-smoothed-lga-asgs2025-jun2026.xlsx', read_only=True)
+    for row in wb['Smoothed LGA unemployment rates'].iter_rows(values_only=True):
+        for code, name in names.items():
+            if row[0] == name:
+                cmp(code, 'SALM smoothed unemployment rate, latest quarter', dev['salm'][code]['rate'][-1], float(row[-1]), 0)
+    wb = openpyxl.load_workbook(RAW / 'rta-bond-statistics.xlsx', read_only=True)
+    for sheet, label, code in [('7 lga-rents ', n + ' (R)', c) for c, n in names.items()] + [('10 qld-rents', 'Queensland', '3')]:
+        for row in wb[sheet].iter_rows(values_only=True):
+            if row[2] == label and row[3] == 'All dwellings':
+                cmp(code, 'RTA median rent, all dwellings, latest quarter', dev['rents'][code]['All dwellings'][-1], float(row[3 + len(dev['rents']['quarters'])]), 0)
+    wb = openpyxl.load_workbook(RAW / 'qgso-projections-lga-2021-2046.xlsx', read_only=True)
+    for series in ('Low', 'Medium', 'High'):
+        for row in wb[f'{series} series'].iter_rows(values_only=True):
+            for code, name in {**names, '3': 'Queensland'}.items():
+                if row[0] == name:
+                    cmp(code, f'QGSO 2025 edn {series.lower()} 2046', dev['projections'][code][series.lower()]['2046'], row[6], 1e-6)
     path = ROOT / 'docs/independent_recalculation.csv'
     with path.open('w', newline='') as f:
         w = csv.writer(f, lineterminator='\n')
