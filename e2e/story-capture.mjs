@@ -13,4 +13,4 @@ for (let k = 0; k < n; k++) {
   if (trans) { await at(k, 0.8); await p.waitForTimeout(900); await p.screenshot({ path: `${out}/${w}-step-${String(k).padStart(2, '0')}-t.png` }) }
 }
 console.log(w, 'steps', n, 'overflow', await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 'errors', errs.slice(0, 5))
-await b.close()
+await Promise.race([b.close(), new Promise(r => setTimeout(r, 3000))]); process.exit(0) // Chrome can hang closing a WebGL page

@@ -29,16 +29,16 @@ test('scrolling forward transforms map into charts, and scrolling back restores 
   await page.goto('/'); await noSmooth(page); await page.mouse.wheel(0, 300)
   await expect(page.locator('.story-stage .maplibregl-canvas')).toBeVisible({ timeout: 20_000 })
   await toStep(page, STEP.landuse)
-  await expect(page.locator('.map-legend')).toContainText('Primary production · 9,681')
+  await expect(page.locator('.map-legend.is-on')).toContainText('Primary production · 9,681')
   await toStep(page, STEP.lq)
   await expect.poll(() => opacity(page, '.stage-canvas')).toBeGreaterThan(0.95)
   await expect.poll(() => opacity(page, '.stage-map')).toBeLessThan(0.05)
   await toStep(page, STEP.seifa)
-  await expect(page.locator('.map-legend')).toContainText('D1')
+  await expect(page.locator('.map-legend.is-on')).toContainText('D1')
   await expect.poll(() => opacity(page, '.stage-map')).toBeGreaterThan(0.95)
   await toStep(page, STEP.dots)   // reverse
   await expect.poll(() => opacity(page, '.stage-canvas')).toBeLessThan(0.05)
-  await expect(page.locator('.map-legend')).toContainText('up to 20 residents')
+  await expect(page.locator('.map-legend.is-on')).toContainText('up to 20 residents')
   if (shots) { await page.waitForTimeout(2500); await page.screenshot({ path: `${shots}/population-map.png` }) }
   expect(errs).toEqual([])
 })
@@ -147,4 +147,68 @@ test('printable brief and PDF are served', async ({ page, request }) => {
   const pdf = await request.get('/western-downs-economic-intelligence-brief.pdf')
   expect(pdf.status()).toBe(200)
   expect(pdf.headers()['content-type']).toContain('pdf')
+})
+
+test.describe('motion and robustness', () => {
+  test('resizing mid-story keeps the scene and re-renders the stage', async ({ page }) => {
+    const errs = errors(page)
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/'); await noSmooth(page); await toStep(page, STEP.lq)
+    await expect.poll(() => opacity(page, '.stage-canvas')).toBeGreaterThan(0.95)
+    await page.setViewportSize({ width: 900, height: 1000 })
+    await toStep(page, STEP.lq)
+    await expect.poll(() => page.locator('.stage-canvas').evaluate(c => (c as HTMLCanvasElement).width)).toBeLessThan(2 * 900 + 1)
+    await expect.poll(() => opacity(page, '.stage-canvas')).toBeGreaterThan(0.95)
+    expect(errs).toEqual([])
+  })
+
+  test('missing basemap tiles and dot file degrade gracefully', async ({ page }) => {
+    const pageErrors: string[] = []; page.on('pageerror', e => pageErrors.push(e.message))
+    await page.route(/tiles\.openfreemap\.org|population-dots\.geojson/, r => r.abort())
+    await page.goto('/'); await noSmooth(page); await page.mouse.wheel(0, 300)
+    await toStep(page, STEP.lq)
+    await expect.poll(() => opacity(page, '.stage-canvas')).toBeGreaterThan(0.95)
+    await page.goto('/#observatory'); await expect(page.locator('#observatory h2')).toBeVisible()
+    expect(pageErrors).toEqual([])
+  })
+
+  test('the map really paints, and differently per scene', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/'); await noSmooth(page); await page.mouse.wheel(0, 300)
+    await expect(page.locator('.stage-canvas-map.is-ready')).toBeAttached({ timeout: 20_000 })
+    const shot = async (k: number) => { await toStep(page, k); await page.waitForTimeout(1500); return page.locator('.story-stage').screenshot() }
+    const a = await shot(1), b = await shot(STEP.dots)
+    expect(a.length).toBeGreaterThan(30_000); expect(b.length).toBeGreaterThan(30_000) // a blank stage compresses to a few KB
+    expect(a.equals(b)).toBe(false)
+  })
+
+  test('animation loops stop when scrolling stops', async ({ page }) => {
+    await page.addInitScript(() => { const raf = window.requestAnimationFrame.bind(window); (window as unknown as { __raf: number }).__raf = 0
+      window.requestAnimationFrame = cb => { (window as unknown as { __raf: number }).__raf++; return raf(cb) } })
+    await page.goto('/'); await noSmooth(page); await page.mouse.wheel(0, 300)
+    await expect(page.locator('.stage-canvas-map.is-ready')).toBeAttached({ timeout: 20_000 })
+    await toStep(page, STEP.lq); await page.waitForTimeout(2500)
+    const before = await page.evaluate(() => (window as unknown as { __raf: number }).__raf)
+    await page.waitForTimeout(1000)
+    expect(await page.evaluate(() => (window as unknown as { __raf: number }).__raf) - before).toBeLessThan(5)
+  })
+
+  test('reduced motion settles the visual state at once', async ({ browser }) => {
+    const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } })
+    await page.goto('/'); await noSmooth(page); await toStep(page, STEP.lq)
+    await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))
+    expect(await opacity(page, '.stage-canvas')).toBeGreaterThan(0.99)
+    await page.close()
+  })
+
+  test('mobile: compact stage stays above the text and scenes still transform', async ({ browser }) => {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+    await page.goto('/'); await noSmooth(page)
+    const ratio = await page.locator('.stage-canvas').evaluate(c => c.getBoundingClientRect().height / (c.parentElement as HTMLElement).getBoundingClientRect().height)
+    expect(ratio).toBeGreaterThan(0.5); expect(ratio).toBeLessThan(0.6)
+    expect(await page.locator('.story-stage').evaluate(e => getComputedStyle(e).zIndex)).toBe('2')
+    await toStep(page, STEP.reset); await expect.poll(() => opacity(page, '.stage-canvas')).toBeGreaterThan(0.95)
+    await toStep(page, STEP.dots); await expect.poll(() => opacity(page, '.stage-canvas')).toBeLessThan(0.05)
+    await page.close()
+  })
 })
