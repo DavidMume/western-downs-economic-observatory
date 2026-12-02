@@ -64,7 +64,9 @@ The portfolio already has Git integration. Its project card is changed only afte
 - Production `main` deployed from the redesign; verified with `BASE_URL=https://western-downs-economic-observatory.pages.dev npx playwright test` (16/16) and Lighthouse (mobile 93/97/100/100, desktop 100/97/100/100).
 - A preview branch `redesign` (https://redesign.western-downs-economic-observatory.pages.dev) was used for pre-release checks. Cloudflare marks preview URLs `noindex`.
 
-## Custom domain `western-downs.juandamunoz.com` (pending, not configured)
+## Custom domain `western-downs.juandamunoz.com` (not used — owner decision, 2 December 2026)
+
+The owner chose to keep https://western-downs-economic-observatory.pages.dev as the public URL. The steps below remain for reference if that changes.
 
 Why it is not done:
 

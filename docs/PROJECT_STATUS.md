@@ -4,7 +4,7 @@
 
 - Live site: https://western-downs-economic-observatory.pages.dev
 - Portfolio page: https://juandamunoz.com/western-downs
-- Custom domain western-downs.juandamunoz.com: **pending** (see DEPLOYMENT.md, "Custom domain").
+- Public URL: **https://western-downs-economic-observatory.pages.dev** (owner decision, 2 December 2026: keep pages.dev; custom domain not used).
 
 ## Verified on 2 December 2026
 
@@ -23,8 +23,7 @@
 
 ## Pending (priority)
 
-1. **HIGH** — Custom domain western-downs.juandamunoz.com. Needs a signed-in Cloudflare dashboard; exact steps are in DEPLOYMENT.md. Then switch the canonical URLs and the portfolio link.
-2. **HIGH** — Data: ABS business counts, DEWR SALM, RTA rents.
-3. **MEDIUM** — QGSO projections, age-sex ERP (SEIFA done in Phase 3); Codex reciprocal review of Phase 1 and Phase 2 commits.
-4. **MEDIUM** — Automatic deployment (wrangler-action or Git-connected project).
-5. **LOW** — Further split of the MapLibre bundle; dasymetric dots (G-NAF); verified project coordinates.
+1. **HIGH** — Data: ABS business counts, DEWR SALM, RTA rents.
+2. **MEDIUM** — QGSO projections, age-sex ERP (SEIFA done in Phase 3); Codex reciprocal review of Phase 1 and Phase 2 commits.
+3. **MEDIUM** — Automatic deployment (wrangler-action or Git-connected project).
+4. **LOW** — Further split of the MapLibre bundle; dasymetric dots (G-NAF); verified project coordinates.
