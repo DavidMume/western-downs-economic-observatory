@@ -2,13 +2,15 @@ import { useId, useMemo, useState } from 'react'
 import type { Data, Language } from '../types'
 import { fmtNum } from '../charts/Charts'
 import { DIMENSIONS, EDA, LOGIC, REGIONS, format, series, value, type Dim, type Status } from './framework'
+import { CHAPTERS } from '../story/scenes'
+import { translations } from '../i18n/translations'
 
 type Reg = { id: string; dimension: Dim; en: string; es: string; unit: string; source: string; url: string; geography: string; period: string; period_es: string; status: Status; limitation_en: string; limitation_es: string }
 
 const TX = {
   en: {
     kicker: 'Regional Development Intelligence', title: 'From evidence to development choices',
-    lede: 'An independent framework that organises the audited evidence into eight development dimensions, shows what can be measured today, and links each dimension to the Council’s official strategy pillars.',
+    lede: 'The opportunities above come from the evidence in the story. This independent framework organises the same evidence into eight development dimensions, shows what can be measured today and where each one appeared in the story, and links it to the Council’s official strategy pillars.', seen: 'In the story',
     notEda: 'Inspired by publicly described professional themes of Economic Development Australia (EDA). It is not endorsed, accredited or prescribed by EDA; its Evaluation and Measurement Toolkit is a members’ resource and was not used.',
     key: 'How to read provenance', prov: { eda: 'EDA public material', council: 'Council objective (official)', indicator: 'Verified indicator', evidence: 'Regional evidence', author: 'Author’s proposal' },
     scorecard: 'Regional Development Scorecard', scoreNote: 'Latest official value per region, with its reference period. No composite score or ranking is calculated: the indicators measure different things and no defensible weighting exists.',
@@ -25,7 +27,7 @@ const TX = {
   },
   es: {
     kicker: 'Inteligencia para el Desarrollo Regional', title: 'De la evidencia a las decisiones de desarrollo',
-    lede: 'Un marco independiente que ordena la evidencia auditada en ocho dimensiones del desarrollo, muestra qué puede medirse hoy y vincula cada dimensión con los pilares oficiales de la estrategia del Consejo.',
+    lede: 'Las oportunidades anteriores surgen de la evidencia de la historia. Este marco independiente ordena esa misma evidencia en ocho dimensiones del desarrollo, muestra qué puede medirse hoy y dónde apareció cada una en la historia, y la vincula con los pilares oficiales de la estrategia del Consejo.', seen: 'En la historia',
     notEda: 'Inspirado en temas profesionales descritos públicamente por Economic Development Australia (EDA). No está avalado, acreditado ni prescrito por EDA; su Evaluation and Measurement Toolkit es un recurso para miembros y no se utilizó.',
     key: 'Cómo leer la procedencia', prov: { eda: 'Material público de EDA', council: 'Objetivo del Consejo (oficial)', indicator: 'Indicador verificado', evidence: 'Evidencia regional', author: 'Propuesta del autor' },
     scorecard: 'Cuadro de mando del desarrollo regional', scoreNote: 'Último valor oficial por región, con su período de referencia. No se calcula ninguna puntuación compuesta ni clasificación: los indicadores miden cosas distintas y no existe una ponderación defendible.',
@@ -99,9 +101,10 @@ export default function Intelligence({ data, lang }: { data: Data; lang: Languag
   const pillar = (p: string) => (lang === 'en' ? p : PILLAR_ES[p] ?? p)
   const Badge = ({ s }: { s: Status }) => <span className={`status status-${s}`}>{t.status[s]}</span>
 
-  return <section className="chapter tone-ivory intelligence" id="development-intelligence" data-chapter="intelligence" aria-labelledby="intel-title">
-    <header className="chapter-head">
-      <p className="kicker">{t.kicker}</p><h2 id="intel-title">{t.title}</h2><p className="lede">{t.lede}</p>
+  const toc = translations[lang].story.toc as Record<string, string>, num = (c: string) => String(CHAPTERS.indexOf(c as typeof CHAPTERS[number]) + 1).padStart(2, '0')
+  return <section className="chapter tone-ivory intelligence" id="intelligence" data-chapter="intelligence" aria-labelledby="intel-title">
+    <header className="chapter-head" id="development-intelligence">
+      <p className="kicker"><span className="kicker-n">{num('intelligence')}</span>{t.kicker}</p><h2 id="intel-title">{t.title}</h2><p className="lede">{t.lede}</p>
       <p className="note disclaimer">{t.notEda}</p>
       <dl className="prov-key" aria-label={t.key}>{Object.entries(t.prov).map(([k, label]) => <div key={k}><dt className={`prov prov-${k}`}>{label}</dt></div>)}</dl>
     </header>
@@ -119,6 +122,7 @@ export default function Intelligence({ data, lang }: { data: Data; lang: Languag
           <p className="prov-line"><span className="prov prov-council">{t.pillars}</span> {D.council.map(pillar).join(' · ')}</p>
           <p className="prov-line"><span className="prov prov-evidence">{t.prov.evidence}</span> {evidence[dim]}</p>
           <p className="prov-line"><span className="prov prov-author">{t.opportunity}</span> {D.opportunity[lang]}</p>
+          {D.story.length > 0 && <p className="story-links">{t.seen}: {D.story.map(c => <a key={c} href={`#${c}`}><span className="kicker-n">{num(c)}</span>{toc[c]}</a>)}</p>}
           <p className="note"><b>{t.limits}.</b> {D.limits[lang]} <b>{t.next}:</b> {D.next[lang]}</p>
         </div>
         <div className="table-scroll"><table className="score-table">

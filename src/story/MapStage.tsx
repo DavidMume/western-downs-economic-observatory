@@ -30,7 +30,7 @@ const on = (...keys: (keyof typeof S)[]) => STEPS.map((_, i) => (keys.some(k => 
 const LAYERS: Record<string, number[]> = {
   qld: on('queensland', 'brisbane'), capital: on('brisbane'), wdLine: on('boundary', 'towns', 'dots', 'landuse', 'reset', 'income', 'unemployment', 'seifa'),
   wdFill: on('boundary'), neighbours: on('boundary'), places: on('queensland', 'brisbane', 'towns', 'dots', 'landuse'), transport: on('towns'),
-  dots: on('dots'), dotsCat: on('landuse', 'reset'), income: on('income'), unemployment: on('unemployment'), seifa: on('seifa'),
+  dots: on('dots'), dotsCat: on('landuse'), income: on('income'), unemployment: on('unemployment'), seifa: on('seifa'),
 }
 
 export default function MapStage({ story, lang, bridge }: { story: { current: Story }; lang: Language; bridge: { current: Bridge } }) {
@@ -72,7 +72,7 @@ export default function MapStage({ story, lang, bridge }: { story: { current: St
             { id: 'dots-cat', type: 'circle', source: 'dots', paint: { 'circle-color': ['match', ['get', 'cat'], 'Residential', colors.forest, 'Primary Production', colors.terracotta, colors.slate], 'circle-opacity': 0, 'circle-radius': DOT_R } },
             { id: 'places', type: 'symbol', source: 'omt', 'source-layer': 'place', filter: ['all', ['in', ['get', 'class'], ['literal', ['city', 'town']]], ['!=', ['get', 'name'], 'Brisbane']], layout: { 'text-field': name(lang), 'text-font': ['Noto Sans Regular'], 'text-size': ['match', ['get', 'class'], 'city', 13, 12], 'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': 0.6 }, paint: { 'text-color': colors.ink, 'text-halo-color': colors.paper, 'text-halo-width': 1.6, 'text-opacity': 0 } },
             { id: 'capital', type: 'symbol', source: 'omt', 'source-layer': 'place', filter: ['==', ['get', 'name'], 'Brisbane'], layout: { 'text-field': name(lang), 'text-font': ['Noto Sans Bold'], 'text-size': 17, 'text-anchor': 'left', 'text-offset': [0.8, 0], 'icon-allow-overlap': true, 'text-allow-overlap': true }, paint: { 'text-color': colors.forest, 'text-halo-color': colors.paper, 'text-halo-width': 2, 'text-opacity': 0 } },
-            { id: 'labels', type: 'symbol', source: 'labels', layout: { 'text-field': ['get', 'label'], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-transform': 'uppercase', 'text-letter-spacing': 0.1, 'text-max-width': 9, 'text-allow-overlap': true }, paint: { 'text-color': colors.ink, 'text-halo-color': colors.paper, 'text-halo-width': 1.4, 'text-opacity': 0 } },
+            { id: 'labels', type: 'symbol', source: 'labels', layout: { 'text-field': ['get', 'label'], 'text-font': ['Noto Sans Bold'], 'text-size': 12.5, 'text-max-width': 10, 'text-line-height': 1.3, 'text-allow-overlap': true }, paint: { 'text-color': colors.ink, 'text-halo-color': colors.paper, 'text-halo-width': 1.4, 'text-opacity': 0 } },
           ],
         },
       })

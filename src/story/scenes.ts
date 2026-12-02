@@ -9,11 +9,16 @@ export const STEPS = [
   { key: 'towns', stage: 'map', chapter: 'territory' },
   { key: 'dots', stage: 'map', chapter: 'settlement', id: 'settlement' },
   { key: 'landuse', stage: 'map', chapter: 'settlement' },
+  // Social geography stays on the same map and camera as the population dots (one cartographic sequence).
+  { key: 'income', stage: 'map', chapter: 'social', id: 'social' },
+  { key: 'unemployment', stage: 'map', chapter: 'social' },
+  { key: 'seifa', stage: 'map', chapter: 'social' },
   { key: 'reset', stage: 'chart', chapter: 'demography', id: 'demography' },
   { key: 'pyramid', stage: 'chart', chapter: 'demography' },
   { key: 'groups', stage: 'chart', chapter: 'demography' },
   { key: 'erp', stage: 'chart', chapter: 'population', id: 'population' },
   { key: 'index', stage: 'chart', chapter: 'population' },
+  { key: 'outlook', stage: 'chart', chapter: 'population' },
   { key: 'workers', stage: 'chart', chapter: 'economy', id: 'economy' },
   { key: 'clusters', stage: 'chart', chapter: 'economy' },
   { key: 'bars', stage: 'chart', chapter: 'economy' },
@@ -21,20 +26,17 @@ export const STEPS = [
   { key: 'lq', stage: 'chart', chapter: 'specialisation' },
   { key: 'waterfall', stage: 'chart', chapter: 'change', id: 'change' },
   { key: 'residual', stage: 'chart', chapter: 'change' },
-  { key: 'income', stage: 'map', chapter: 'social', id: 'social' },
-  { key: 'unemployment', stage: 'map', chapter: 'social' },
-  { key: 'seifa', stage: 'map', chapter: 'social' },
+  // The residual per worker becomes the vertical axis of the opportunity matrix.
+  { key: 'matrixLq', stage: 'chart', chapter: 'change' },
+  { key: 'matrix', stage: 'chart', chapter: 'change' },
+  { key: 'quadrants', stage: 'chart', chapter: 'change' },
   { key: 'status', stage: 'chart', chapter: 'investment', id: 'investment' },
   { key: 'locality', stage: 'chart', chapter: 'investment' },
-  { key: 'matrixLq', stage: 'chart', chapter: 'intelligence', id: 'intelligence' },
-  { key: 'matrix', stage: 'chart', chapter: 'intelligence' },
-  { key: 'quadrants', stage: 'chart', chapter: 'intelligence' },
-  { key: 'outlook', stage: 'chart', chapter: 'intelligence' },
 ] as const satisfies readonly { key: string; stage: Stage; chapter: string; id?: string }[]
 
 export type StepKey = typeof STEPS[number]['key']
 export const S = Object.fromEntries(STEPS.map((s, i) => [s.key, i])) as Record<StepKey, number>
-export const CHAPTERS = ['territory', 'settlement', 'demography', 'population', 'economy', 'specialisation', 'change', 'social', 'investment', 'intelligence', 'opportunities', 'observatory', 'methodology'] as const
+export const CHAPTERS = ['territory', 'settlement', 'social', 'demography', 'population', 'economy', 'specialisation', 'change', 'investment', 'opportunities', 'intelligence', 'observatory', 'methodology'] as const
 
 /** Layout region for a visual inside the sticky stage: beside the cards on desktop, above them on phones and tablets. */
 // On phones and tablets the stage itself is only the top 55% of the screen, so the box fills it.

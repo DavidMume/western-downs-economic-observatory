@@ -19,8 +19,7 @@ describe('scroll story', () => {
     const ids = STEPS.flatMap(s => ('id' in s ? [s.id] : []))
     for (const legacy of ['territory', 'settlement', 'social', 'demography', 'economy', 'specialisation', 'change', 'investment']) expect(ids).toContain(legacy)
     expect(new Set(ids).size).toBe(ids.length)
-    expect(ids).toContain('intelligence')
-    expect(CHAPTERS.slice(0, 10)).toEqual([...new Set(STEPS.map(s => s.chapter))])
+    expect(CHAPTERS.slice(0, 9)).toEqual([...new Set(STEPS.map(s => s.chapter))])
   })
   it('lays visuals beside cards on desktop and inside the compact stage on phones', () => {
     expect(stageBox(1440, 836).x).toBeGreaterThan(500)

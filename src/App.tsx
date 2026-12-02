@@ -7,6 +7,7 @@ import Observatory from './dashboard/Observatory'
 import Story from './story/Story'
 import Intelligence from './intelligence/Intelligence'
 import { boot } from './boot'
+import { CHAPTERS } from './story/scenes'
 import { Header, ChapterHead, Takeaways, Share, Footer, useActiveChapter } from './components/Editorial'
 
 const DATE = new Date('2026-12-01T12:00:00+10:00')
@@ -55,8 +56,6 @@ function App() {
     <Header lang={lang} setLang={setLang} active={active} titles={t.story.toc} />
     <main id="content">
       <Story data={data} lang={lang} />
-      <Intelligence data={data} lang={lang} />
-
       <section className="findings" id="findings" data-chapter="opportunities">
         <div className="findings-inner">
           <p className="kicker">{t.story.summaryKicker}</p><h2 className="reveal">{t.story.summaryTitle}</h2>
@@ -73,7 +72,7 @@ function App() {
       </section>
 
       <section className="chapter tone-ivory" id="opportunities" data-chapter="opportunities">
-        <ChapterHead n={11} ch={{ ...ch[9], kicker: t.story.toc.opportunities }} lang={lang} />
+        <ChapterHead n={CHAPTERS.indexOf('opportunities') + 1} ch={{ ...ch[9], kicker: t.story.toc.opportunities }} lang={lang} />
         <div id="challenges" className="constraints">
           <h3 className="sub-head">{ch[8].question}</h3>
           <p className="note">{ch[8].context}</p>
@@ -96,6 +95,8 @@ function App() {
         </div>
         <div className="brief-cta reveal"><div><p className="kicker">{t.brief}</p><p>Western Downs Regional Economic Development — Independent Economic Intelligence Brief</p></div><div className="cta-links"><a className="button primary" href="/brief">{t.brief}</a><a className="text-link" href="/western-downs-economic-intelligence-brief.pdf">{t.briefPdf}</a></div></div>
       </section>
+
+      <Intelligence data={data} lang={lang} />
 
       <div className="threshold" data-chapter="observatory"><p className="kicker light">{t.story.toc.observatory}</p><p>{t.threshold}</p></div>
       <Observatory data={data} geo={geo} lang={lang} />

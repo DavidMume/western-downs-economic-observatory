@@ -7,7 +7,7 @@ const noSmooth = (page: Page) => page.addStyleTag({ content: 'html{scroll-behavi
 // Positions the story so a given step sits at its own scroll anchor (fraction of the step), as a reader would.
 const toStep = async (page: Page, k: number, frac = 0.3) => { await page.locator('[data-step]').nth(23).waitFor({ state: 'attached' }); return page.evaluate(([k, frac]) => { const el = document.querySelectorAll('[data-step]')[k] as HTMLElement; const a = innerWidth < 1000 ? 0.9 : 0.6; scrollTo(0, el.getBoundingClientRect().top + scrollY + el.offsetHeight * frac - innerHeight * a) }, [k, frac]) }
 const opacity = (page: Page, sel: string) => page.locator(sel).evaluate(e => Number(getComputedStyle(e).opacity))
-const STEP = { dots: 5, landuse: 6, reset: 7, lq: 16, seifa: 21, status: 22, matrixLq: 24, matrix: 25, quadrants: 26, outlook: 27 }
+const STEP = { dots: 5, landuse: 6, seifa: 9, reset: 10, outlook: 15, lq: 20, matrixLq: 23, matrix: 24, quadrants: 25, status: 26 }
 
 test('narrative loads with verified headline figures and no errors', async ({ page }) => {
   const errs = errors(page)
@@ -235,7 +235,7 @@ test.describe('regional development intelligence', () => {
   test('scorecard switches dimensions, shows periods and no composite score', async ({ page }) => {
     const errs = errors(page)
     await page.goto('/#development-intelligence')
-    const sec = page.locator('#development-intelligence')
+    const sec = page.locator('#intelligence')
     await expect(sec).toBeInViewport()
     await expect(sec).toContainText('not endorsed, accredited or prescribed by EDA')
     await expect(sec.locator('.score-table')).toContainText('5,215')
@@ -253,7 +253,7 @@ test.describe('regional development intelligence', () => {
   test('Spanish keeps the same figures and translates the section', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('wd-language', 'es'))
     await page.goto('/#development-intelligence')
-    const sec = page.locator('#development-intelligence')
+    const sec = page.locator('#intelligence')
     await expect(sec).toContainText('Inteligencia para el Desarrollo Regional')
     await expect(sec.locator('.score-table')).toContainText('5.215')
     await expect(sec).toContainText('No está avalado')

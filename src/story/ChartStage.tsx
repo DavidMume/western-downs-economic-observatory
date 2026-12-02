@@ -56,20 +56,17 @@ export default function ChartStage({ data, lang, story, bridge }: { data: Data; 
       const rowY = (b: number) => top + (rows - 1 - b) * rh
       return { rh, gap, cx, s, rowY }
     }
-    const lineGeom = () => {
+    /** Population line geometry; `s` stretches the axes from 2001–2025 / 27–37k to 2001–2046 / 27–42k for the outlook. */
+    const lineGeom = (s = 0) => {
       const x0 = box.x + 52, x1 = box.x + box.w - (W < 1000 ? 120 : 170), y0 = box.y + box.h * 0.12, y1 = box.y + box.h * 0.82
-      return { x: (yr: number) => lerp(x0, x1, (yr - 2001) / 24), yAbs: (v: number) => lerp(y1, y0, (v - 27000) / 10000), yIdx: (v: number) => lerp(y1, y0, (v - 90) / 80), x0, x1, y0, y1 }
+      return { x: (yr: number) => lerp(x0, x1, (yr - 2001) / (24 + 21 * s)), yAbs: (v: number) => lerp(y1, y0, (v - 27000) / (10000 + 5000 * s)), yIdx: (v: number) => lerp(y1, y0, (v - 90) / 80), x0, x1, y0, y1 }
     }
-    const dev = data.development, matrix = dev.matrix.industries
+    const dev = data.development, matrix = dev.matrix.industries, matrixById = Object.fromEntries(matrix.map(m => [m.id, m]))
     const matrixGeom = () => {
       const maxE = Math.max(...matrix.map(m => m.employment)), rMax = Math.min(box.w, box.h) * (W < 1000 ? 0.05 : 0.055)
       // The right margin leaves room for the largest bubble at the top of the LQ range.
       const x0 = box.x + (W < 1000 ? 34 : 56), x1 = box.x + box.w - rMax - (W < 1000 ? 4 : 12), y0 = box.y + box.h * 0.1, y1 = box.y + box.h * (W < 1000 ? 0.76 : 0.86)
       return { x0, x1, y0, y1, x: (lq: number) => lerp(x0, x1, (Math.log2(clamp(lq, 0.125, 8)) + 3) / 6), y: (v: number) => lerp(y1, y0, (v + 60) / 100), r: (e: number) => rMax * Math.sqrt(e / maxE) }
-    }
-    const outlookGeom = () => {
-      const x0 = box.x + 56, x1 = box.x + box.w - (W < 1000 ? 96 : 150), y0 = box.y + box.h * 0.08, y1 = box.y + box.h * 0.86
-      return { x0, x1, y1, x: (yr: number) => lerp(x0, x1, (yr - 2001) / 45), y: (v: number) => lerp(y1, y0, (v - 27000) / 15000) }
     }
     // Matrix labels: placed once per layout, greedily, so no two labels overlap; the data table lists every industry.
     let labels: Record<string, { show: boolean; left: boolean }> = {}
@@ -133,14 +130,15 @@ export default function ChartStage({ data, lang, story, bridge }: { data: Data; 
       for (let i = 0; i < STEPS.length; i++) if (!OWN.has(STEPS[i].key)) { const src = layouts[Math.max(0, i - 1)]; layouts[i].set(src); for (let k = 0; k < N; k++) layouts[i][k * F + 3] = 0 }
     }
     const OWN = new Set(['reset', 'pyramid', 'groups', 'erp', 'workers', 'clusters', 'bars', 'shares'])
-    // Map hand-off: particles start exactly where the audited dots are on screen, in their land-use colours.
+    // Map hand-off: leaving the social-geography map, particles re-emerge exactly where the audited Mesh Block dots
+    // are on screen (same camera as the settlement steps), in their land-use colours, then regroup as the age table.
     let projected = false
     const refreshMapLayout = () => {
       if (projected) return
       const p = bridge.current.project(), d = bridge.current.dots; if (!p || !d) return
       projected = true
-      const L = layouts[S.landuse]
-      d.features.forEach((g, k) => { const cat = g.properties.cat; set(L, k, p[2 * k], p[2 * k + 1], 1.6, 0, cat === 'Residential' ? C.forest : cat === 'Primary Production' ? C.terra : C.slate) })
+      const L = layouts[S.reset - 1]
+      d.features.forEach((g, k) => { const cat = g.properties.cat; set(L, k, p[2 * k], p[2 * k + 1], 1.6, 0.85, cat === 'Residential' ? C.forest : cat === 'Primary Production' ? C.terra : C.slate) })
     }
 
     let quality = 1, slow = 0, frames = 0, lastPos = -1, lastW = 0, lastFont = '', ghost = 0
@@ -182,8 +180,8 @@ export default function ChartStage({ data, lang, story, bridge }: { data: Data; 
       const chartVis = STEPS.reduce((s, st, k) => s + (st.stage === 'chart' ? w(k) : 0), 0)
       if (!ghost) cv.style.opacity = String(chartVis)
       ctx.clearRect(0, 0, W, H)
-      if (chartVis < 0.01 && !(i === S.landuse)) return
-      if (i === S.landuse || (i === S.reset && t === 0 && f < 0.05)) refreshMapLayout()
+      if (chartVis < 0.01 && !(i === S.reset - 1)) return
+      if (i === S.reset - 1 || (i === S.reset && t === 0 && f < 0.05)) refreshMapLayout()
 
       // Particles
       const A = layouts[i], B = layouts[j]; let lastKey = -1
@@ -221,25 +219,30 @@ export default function ChartStage({ data, lang, story, bridge }: { data: Data; 
       }
 
       // Population over time: ERP absolute → indexed (2001 = 100) with Queensland
-      const ev = w(S.erp) + w(S.index)
+      // One population chart for three steps: absolute ERP → indexed against Queensland → back to absolute with the
+      // axes stretched to 2046, where the outlook scene adds the projection band. The line itself is never redrawn.
+      const ev = w(S.erp) + w(S.index) + w(S.outlook)
       if (ev > 0.01) {
-        const g = lineGeom(), u = i === S.erp ? t : i >= S.index ? 1 : 0, prog = i === S.erp ? seg(f, 0.04, 0.42) : i > S.erp ? 1 : 0
+        const sx = i === S.index ? seg(t, 0.5, 1) : i >= S.outlook ? 1 : 0, g = lineGeom(sx), u = i === S.erp ? t : i === S.index ? 1 - seg(t, 0, 0.5) : 0, prog = i === S.erp ? seg(f, 0.04, 0.42) : i > S.erp ? 1 : 0
         const series = Object.entries(wd.erp.series).map(([y, v]) => ({ y: +y, v, idx: (100 * v) / wd.erp.series['2001'] }))
         const qs = Object.entries(q.erp.series).map(([y, v]) => ({ y: +y, idx: (100 * v) / q.erp.series['2001'] }))
         const yv = (p: { v: number; idx: number }) => lerp(g.yAbs(p.v), g.yIdx(p.idx), u), upto = 2001 + prog * 24
-        title2(c.erpTitle, c.indexTitle, u, ev)
-        ;[28000, 31000, 34000, 37000].forEach(v => { line([[g.x0, g.yAbs(v)], [g.x1, g.yAbs(v)]], colors.grid, 1, ev * ta(1 - u)); text(fmt(v), g.x0 - 8, g.yAbs(v), { align: 'right', size: fs() - 1, color: colors.muted, alpha: ev * ta(1 - u) }) })
+        title(c.erpTitle, Math.min(ev, (1 - u) * (1 - sx))); title(c.indexTitle, Math.min(ev, u)); title(c.outlookTitle, Math.min(ev, sx))
+        ;[28000, 31000, 34000, 37000].forEach(v => { line([[g.x0, g.yAbs(v)], [g.x1, g.yAbs(v)]], colors.grid, 1, ev * ta((1 - u) * (1 - sx))); text(fmt(v), g.x0 - 8, g.yAbs(v), { align: 'right', size: fs() - 1, color: colors.muted, alpha: ev * ta((1 - u) * (1 - sx)) }) })
+        ;[30000, 35000, 40000].forEach(v => { line([[g.x0, g.yAbs(v)], [g.x1, g.yAbs(v)]], colors.grid, 1, ev * ta(sx)); text(fmt(v), g.x0 - 8, g.yAbs(v), { align: 'right', size: fs() - 1, color: colors.muted, alpha: ev * ta(sx) }) })
         ;[100, 125, 150].forEach(v => { line([[g.x0, g.yIdx(v)], [g.x1, g.yIdx(v)]], colors.grid, 1, ev * ta(u)); text(String(v), g.x0 - 8, g.yIdx(v), { align: 'right', size: fs() - 1, color: colors.muted, alpha: ev * ta(u) }) })
-        ;[2001, 2011, 2021, 2025].forEach(y => text(String(y), g.x(y), g.y1 + 18, { align: 'center', size: fs() - 1, color: colors.muted, alpha: ev }))
+        ;[2001, 2011, 2021].forEach(y => text(String(y), g.x(y), g.y1 + 18, { align: 'center', size: fs() - 1, color: colors.muted, alpha: ev }))
+        text('2025', g.x(2025), g.y1 + 18, { align: 'center', size: fs() - 1, color: colors.muted, alpha: ev * ta(1 - sx) })
+        ;[2031, 2046].forEach(y => text(String(y), g.x(y), g.y1 + 18, { align: 'center', size: fs() - 1, color: colors.muted, alpha: ev * ta(sx) }))
         const drawn = series.filter(p => p.y <= upto)
         line(drawn.map(p => [g.x(p.y), yv(p)]), colors.forest, 3, ev)
         wd.history.forEach(h => { if (h.year > upto) return; const x = g.x(h.year), y = g.yAbs(h.population)
-          ctx.globalAlpha = ev * (1 - u); ctx.strokeStyle = colors.terracotta; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(x, y, 5, 0, 6.28); ctx.stroke(); ctx.globalAlpha = 1 })
-        text(c.censusRings, g.x(2011), g.yAbs(33500) - 20, { size: fs() - 1, color: colors.terracotta, alpha: ev * ta(1 - u) * seg(prog, 0.45, 0.6) })
+          ctx.globalAlpha = ev * (1 - u) * (1 - sx); ctx.strokeStyle = colors.terracotta; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(x, y, 5, 0, 6.28); ctx.stroke(); ctx.globalAlpha = 1 })
+        text(c.censusRings, g.x(2011), g.yAbs(33500) - 20, { size: fs() - 1, color: colors.terracotta, alpha: ev * ta((1 - u) * (1 - sx)) * seg(prog, 0.45, 0.6) })
         const qp = i === S.index ? seg(f, 0.04, 0.42) : i > S.index ? 1 : 0
         line(qs.filter(p => p.y <= 2001 + qp * 24).map(p => [g.x(p.y), g.yIdx(p.idx)]), colors.slate, 2.2, ev * u, [6, 4])
         const last = series[series.length - 1], qlast = qs[qs.length - 1]
-        if (upto >= 2025) text(u < 0.5 ? fmt(last.v) : `Western Downs ${fmt(last.idx, 1)}`, g.x(2025) + 8, yv(last), { weight: 700, color: colors.forest, alpha: ev })
+        if (upto >= 2025) text(u < 0.5 ? (sx > 0.5 ? `ERP 2025 ${fmt(last.v)}` : fmt(last.v)) : `Western Downs ${fmt(last.idx, 1)}`, sx > 0.5 ? g.x(2025) - 12 : g.x(2025) + 8, yv(last) - (sx > 0.5 ? 14 : 0), { align: sx > 0.5 ? 'right' : 'left', weight: 700, color: colors.forest, alpha: ev * (sx > 0.5 ? ta(sx) : ta(1 - sx)) })
         text(`Queensland ${fmt(qlast.idx, 1)}`, g.x(2025) + 8, g.yIdx(qlast.idx), { weight: 700, color: colors.slate, alpha: ev * u * seg(qp, 0.9, 1) })
       }
 
@@ -314,8 +317,14 @@ export default function ChartStage({ data, lang, story, bridge }: { data: Data; 
         line([[x0, box.y], [x0, box.y + box.h * 0.95]], colors.charcoal, 1, rv)
         rows.forEach((r, k) => { const v = r.shiftShare.competitive, len = (Math.abs(v) / m) * half * ease.out(seg(lp(S.residual) + 0.3, 0, 0.6)), y = box.y + k * rh + rh / 2
           rect(v < 0 ? x0 - len : x0, y - rh * 0.3, len, rh * 0.6, v < 0 ? colors.terracotta : '#8FB3A2', rv)
-          text(tr.story.ind[r.id as keyof typeof tr.story.ind], box.x + labelW - 10, y, { align: 'right', size: fs() - 2, alpha: rv })
-          text(Math.round(v) === 0 ? '0' : `${v >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round(v)))}`, v < 0 ? x0 - len - 6 : x0 + len + 6, y, { align: v < 0 ? 'right' : 'left', size: fs() - 2, color: colors.muted, alpha: rv }) })
+          text(tr.story.ind[r.id as keyof typeof tr.story.ind], box.x + labelW - 10, y, { align: 'right', size: fs() - 2, alpha: ta(rv) })
+          text(Math.round(v) === 0 ? '0' : `${v >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round(v)))}`, v < 0 ? x0 - len - 6 : x0 + len + 6, y, { align: v < 0 ? 'right' : 'left', size: fs() - 2, color: colors.muted, alpha: ta(rv) })
+          // Residual → matrix: each industry's bar becomes its bubble, leaving from the end of the bar.
+          if (i === S.residual && t > 0) {
+            const mm = matrixById[r.id], mg = matrixGeom(), e = ease.inOut(t), col = CAT[mm.category]
+            const bx = lerp(v < 0 ? x0 - len : x0 + len, mg.x(mm.lq), e), by = lerp(y, mg.y(0), e), br = lerp(rh * 0.3, mg.r(mm.employment), e)
+            ctx.globalAlpha = 0.78 * Math.min(1, t * 4); ctx.fillStyle = `rgb(${col.join(',')})`; ctx.beginPath(); ctx.arc(bx, by, Math.max(0.5, br), 0, 6.28); ctx.fill(); ctx.globalAlpha = 1
+          } })
       }
 
       // Investment: bubbles by status → by locality (no map positions: none are published)
@@ -363,8 +372,9 @@ export default function ChartStage({ data, lang, story, bridge }: { data: Data; 
         text(qd.sl, g.x1 - 4, g.y1 - 10, { align: 'right', size: fs() - 1, weight: 700, color: colors.forest, alpha: ql })
         text(qd.ug, g.x0 + 4, g.y0 + 8, { size: fs() - 1, weight: 700, color: colors.forest, alpha: ql })
         text(qd.ul, g.x0 + 4, g.y1 - 10, { size: fs() - 1, weight: 700, color: colors.forest, alpha: ql })
-        matrix.forEach((m, k) => {
-          const vis = ease.out(seg(pos - S.matrixLq, -0.4 + (k % 10) * 0.03, -0.12 + (k % 10) * 0.03)), x = g.x(m.lq), y = lerp(cy, g.y(m.relGrowth), rise), r = g.r(m.employment) * vis
+        matrix.forEach(m => {
+          if (i === S.residual) return // bubbles are still travelling from the residual bars (drawn above)
+          const vis = 1, x = g.x(m.lq), y = lerp(cy, g.y(m.relGrowth), rise), r = g.r(m.employment) * vis
           const col = CAT[m.category]
           ctx.globalAlpha = mv * 0.78; ctx.fillStyle = `rgb(${col.join(',')})`; ctx.beginPath(); ctx.arc(x, y, Math.max(0.5, r), 0, 6.28); ctx.fill()
           if (m.small) { ctx.globalAlpha = mv * quad; ctx.strokeStyle = colors.charcoal; ctx.lineWidth = 1; ctx.setLineDash([2, 2]); ctx.beginPath(); ctx.arc(x, y, r + 3, 0, 6.28); ctx.stroke(); ctx.setLineDash([]) }
@@ -380,30 +390,25 @@ export default function ChartStage({ data, lang, story, bridge }: { data: Data; 
         text(c.smallNote(fmt(dev.matrix.smallThreshold)), g.x1, W < 1000 ? g.y1 + 48 : g.y0 - 16, { align: 'right', size: fs() - 2, color: colors.muted, alpha: mv * quad })
       }
 
-      // Outlook: ABS ERP 2001–2025, then QGSO 2025-edition projections (low–high band, medium line) to 2046.
+      // Outlook: QGSO 2025-edition projections (low–high band, medium line) drawn on the stretched population chart.
       const ov = w(S.outlook)
       if (ov > 0.01) {
-        const g = outlookGeom(), pr = dev.projections.LGA37310, years = Object.keys(pr.medium).map(Number)
-        const draw2 = ease.out(seg(lp(S.outlook) + 0.35, 0.05, 0.6))
-        title(c.outlookTitle, ov)
+        // Same interpolated geometry as the population line, so band and line stay joined while the axes stretch.
+        // Index → absolute first, then the axes stretch; the band only grows once the line is back in persons.
+        const sx = i === S.index ? seg(t, 0.5, 1) : 1, g = lineGeom(sx), pr = dev.projections.LGA37310, years = Object.keys(pr.medium).map(Number)
+        const draw2 = ease.out(seg(lp(S.outlook) + 0.35, 0.05, 0.6)) * seg(sx, 0.6, 1)
         text(c.outlookNote, box.x, box.y - 8, { size: fs() - 1, color: colors.muted, alpha: ta(ov), max: W - box.x - 8 })
-        for (const v of [30000, 35000, 40000]) { line([[g.x0, g.y(v)], [g.x1, g.y(v)]], colors.grid, 1, ov * 0.7); text(fmt(v), g.x0 - 8, g.y(v), { align: 'right', size: fs() - 2, color: colors.muted, alpha: ov }) }
-        for (const yr of [2001, 2011, 2021, 2031, 2046]) text(String(yr), g.x(yr), g.y1 + 16, { align: 'center', size: fs() - 2, color: colors.muted, alpha: ov })
-        line(Object.entries(wd.erp.series).map(([yr, v]) => [g.x(+yr), g.y(v)]), colors.forest, 3, ov)
-        // Band between low and high, revealed left to right.
         // Revealed left to right by clipping, so the band grows continuously rather than year by year.
-        const ys = years
         if (draw2 > 0.001) {
           ctx.save(); ctx.beginPath(); ctx.rect(g.x(2021) - 2, 0, g.x(2021 + 25 * draw2) - g.x(2021) + 4, H); ctx.clip()
           ctx.globalAlpha = ov * 0.18; ctx.fillStyle = colors.gold; ctx.beginPath()
-          ys.forEach((yr, k) => (k ? ctx.lineTo(g.x(yr), g.y(pr.high[yr])) : ctx.moveTo(g.x(yr), g.y(pr.high[yr]))))
-          ;[...ys].reverse().forEach(yr => ctx.lineTo(g.x(yr), g.y(pr.low[yr]))); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1
-          line(ys.map(yr => [g.x(yr), g.y(pr.medium[yr])]), colors.goldDark, 2.2, ov, [6, 4])
+          years.forEach((yr, k) => (k ? ctx.lineTo(g.x(yr), g.yAbs(pr.high[yr])) : ctx.moveTo(g.x(yr), g.yAbs(pr.high[yr]))))
+          ;[...years].reverse().forEach(yr => ctx.lineTo(g.x(yr), g.yAbs(pr.low[yr]))); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1
+          line(years.map(yr => [g.x(yr), g.yAbs(pr.medium[yr])]), colors.goldDark, 2.2, ov, [6, 4])
           ctx.restore()
         }
         const end = seg(draw2, 0.85, 1)
-        ;(['high', 'medium', 'low'] as const).forEach(k => text(`${c.series[k]} ${fmt(pr[k]['2046'])}`, g.x1 + 8, g.y(pr[k]['2046']), { size: fs() - 1, weight: k === 'medium' ? 700 : 500, color: colors.goldDark, alpha: ov * end }))
-        text(`ERP 2025 ${fmt(wd.erp.series['2025'])}`, g.x(2025) - 12, g.y(wd.erp.series['2025']) - 14, { align: 'right', size: fs() - 1, weight: 700, color: colors.forest, alpha: ov })
+        ;(['high', 'medium', 'low'] as const).forEach(k => text(`${c.series[k]} ${fmt(pr[k]['2046'])}`, g.x1 + 8, g.yAbs(pr[k]['2046']), { size: fs() - 1, weight: k === 'medium' ? 700 : 500, color: colors.goldDark, alpha: ov * end }))
       }
     }
 
