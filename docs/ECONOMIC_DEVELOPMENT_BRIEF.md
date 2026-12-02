@@ -51,7 +51,7 @@ An LQ measures relative employment share. It says nothing about productivity, pr
 
 The observatory includes ABS business stocks for June 2023–2025. Western Downs has 5,215 actively trading businesses in June 2025, 147.1 per 1,000 residents against 92.4 in Queensland. The employing share is about 30.6%, against 38.0%. These are stock comparisons, not firm transitions, job creation, survival or programme effects. The Economic Development Strategy 2023–2028 (p. 5) names "Business Friendly" as a guiding principle, and "Productivity & Innovation" (agribusiness, energy, manufacturing) as a pillar.
 
-## 7. Investment pipeline
+## 7. Recorded projects by stage
 
 | Project | Location | Industry | Reported status | Reported value (A$m) | Source |
 |---|---|---|---|---|---|
@@ -84,7 +84,7 @@ Each opportunity rests on descriptive evidence. None is a causal finding.
 **B. Housing supply co-ordinated with workforce demand**
 - *Evidence:* Housing availability is named as a key constraint (Workforce Plan, p. 4). Net internal migration was -62 in 2024–25.
 - *Economic mechanism:* Limited accommodation could affect recruitment or commuting; employer, occupancy and project-phase data are needed to test the mechanism.
-- *Potential opportunity:* Align housing-action delivery and worker accommodation with the timing of the project pipeline.
+- *Potential opportunity:* Align housing-action delivery and worker accommodation with the timing of projects that are underway or approved.
 - *Risks:* Over-building for transient construction peaks.
 - *Further investigation:* RTA bond and rent data, building approvals, and the share of non-resident workers.
 
@@ -102,7 +102,7 @@ Each opportunity rests on descriptive evidence. None is a causal finding.
 | Jobs & Skills | Participation, shift-share | C |
 | Liveability & Infrastructure | Rent baseline, Workforce Plan constraints | B |
 | Population | ERP and migration components | B, C |
-| Productivity & Innovation | Location quotients, project pipeline | A |
+| Productivity & Innovation | Location quotients, recorded projects | A |
 | Sustainability & Resilience | HHI, sector exposure | A (risk) |
 
 The alignment is the author's interpretation, not a Council assessment. Source: [Economic Development Strategy 2023–2028](https://www.wdrc.qld.gov.au/files/assets/public/v/1/business-amp-development/economic-development/economic-development-strategy-document-ver-22.02.23.pdf).

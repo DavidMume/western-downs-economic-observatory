@@ -10,7 +10,7 @@ import { boot } from './boot'
 import { CHAPTERS } from './story/scenes'
 import { Header, ChapterHead, Takeaways, Share, Footer, useActiveChapter } from './components/Editorial'
 
-const DATE = new Date('2026-12-01T12:00:00+10:00')
+const DATE = new Date('2026-12-02T12:00:00+10:00')
 
 function App() {
   const [lang, setLang] = useState<Language>(() => { try { return localStorage.getItem('wd-language') === 'es' ? 'es' : 'en' } catch { return 'en' } })

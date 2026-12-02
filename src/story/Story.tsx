@@ -106,7 +106,7 @@ export default function Story({ data, lang }: { data: Data | null; lang: Languag
             <p className="kicker light">{t.edition}</p>
             <h1>{t.title}<em>{t.subtitle}</em></h1>
             <p className="hero-dek">{text}</p>
-            <p className="byline"><b>{config.author}</b> · {t.authorRole} · {t.updated} {new Date('2026-12-01T12:00:00+10:00').toLocaleDateString(lang === 'en' ? 'en-AU' : 'es-CO', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+            <p className="byline"><b>{config.author}</b> · {t.authorRole} · {t.updated} {new Date('2026-12-02T12:00:00+10:00').toLocaleDateString(lang === 'en' ? 'en-AU' : 'es-CO', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
             <div className="hero-actions"><a className="button primary" href="#observatory">{t.explore}</a><a className="text-link light" href="/brief">{t.brief}</a><a className="text-link light" href="#methodology">{t.method}</a></div>
             <p className="scroll-cue" aria-hidden="true"><span>{t.scroll}</span><i /></p>
           </div>
@@ -131,10 +131,9 @@ const StepCard = memo(function StepCard({ chapter, id, active, kicker, number, t
 })
 
 // White text only on dark swatches (relative luminance below 0.45).
-const dark = (h: string) => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255); return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.45 }
 
 function Classes({ title, colors, labels }: { title: string; colors: string[]; labels: string[] }) {
-  return <><p className="lg-title">{title}</p><div className="lg-classes">{colors.map((c, i) => <span key={c} style={{ background: c, color: dark(c) ? '#fff' : undefined }}>{labels[i]}</span>)}</div></>
+  return <><p className="lg-title">{title}</p><div className="lg-classes">{colors.map((c, i) => <span key={c} style={{ borderTopColor: c }}>{labels[i]}</span>)}</div></>
 }
 
 /** Text equivalents of the canvas scenes (screen readers, no-WebGL, and anyone who wants the numbers). */

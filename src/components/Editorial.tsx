@@ -80,7 +80,7 @@ export function Footer({ lang }: { lang: Language }) {
     <div className="footer-grid">
       <div><p className="footer-title">Western Downs<em>{t.subtitle}</em></p><p className="disclaimer">{t.independent}</p></div>
       <div><p className="label">{config.author}</p><p>{t.authorRole}</p><p><a href={config.portfolio}>{t.portfolio}</a> · <a href={config.github}>GitHub</a> · <a href="/brief">{t.brief}</a></p></div>
-      <div><p className="label">{t.updated}</p><p>{new Date('2026-12-01T12:00:00+10:00').toLocaleDateString(lang === 'en' ? 'en-AU' : 'es-CO', { day: 'numeric', month: 'long', year: 'numeric' })}</p><p className="small">{t.licence}</p></div>
+      <div><p className="label">{t.updated}</p><p>{new Date('2026-12-02T12:00:00+10:00').toLocaleDateString(lang === 'en' ? 'en-AU' : 'es-CO', { day: 'numeric', month: 'long', year: 'numeric' })}</p><p className="small">{t.licence}</p></div>
     </div>
   </footer>
 }

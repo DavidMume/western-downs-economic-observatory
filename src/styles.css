@@ -26,7 +26,9 @@ a:hover { text-decoration-color: var(--gold) }
 .obs-track i { transition: width var(--dur-slow) var(--ease-out), background-color var(--dur-base) var(--ease-out) }
 button, select { font: inherit; color: inherit }
 button { cursor: pointer }
-:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px }
+:focus-visible { outline: 3px solid var(--gold-dark); outline-offset: 3px }
+/* WCAG 1.4.11: the focus ring needs 3:1 against its background — dark gold on light surfaces, gold on dark ones. */
+:is(.hero, .opening, .step-opening, .tone-dark, .observatory, .threshold, .site-footer) :focus-visible { outline-color: var(--gold) }
 svg { display: block; overflow: visible }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0) }
 .skip { position: fixed; left: 12px; top: -80px; z-index: 100; background: var(--ivory); padding: 12px 16px }
@@ -127,7 +129,8 @@ select { appearance: none; width: 100%; min-height: 46px; padding: 10px 40px 10p
 .lg-dot.pp { background: var(--terracotta) } .lg-dot.oth { background: var(--slate) }
 .lg-title { font-weight: 600 }
 .lg-classes { display: grid; grid-template-columns: repeat(4, 1fr); margin: 6px 0 8px }
-.lg-classes span { font-size: 11px; padding: 6px 4px; text-align: center }
+/* Labels sit under the colour bar, on the card, so every class keeps text contrast ≥ 4.5:1. */
+.lg-classes span { font-size: 11px; padding: 4px 2px 0; text-align: center; border-top: 12px solid }
 .lg-note { font-size: 12px; color: var(--muted) }
 .map-source { font-size: 11px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 6px; margin-top: 4px }
 .maplibregl-ctrl-attrib { font-size: 10px !important }

@@ -130,6 +130,9 @@ export default function MapStage({ story, lang, bridge }: { story: { current: St
       ;(m.getSource('labels') as maplibregl.GeoJSONSource).setData({ type: 'FeatureCollection', features: (src?.features ?? []).map(g => ({ type: 'Feature', geometry: { type: 'Point', coordinates: geoCentroid(g) }, properties: {
         label: want === 'lga' ? g.properties.LGA_NAME21 : `${g.properties.SA2_NAME21}\n${want === 'income' ? 'A$' + fmt(g.properties.income) : want === 'unemployment' ? fmt(g.properties.unemployment) + '%' : `IRSD ${fmt(g.properties.irsd)} · D${g.properties.irsdDecile}`}` } })) })
     }
+    // The map is not interactive (interactive: false): the canvas is an image with a text label, outside the tab order.
+    // The host carries no role, so the licence attribution links stay reachable (no interactive content inside role=img).
+    m.getCanvas().removeAttribute('tabindex'); m.getCanvas().setAttribute('role', 'img'); m.getCanvas().setAttribute('aria-label', t.story.mapLabel)
     m.on('load', async () => {
       refit(); loaded = true
       const [dots, r, s] = await Promise.all(['/data/population-dots.geojson', '/data/regions.geojson', '/data/social.geojson'].map(u => fetch(u).then(x => x.json())))
@@ -167,12 +170,13 @@ export default function MapStage({ story, lang, bridge }: { story: { current: St
 
   useEffect(() => {
     const m = map.current; if (!m) return
+    m.getCanvas().setAttribute('aria-label', t.story.mapLabel)
     const apply = () => { m.setLayoutProperty('places', 'text-field', name(lang)); m.setLayoutProperty('capital', 'text-field', name(lang)) }
     if (m.isStyleLoaded()) apply(); else m.once('load', apply)
-  }, [lang])
+  }, [lang, t.story.mapLabel])
 
   return <div className="stage-map" ref={wrap}>
-    <div className="stage-canvas-map" ref={host} role="img" aria-label={t.story.mapLabel} />
+    <div className="stage-canvas-map" ref={host} />
     {failed && <p className="map-error">{t.story.mapError}</p>}
   </div>
 }
