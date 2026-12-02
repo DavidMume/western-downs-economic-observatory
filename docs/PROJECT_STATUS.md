@@ -1,6 +1,6 @@
 # Project status — 2 December 2026 (Claude, after Phase 3)
 
-**Version 0.4: continuous scroll-driven documentary published** (see STORYTELLING.md). Independent recalculation 470/470; Vitest 14, pytest 12, Playwright 19 (local and Cloudflare preview); Lighthouse mobile 95/100/100, desktop 99/100/100.
+**Version 0.4: continuous scroll-driven documentary published** (see STORYTELLING.md). Independent recalculation 470/470; Vitest 14, pytest 12, Playwright 19 (local and Cloudflare preview); Lighthouse production: mobile 95/100/100/100, desktop 100/100/100/100.
 
 - Live site: https://western-downs-economic-observatory.pages.dev
 - Portfolio page: https://juandamunoz.com/western-downs
@@ -15,11 +15,11 @@
 | `npm test` (Vitest) | 9/9, including EN/ES figure parity |
 | `.venv/bin/python -m pytest -q` | 11/11 |
 | `npm run validate:data` | Pass |
-| `npm run audit:recalculate` | 460/460 match |
+| `npm run audit:recalculate` | 470/470 match |
 | Dot reproducibility after adding the land-use attribute | Positions and weights identical |
 | `npm run build` | Pass. The maps chunk 1.08 MB is lazy-loaded |
-| Playwright, local + preview + production | 16/16 each |
-| Lighthouse production, mobile / desktop | 93/97/100/100 and 100/97/100/100 (before: 81/91/100/91 and 95/91/100/91) |
+| Playwright, local + preview + production | 19/19 each (production run on commit d67151a) |
+| Lighthouse production, mobile / desktop | 95/100/100/100 and 100/100/100/100 (Phase 1: 81/91/100/91 and 95/91/100/91) |
 
 ## Pending (priority)
 
