@@ -62,3 +62,8 @@ Phase 3 status below, kept for reference.
 2b. **MEDIUM** — Mobile LCP 2.8 s (simulated): pre-render the opening text and/or lazy-load the intelligence section.
 3. **MEDIUM** — Automatic deployment (wrangler-action or Git-connected project).
 4. **LOW** — Further split of the MapLibre bundle; dasymetric dots (G-NAF); verified project coordinates.
+
+
+## Independent economic review — 2 December 2026
+
+See FINAL_SCIENTIFIC_AUDIT.md and ECONOMIC_INFERENCE_AUDIT.csv. Business stocks, SALM, RTA new-bond rents, SEIFA and projections are now available; earlier absence statements are historical. The review distinguishes reproducible arithmetic from economic identification. Removed mismatched-median ratio, committed-investment inference and projection-as-success criterion. No firm transition, binding labour constraint, local innovation, causal programme effect or community consultation is established.

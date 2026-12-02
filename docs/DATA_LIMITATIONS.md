@@ -29,3 +29,8 @@ These are pending, not claims that data are unavailable. The core sources were p
 5. Validate site coordinates against original planning/energy sources before project mapping.
 6. Add full Council evidence matrix with exact adopted KPIs, document pages and date.
 7. Optional local NLP only after the statistical baseline is audited. Model extractions must cite original page/spans and pass exact-value checks.
+
+
+## Independent economic review — 2 December 2026
+
+See FINAL_SCIENTIFIC_AUDIT.md and ECONOMIC_INFERENCE_AUDIT.csv. Business stocks, SALM, RTA new-bond rents, SEIFA and projections are now available; earlier absence statements are historical. The review distinguishes reproducible arithmetic from economic identification. Removed mismatched-median ratio, committed-investment inference and projection-as-success criterion. No firm transition, binding labour constraint, local innovation, causal programme effect or community consultation is established.

@@ -87,3 +87,8 @@ Source inspection of `DavidMume/indice-chocorramo` informed the sticky narrative
 ## Licence
 
 Code: MIT. ABS data/derived geometry: CC BY 4.0 subject to ABS conditions. Council/TSBE documents retain their copyright and are linked rather than republished. OpenStreetMap attribution is retained. See [data sources and separate licences](docs/DATA_SOURCES.md).
+
+
+## Economic inference review (2 December 2026)
+
+The new [scientific audit](docs/FINAL_SCIENTIFIC_AUDIT.md) challenges earlier interpretations rather than treating reproducible statistics as proof of mechanisms. Read it with [the inference register](docs/ECONOMIC_INFERENCE_AUDIT.csv). The evidence catalogue is not a composite score or programme-impact evaluation.

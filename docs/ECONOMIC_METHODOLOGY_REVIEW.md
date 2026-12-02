@@ -1,0 +1,11 @@
+# Economic methodology review — 2 December 2026
+
+LQ, HHI and classic shift-share arithmetic were independently reimplemented from original WPP/TSP CSVs without production-pipeline imports (115 checks). The earlier 509-check suite was also rerun, not treated as a substitute for this review. See REVIEW_RAW_INDUSTRY.csv.
+
+LQ uses the same 19 classified divisions and Queensland benchmark. Workplace and residence populations are different. High LQ is not productivity, exports, profitability or investment desirability. HHI 0.085 versus 0.080 statewide is a modest descriptive difference at a broad aggregation; no welfare or antitrust threshold is justified. Specialisation may support expertise, suppliers and scale, while exposing a place to particular shocks. Diversification can have costs and is not inherently beneficial.
+
+Shift-share 2011–2021 sums to observed change. Its residual is not causal competitiveness. The matrix uses LQ=1 and zero relative-growth boundaries, sizes by employed residents and flags small sectors; it is a retrospective diagnostic, not a priority ranking. Percentage-point gap is 100 × residual/base. No DiD/event study is justified without treatment timing, comparison design and pre-trends. Synthetic control would need donor pool credibility and spillover assessment.
+
+Business stocks do not identify entries, exits, jobs or transitions. Density uses same-year ERP; address-based business location and industry mix limit interpretation. A smaller employing share does not establish a hiring intervention. SALM is a smoothed modelled estimate; the state comparator aggregates LGA estimates, not ABS state LFS. RTA is new bond lodgements, not advertised rents, vacancy or housing stress; all-dwelling composition can change. QGSO scenarios are not probability intervals or targets. IRSD concerns areas, not individual poverty or First Nations participation.
+
+Comparators: Queensland is a benchmark, Toowoomba a neighbouring service centre, Maranoa an agriculture/resource structural comparison, South Burnett an agriculture/energy neighbour. They are not matched controls. Use growth/share/rate comparisons for interpretation; absolute totals establish scale only. Geographic vintage consistency remains an ongoing risk for new releases.

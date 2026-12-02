@@ -74,8 +74,8 @@
  {
   "id": "pipeline",
   "dimension": "investment",
-  "en": "Verified major projects in the pipeline",
-  "es": "Grandes proyectos verificados en cartera",
+  "en": "Selected project records (includes completed projects)",
+  "es": "Registros seleccionados (incluye proyectos terminados)",
   "unit": "count",
   "source": "Western Downs Regional Council, Development Status Report 2026",
   "url": "https://www.wdrc.qld.gov.au/files/assets/public/v/1/business-amp-development/western-downs-development-status-report-2026-v7.pdf",
@@ -250,24 +250,6 @@
   "limitation_en": "New tenancies only (not all renters); small quarterly samples in regional LGAs; compare year on year.",
   "limitation_es": "Solo arrendamientos nuevos (no todos los inquilinos); muestras trimestrales pequeñas en LGA regionales; comparar interanualmente.",
   "period_es": "trimestre de septiembre de 2026 (serie desde marzo de 2012)"
- },
- {
-  "id": "rentShare",
-  "dimension": "housing",
-  "en": "Median rent as a share of median household income",
-  "es": "Alquiler mediano como proporción del ingreso mediano del hogar",
-  "unit": "percent",
-  "source": "ABS Census 2021 GCP G02",
-  "url": "https://www.abs.gov.au/census/find-census-data/datapacks",
-  "geography": "LGA and Queensland",
-  "period": "August 2021",
-  "frequency": "Five-yearly",
-  "comparison": "All regions",
-  "status": "partial",
-  "method": "Median weekly rent ÷ median weekly household income × 100 (ratio of two medians).",
-  "limitation_en": "A ratio of medians for different households, not the rent burden of renters; use only as a broad comparison.",
-  "limitation_es": "Es un cociente de medianas de hogares distintos, no la carga de alquiler de los inquilinos; solo como comparación general.",
-  "period_es": "agosto de 2021"
  },
  {
   "id": "projection",

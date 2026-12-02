@@ -1,6 +1,6 @@
 # Western Downs Regional Economic Development — Independent Economic Intelligence Brief
 
-Juan David Muñoz Mendivelso · Economist & Data Scientist · 1 December 2026 · [Interactive observatory](https://western-downs-economic-observatory.pages.dev) · [Code and data](https://github.com/DavidMume/western-downs-economic-observatory)
+Juan David Muñoz Mendivelso · Economist & Data Scientist · 2 December 2026 · [Interactive observatory](https://western-downs-economic-observatory.pages.dev) · [Code and data](https://github.com/DavidMume/western-downs-economic-observatory)
 
 This is an independent research and portfolio project. It is not affiliated with, endorsed by, or commissioned by Western Downs Regional Council.
 
@@ -9,8 +9,8 @@ This is an independent research and portfolio project. It is not affiliated with
 - **Population is growing slowly.** The ABS estimates 35,452 residents at 30 June 2025 (preliminary), up 215 (0.6%) in 2024–25, against 1.8% for Queensland. Natural increase (185) and net overseas migration (92) offset a net internal migration loss (-62).
 - **The economy is highly specialised.** Agriculture, forestry and fishing employed 2,732 people working in the region in 2021, a location quotient of 6.51 relative to Queensland. Utilities (3.51) and mining (2.86) are also concentrated.
 - **Resident employment barely grew over the decade.** Employed residents in classified industries rose by 251 between the 2011 and 2021 Censuses. Had each industry grown at the Queensland rate, the increase would have been about 2,183.
-- **The regional energy pipeline is large but is not realised investment.** The Council-hosted 2026 Development Status Report lists projects as complete, underway or approved. The six projects checked line by line in this brief range from A$150m to A$1,000m.
-- **Council has already named the binding constraints.** The Regional Workforce Plan 2025–2028 (p. 4) names housing availability, retention of young talent, access to local training and attracting workers as key constraints.
+- **The selected project records do not measure committed or realised investment.** The Council-hosted 2026 Development Status Report lists projects as complete, underway or approved. The six projects checked line by line in this brief range from A$150m to A$1,000m.
+- **Council identifies constraints; their relative severity is unmeasured.** The Regional Workforce Plan 2025–2028 (p. 4) names housing availability, retention of young talent, access to local training and attracting workers as key constraints.
 
 ## 2. Regional economic profile
 
@@ -37,7 +37,7 @@ These neighbours were chosen as comparators for specific reasons. Toowoomba is t
 
 ## 4. Industry specialisation
 
-The three highest workplace location quotients are Agriculture, forestry and fishing (6.51), Electricity, gas, water and waste (3.51), Mining (2.86). Workplace employment concentration is low (HHI 0.085 on a 0–1 scale, across 19 ANZSIC divisions). The economy is specialised relative to Queensland but not dominated by a single division.
+The three highest workplace location quotients are Agriculture, forestry and fishing (6.51), Electricity, gas, water and waste (3.51), Mining (2.86). Workplace employment HHI is 0.085 on a 0–1 scale across 19 divisions, compared with 0.080 in Queensland. The economy is specialised relative to Queensland but not dominated by a single division.
 
 An LQ measures relative employment share. It says nothing about productivity, profitability or competitiveness.
 
@@ -49,7 +49,7 @@ An LQ measures relative employment share. It says nothing about productivity, pr
 
 ## 6. Business environment
 
-ABS Counts of Australian Businesses (entries and exits) are **not yet included**, so this brief makes no claim about business formation or survival. The Economic Development Strategy 2023–2028 (p. 5) names "Business Friendly" as a guiding principle, and "Productivity & Innovation" (agribusiness, energy, manufacturing) as a pillar.
+The observatory includes ABS business stocks for June 2023–2025. Western Downs has 5,215 actively trading businesses in June 2025, 147.1 per 1,000 residents against 92.4 in Queensland. The employing share is about 30.6%, against 38.0%. These are stock comparisons, not firm transitions, job creation, survival or programme effects. The Economic Development Strategy 2023–2028 (p. 5) names "Business Friendly" as a guiding principle, and "Productivity & Innovation" (agribusiness, energy, manufacturing) as a pillar.
 
 ## 7. Investment pipeline
 
@@ -68,6 +68,8 @@ Source: [Western Downs Development Status Report 2026](https://www.wdrc.qld.gov.
 
 The 2021 Census median weekly rent was A$240 (Queensland A$365), and median household income was A$1,374. These medians cover different populations. They are a historical baseline and cannot be used to measure current housing stress. The [Workforce Plan](https://www.wdrc.qld.gov.au/files/assets/public/v/1/business-amp-development/economic-development/regional-workforce-plan/wdrc-2506034-regional-workforce-plan_web-version6.pdf) (p. 4) reports a Deloitte (2021) estimate that the gap between local jobs and the local workforce would rise from 20% to 28% between 2020 and 2030. This is a third-party projection cited by Council and is not reproduced here.
 
+The latest website catalogue also reports SALM unemployment of 3.9% for June 2026 (modelled, smoothed), against 4.1% from aggregated Queensland LGA estimates, not the ABS state Labour Force Survey. RTA new-bond median rent is A$470 in September 2026, up 11.9% year-on-year; changing dwelling mix may contribute. QGSO medium-series population is 36,909 in 2046; the low/high range is conditional, not a confidence interval or target.
+
 ## 9. Economic development opportunities
 
 Each opportunity rests on descriptive evidence. None is a causal finding.
@@ -77,11 +79,11 @@ Each opportunity rests on descriptive evidence. None is a causal finding.
 - *Economic mechanism:* Local purchasing of construction, maintenance and services keeps more project spending in the region and supports local firms.
 - *Potential opportunity:* A supplier-readiness and pre-qualification programme, timed to project phases.
 - *Risks:* Construction demand is temporary, and specialisation increases exposure to shocks in single sectors.
-- *Further investigation:* Proponent procurement plans, an ABS business-count baseline, and a survey of supplier capabilities.
+- *Further investigation:* Proponent procurement plans, the published ABS business-stock baseline, and a survey of supplier capabilities.
 
 **B. Housing supply co-ordinated with workforce demand**
 - *Evidence:* Housing availability is named as a key constraint (Workforce Plan, p. 4). Net internal migration was -62 in 2024–25.
-- *Economic mechanism:* Without housing, employers cannot recruit, so labour demand leaks to non-resident workers.
+- *Economic mechanism:* Limited accommodation could affect recruitment or commuting; employer, occupancy and project-phase data are needed to test the mechanism.
 - *Potential opportunity:* Align housing-action delivery and worker accommodation with the timing of the project pipeline.
 - *Risks:* Over-building for transient construction peaks.
 - *Further investigation:* RTA bond and rent data, building approvals, and the share of non-resident workers.
@@ -113,7 +115,7 @@ The brief uses the ABS 2021 Census DataPacks (GCP G01/G02/G04/G43/G46/G54, TSP T
 - HHI is the sum of squared shares.
 - Shift-share is the classic three-component decomposition on employed residents (TSP T34).
 
-All 460 published regional values were independently recalculated from the original archives and matched exactly (`scripts/audit_recalculate.py`).
+The existing recalculation suite and a separate raw-industry review are reported in docs/FINAL_SCIENTIFIC_AUDIT.md. Arithmetic agreement does not validate economic interpretations.
 
 ## 12. Data limitations
 
@@ -122,7 +124,7 @@ All 460 published regional values were independently recalculated from the origi
 - Workplace and resident employment are separate universes.
 - SA2s are not towns (Dalby lies inside the Wambo SA2).
 - Project values are proponent estimates.
-- Not yet included: business counts, SEIFA, RTA rents, official projections, ABS-consistent GRP and SALM unemployment.
+- Included in the website: business stocks, SEIFA, RTA new-bond rents, official projections and SALM unemployment. Missing: firm transitions, vacancies, housing stress, local productivity, causal effects and ABS-consistent GRP.
 
 ## 13. Official sources
 

@@ -9,3 +9,8 @@ These are verified findings only. Each item cites its claim ID in `CLAIM_AUDIT.c
 5. **Labour market, 2021.** Participation was 59.6% and unemployment 4.6% (ABS G43). Tara SA2 participation was 46.6% (C043, C042).
 6. **Pipeline.** The six verified projects are reported at A$150m–A$1,000m each, with statuses from complete to approved (C028–C033). They are not summed.
 7. **Constraints named by Council.** Housing availability, retention of young talent, training access and worker attraction (Workforce Plan p. 4; C036).
+
+
+## Independent economic review — 2 December 2026
+
+See FINAL_SCIENTIFIC_AUDIT.md and ECONOMIC_INFERENCE_AUDIT.csv. Business stocks, SALM, RTA new-bond rents, SEIFA and projections are now available; earlier absence statements are historical. The review distinguishes reproducible arithmetic from economic identification. Removed mismatched-median ratio, committed-investment inference and projection-as-success criterion. No firm transition, binding labour constraint, local innovation, causal programme effect or community consultation is established.
