@@ -46,7 +46,7 @@ export default function Observatory({ data, geo, lang }: { data: Data; geo: Geo 
     const url = URL.createObjectURL(new Blob(['﻿' + rows.map(row => row.map(c => '"' + String(c).replaceAll('"', '""') + '"').join(',')).join('\n')], { type: 'text/csv;charset=utf-8' }))
     const link = document.createElement('a'); link.href = url; link.download = `western-downs-${metric}-${year}.csv`; link.click(); URL.revokeObjectURL(url)
   }
-  return <section className="observatory" id="observatory" aria-labelledby="observatory-title">
+  return <section className="observatory" id="observatory" data-chapter="observatory" aria-labelledby="observatory-title">
     <div className="obs-head"><p className="kicker">{t.observatoryKicker}</p><h2 id="observatory-title">{t.observatoryTitle}</h2><p className="lede">{t.observatoryText}</p></div>
     <div className="obs-grid">
       <div className="obs-controls">

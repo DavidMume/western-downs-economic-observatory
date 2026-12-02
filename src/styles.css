@@ -383,3 +383,54 @@ svg text.label { font: 12.5px var(--sans); fill: var(--muted); letter-spacing: 0
   .brief-cta { padding: 22px 20px }
 }
 @media print { .site-header, .atlas, .scroll-cue, .share { display: none } .reveal { opacity: 1 !important; transform: none !important } }
+
+/* ── Phase 3: continuous story (sticky stage + scrolling steps) ─────────────── */
+.story { position: relative; background: var(--paper); --open: 0; overflow-anchor: none } /* no scroll anchoring: a language switch must not move the reader */
+.story-stage { position: sticky; top: var(--header); height: calc(100svh - var(--header)); overflow: hidden; z-index: 0; background: var(--paper) }
+.stage-map, .stage-canvas-map, .stage-canvas-map.maplibregl-map, .stage-canvas { position: absolute; inset: 0 }
+.stage-canvas { width: 100%; height: 100%; pointer-events: none; opacity: 0 }
+.stage-tint { position: absolute; inset: 0; background: var(--deep); opacity: calc(0.9 - var(--open) * 1.25); pointer-events: none }
+.story-stage .map-legend { z-index: 3 }
+.story-steps { position: relative; z-index: 1; margin-top: calc(-100svh + var(--header)); pointer-events: none }
+.story-step { min-height: 100svh; display: flex; align-items: center; padding: 0 var(--gutter) }
+.story-step .step-card { pointer-events: auto; width: min(440px, 100%); background: rgba(248, 246, 240, .97); border-top: 3px solid var(--forest); padding: 26px 28px 26px; box-shadow: 0 10px 30px rgba(16, 41, 35, .1) }
+.story-step:not(.is-active) .step-card { border-top-color: var(--rule); box-shadow: none }
+.story-step .step-card h2 { font: 500 clamp(28px, 3vw, 38px)/1.1 var(--serif); margin-bottom: 14px }
+.story-step .step-card h3 { font: 500 24px/1.2 var(--serif); margin-bottom: 10px; text-transform: none; letter-spacing: -.005em; color: var(--charcoal) }
+.story-step .step-card p { font: 400 17.5px/1.6 var(--serif) }
+.story-step .step-card .kicker { font: 600 12px/1.4 var(--sans) }
+.story-step .data-table { margin-top: 14px }
+.story-step .data-table table { font-size: 13px }
+.step-opening { min-height: 130svh; align-items: flex-start; padding-top: 12vh }
+.opening { pointer-events: auto; color: var(--ivory); max-width: 680px; opacity: calc(1 - var(--open) * 1.4) }
+.opening h1 { font: 500 clamp(62px, 9vw, 128px)/.92 var(--serif); letter-spacing: -.025em }
+.opening h1 em { display: block; margin-top: 18px; font: italic 400 clamp(28px, 3.6vw, 50px)/1.1 var(--serif); color: var(--gold) }
+.opening .hero-dek { margin-top: 26px; font: 400 clamp(18px, 1.7vw, 21px)/1.55 var(--serif); color: #DCE3DC; max-width: 540px }
+.opening .byline { margin-top: 24px; font-size: 14px; color: #C9D3CC }
+.opening .byline b { color: var(--ivory) }
+.opening .hero-actions { margin-top: 30px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px }
+.opening .scroll-cue { position: static; transform: none; margin-top: 9vh; justify-items: start; display: grid; gap: 10px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #B9C8BF }
+.opening .scroll-cue i { width: 1px; height: 42px; background: linear-gradient(var(--gold), transparent) }
+@media (prefers-reduced-motion: no-preference) { .opening .scroll-cue i { animation: cue 2s ease-in-out infinite } }
+.threshold { background: var(--deep); color: #D4DDD7; text-align: center; padding: 72px var(--gutter) 0; border-top: 1px solid rgba(255, 255, 255, .08) }
+.threshold p:last-child { font: italic 400 clamp(19px, 2vw, 23px)/1.5 var(--serif); max-width: 640px; margin: 0 auto }
+.threshold .kicker { justify-content: center }
+.observatory { padding-top: 48px }
+.sub-head { font: 500 clamp(24px, 2.6vw, 32px)/1.2 var(--serif); margin: 8px 0 10px }
+.constraints { margin-bottom: 56px }
+@media (max-width: 999px) {
+  /* Phones and tablets: a compact sticky stage (top 55%) sits above the text layer; cards rise through the lower
+     45% and slide under the stage as they leave, so narrative text never covers the visual. */
+  .story-stage { z-index: 2; background: transparent; pointer-events: none }
+  .stage-map, .stage-canvas { bottom: auto; height: 55%; background: var(--paper) }
+  .stage-tint { height: 55%; bottom: auto }
+  .story-steps { z-index: auto }
+  .story-step { position: relative; z-index: 1; min-height: 85svh; align-items: flex-start; justify-content: center; padding: 0 16px }
+  .story-step .step-card { width: min(560px, 100%); padding: 18px 18px 20px; max-height: 40svh; overflow: auto }
+  .story-step .step-card p { font-size: 16.5px }
+  .story-step .step-card h2 { font-size: 26px }
+  .step-opening { z-index: 3; min-height: 100svh; padding-top: 6svh; padding-bottom: 6svh; background: var(--deep) }
+  .opening .scroll-cue { margin-top: 4vh }
+  .story-stage .map-legend { top: auto; bottom: calc(45% + 8px); left: 12px; right: 12px; padding: 8px 10px; font-size: 11.5px }
+}
+@media (max-width: 760px) { .opening h1 { font-size: 58px } }

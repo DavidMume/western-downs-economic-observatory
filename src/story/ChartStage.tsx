@@ -1,0 +1,300 @@
+import { useEffect, useRef } from 'react'
+import type { Data, Language, Region } from '../types'
+import { translations } from '../i18n/translations'
+import { colors, statusStyle } from '../config/design'
+import { blend, clamp, ease, lerp, seg, type Story } from './scroll'
+import { S, STEPS, stageBox, type Box } from './scenes'
+import type { Bridge } from './MapStage'
+
+// Particle universes are explicit and never linked to each other:
+//   Mesh Block dots (location, up to 20 people) → age table dots (≈20 people, no location) → job dots (≈10 workers).
+// Counts are rounded per group, and each reset is labelled on the canvas.
+const N = 1960
+const AGE_UNIT = 20, JOB_UNIT = 10
+const hex = (h: string) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))
+const C = { forest: hex(colors.forest), gold: hex(colors.gold), terra: hex(colors.terracotta), slate: hex(colors.slate), teal: hex('#3F7A68'), grey: hex('#8C948F') }
+const rand = (k: number, salt: number) => (((k + 1) * 2654435761 ^ (salt * 40503)) >>> 0) / 2 ** 32
+const industryColor = (id: string) => (id === 'A' ? C.gold : id === 'B' ? C.terra : id === 'D' ? C.teal : C.slate)
+type Layout = Float32Array // per particle: x, y, r, alpha, red, green, blue
+const F = 7
+
+/** Age bands with 85+ merged, from youngest; dot counts per sex rounded to whole dots. */
+function ageRows(r: Region) {
+  const rows = r.age.slice(0, 17).map(a => ({ age: a.age, m: a.male, f: a.female }))
+  const old = r.age.slice(17); rows.push({ age: '85+', m: old.reduce((s, a) => s + a.male, 0), f: old.reduce((s, a) => s + a.female, 0) })
+  return rows
+}
+
+export default function ChartStage({ data, lang, story, bridge }: { data: Data; lang: Language; story: { current: Story }; bridge: { current: Bridge } }) {
+  const canvas = useRef<HTMLCanvasElement>(null)
+  useEffect(() => {
+    const cv = canvas.current!, ctx = cv.getContext('2d')!
+    const tr = translations[lang], c = tr.story.c, loc = lang === 'en' ? 'en-AU' : 'es-CO'
+    const fmt = (v: number, d = 0) => v.toLocaleString(loc, { maximumFractionDigits: d, minimumFractionDigits: d })
+    const wd = data.regions.find(r => r.code === 'LGA37310')!, q = data.regions.find(r => r.code === '3')!
+    const ages = ageRows(wd), qAges = ageRows(q)
+    const ageDots = ages.map(a => [Math.round(a.m / AGE_UNIT), Math.round(a.f / AGE_UNIT)])
+    const M = ageDots.reduce((s, [m, f]) => s + m + f, 0), ageTotal = ages.reduce((s, a) => s + a.m + a.f, 0)
+    const inds = [...wd.industries].sort((a, b) => b.workplace - a.workplace)
+    const jobDots = inds.map(s => Math.round(s.workplace / JOB_UNIT)), E = jobDots.reduce((s, n) => s + n, 0)
+    const jobs = inds.reduce((s, i) => s + i.workplace, 0), qJobs = q.industries.reduce((s, i) => s + i.workplace, 0)
+    const qShare = Object.fromEntries(q.industries.map(i => [i.id, i.workplace / qJobs]))
+    let W = 0, H = 0, box: Box, layouts: Layout[] = [], raf = 0
+
+    const blank = () => new Float32Array(N * F)
+    const set = (L: Layout, k: number, x: number, y: number, r: number, a: number, col: number[]) => { const o = k * F; L[o] = x; L[o + 1] = y; L[o + 2] = r; L[o + 3] = a; L[o + 4] = col[0]; L[o + 5] = col[1]; L[o + 6] = col[2] }
+
+    // ── Layout builders (target state of the particles at each chart step) ──
+    const pyramidGeom = () => {
+      const rows = ages.length, rh = box.h * 0.84 / rows, gap = Math.max(26, box.w * 0.06), cx = box.x + box.w * (W < 1000 ? 0.42 : 0.44)
+      const maxCols = Math.max(...ageDots.flat().map(n => Math.ceil(n / 2)))
+      const s = Math.min(rh / 2, (box.w * 0.36 - gap / 2) / maxCols), top = box.y + box.h * 0.1
+      const rowY = (b: number) => top + (rows - 1 - b) * rh
+      return { rh, gap, cx, s, rowY }
+    }
+    const lineGeom = () => {
+      const x0 = box.x + 52, x1 = box.x + box.w - (W < 1000 ? 120 : 170), y0 = box.y + box.h * 0.12, y1 = box.y + box.h * 0.82
+      return { x: (yr: number) => lerp(x0, x1, (yr - 2001) / 24), yAbs: (v: number) => lerp(y1, y0, (v - 27000) / 10000), yIdx: (v: number) => lerp(y1, y0, (v - 90) / 80), x0, x1, y0, y1 }
+    }
+    const rowsGeom = () => {
+      const labelW = W < 1000 ? Math.min(120, box.w * 0.34) : 190, rh = box.h * 0.9 / inds.length
+      const x0 = box.x + labelW, barW = box.w - labelW - 64, s = Math.min(rh / 3.1, (barW * 3) / Math.max(...jobDots))
+      return { labelW, rh, x0, barW, s, rowY: (k: number) => box.y + box.h * 0.06 + k * rh }
+    }
+    const build = () => {
+      layouts = STEPS.map(() => blank())
+      const sAt = (key: keyof typeof S) => layouts[S[key]]
+      // Dataset reset: the age table as a neutral block of dots.
+      { const L = sAt('reset'), cols = Math.ceil(Math.sqrt(M * box.w / box.h)), rows = Math.ceil(M / cols), s = Math.min(box.w / cols, box.h * 0.8 / rows)
+        for (let k = 0; k < M; k++) set(L, k, box.x + (box.w - cols * s) / 2 + (k % cols + 0.5) * s, box.y + box.h * 0.12 + Math.floor(k / cols) * s, s * 0.32, 0.9, C.slate) }
+      // Pyramid by sex, then by age group.
+      { const g = pyramidGeom(); let k = 0
+        ageDots.forEach(([nm, nf], b) => {
+          for (const [n, side] of [[nm, -1], [nf, 1]] as const) for (let d = 0; d < n; d++, k++) {
+            const x = g.cx + side * (g.gap / 2 + (Math.floor(d / 2) + 0.5) * g.s), y = g.rowY(b) + (d % 2 + 0.5) * g.s
+            const grp = b < 3 ? C.gold : b < 13 ? C.forest : C.terra
+            set(sAt('pyramid'), k, x, y, g.s * 0.36, 0.95, side < 0 ? C.forest : C.gold)
+            set(sAt('groups'), k, x, y, g.s * 0.36, 0.95, grp)
+          }
+        }) }
+      // Particles settle on the ERP line and dissolve into it.
+      { const g = lineGeom(), pts = Object.entries(wd.erp.series).map(([y, v]) => [g.x(+y), g.yAbs(v)])
+        for (let k = 0; k < M; k++) { const u = (k / M) * (pts.length - 1), a = Math.floor(u), b = Math.min(a + 1, pts.length - 1), fr = u - a
+          set(sAt('erp'), k, lerp(pts[a][0], pts[b][0], fr), lerp(pts[a][1], pts[b][1], fr), 1.5, 0, C.forest) } }
+      // New universe: jobs located in the region.
+      { const cx = box.x + box.w / 2, cy = box.y + box.h * 0.5, R = Math.min(box.w, box.h) * 0.42
+        let k = 0
+        const cols = W < 1000 ? 4 : 5, rows = Math.ceil(inds.length / cols), cw = box.w / cols, chh = box.h / rows
+        const sp = Math.min(4.2, Math.min(cw, chh) * 0.4 / Math.sqrt(Math.max(...jobDots)))
+        const g = rowsGeom()
+        inds.forEach((ind, n) => {
+          const col = industryColor(ind.id), ccx = box.x + (n % cols + 0.5) * cw, ccy = box.y + (Math.floor(n / cols) + 0.42) * chh
+          for (let d = 0; d < jobDots[n]; d++, k++) {
+            const ang = rand(k, 1) * Math.PI * 2, rr = R * Math.sqrt(rand(k, 2))
+            set(sAt('workers'), k, cx + Math.cos(ang) * rr, cy + Math.sin(ang) * rr * 0.8, 2, 0.85, C.grey)
+            const pa = d * 2.39996, pr = sp * Math.sqrt(d) * 0.95
+            set(sAt('clusters'), k, ccx + Math.cos(pa) * pr, ccy + Math.sin(pa) * pr, sp * 0.42, 0.92, col)
+            const bx = g.x0 + (Math.floor(d / 3) + 0.5) * g.s, by = g.rowY(n) + (d % 3 + 0.5) * g.s
+            set(sAt('bars'), k, bx, by, g.s * 0.38, 0.95, col)
+            set(sAt('shares'), k, bx, by, g.s * 0.38, 0, col)
+          }
+        }) }
+      // Steps without their own particles inherit the nearest previous positions, invisible.
+      for (let i = 0; i < STEPS.length; i++) if (!OWN.has(STEPS[i].key)) { const src = layouts[Math.max(0, i - 1)]; layouts[i].set(src); for (let k = 0; k < N; k++) layouts[i][k * F + 3] = 0 }
+    }
+    const OWN = new Set(['reset', 'pyramid', 'groups', 'erp', 'workers', 'clusters', 'bars', 'shares'])
+    // Map hand-off: particles start exactly where the audited dots are on screen, in their land-use colours.
+    const refreshMapLayout = () => {
+      const p = bridge.current.project(), d = bridge.current.dots; if (!p || !d) return
+      const L = layouts[S.landuse]
+      d.features.forEach((g, k) => { const cat = g.properties.cat; set(L, k, p[2 * k], p[2 * k + 1], 1.6, 0, cat === 'Residential' ? C.forest : cat === 'Primary Production' ? C.terra : C.slate) })
+    }
+
+    const resize = () => {
+      const dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight
+      cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); box = stageBox(W, H); build()
+    }
+
+    // ── Drawing helpers ──
+    const fs = () => (W < 1000 ? 11 : 13)
+    const text = (s: string, x: number, y: number, o: { size?: number; weight?: number; color?: string; align?: CanvasTextAlign; alpha?: number; serif?: boolean } = {}) => {
+      if ((o.alpha ?? 1) < 0.01) return
+      ctx.globalAlpha = o.alpha ?? 1; ctx.fillStyle = o.color ?? colors.ink; ctx.textAlign = o.align ?? 'left'; ctx.textBaseline = 'middle'
+      ctx.font = `${o.weight ?? 500} ${o.size ?? fs()}px ${o.serif ? "'Source Serif 4 Variable', Georgia, serif" : "'Inter Variable', system-ui, sans-serif"}`
+      ctx.fillText(s, x, y); ctx.globalAlpha = 1
+    }
+    const rect = (x: number, y: number, w: number, h: number, col: string, a = 1) => { if (a < 0.01) return; ctx.globalAlpha = a; ctx.fillStyle = col; ctx.fillRect(x, y, w, h); ctx.globalAlpha = 1 }
+    const line = (pts: number[][], col: string, width: number, a = 1, dash: number[] = []) => { if (a < 0.01 || pts.length < 2) return; ctx.globalAlpha = a; ctx.strokeStyle = col; ctx.lineWidth = width; ctx.setLineDash(dash); ctx.beginPath(); pts.forEach(([x, y], k) => (k ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1 }
+    const title = (s: string, a: number) => text(s, box.x, box.y - 30, { size: fs() + 1, weight: 600, color: colors.goldDark, alpha: a })
+
+    const draw = (pos: number) => {
+      const b = blend(pos), { i, j, t, f, w } = b
+      const lp = (k: number) => (k === i ? f : k < i ? 1 : 0)
+      const chartVis = STEPS.reduce((s, st, k) => s + (st.stage === 'chart' ? w(k) : 0), 0)
+      cv.style.opacity = String(chartVis)
+      ctx.clearRect(0, 0, W, H)
+      if (chartVis < 0.01 && !(i === S.landuse)) return
+      if (i === S.landuse || (i === S.reset && t === 0 && f < 0.05)) refreshMapLayout()
+
+      // Particles
+      const A = layouts[i], B = layouts[j]
+      for (let k = 0; k < N; k++) {
+        const o = k * F, a = lerp(A[o + 3], B[o + 3], t); if (a < 0.02) continue
+        ctx.globalAlpha = a; ctx.fillStyle = `rgb(${lerp(A[o + 4], B[o + 4], t) | 0},${lerp(A[o + 5], B[o + 5], t) | 0},${lerp(A[o + 6], B[o + 6], t) | 0})`
+        ctx.beginPath(); ctx.arc(lerp(A[o], B[o], t), lerp(A[o + 1], B[o + 1], t), Math.max(0.6, lerp(A[o + 2], B[o + 2], t)), 0, 6.2832); ctx.fill()
+      }
+      ctx.globalAlpha = 1
+
+      // Dataset reset (age table)
+      const wr = w(S.reset)
+      title(c.ageUnit, Math.max(wr, w(S.pyramid), w(S.groups)))
+      text(`${fmt(M)} ${c.dots} ≈ ${fmt(ageTotal)} ${c.people}`, box.x, box.y - 8, { size: fs(), color: colors.muted, alpha: Math.max(wr, w(S.pyramid), w(S.groups)) })
+      text(c.resetNote, box.x + box.w / 2, box.y + box.h * 0.94, { align: 'center', alpha: wr, color: colors.muted })
+
+      // Pyramid labels, Queensland outline, age groups
+      const pv = w(S.pyramid) + w(S.groups)
+      if (pv > 0.01) {
+        const g = pyramidGeom()
+        ages.forEach((a, k) => { if (k % 2 === 0) text(a.age, g.cx, g.rowY(k) + g.s, { align: 'center', size: fs() - 1, color: colors.muted, alpha: pv }) })
+        text(c.male, g.cx - g.gap, box.y + box.h * 0.04, { align: 'right', weight: 600, alpha: w(S.pyramid) })
+        text(c.female, g.cx + g.gap, box.y + box.h * 0.04, { weight: 600, alpha: w(S.pyramid) })
+        const wg = w(S.groups)
+        if (wg > 0.01) {
+          const qTot = qAges.reduce((s, a) => s + a.m + a.f, 0)
+          for (const side of [-1, 1]) line(qAges.flatMap((a, k) => { const n = ((side < 0 ? a.m : a.f) / qTot) * ageTotal / AGE_UNIT, x = g.cx + side * (g.gap / 2 + Math.ceil(n / 2) * g.s); return [[x, g.rowY(k) + 2 * g.s], [x, g.rowY(k)]] }), colors.charcoal, 1.3, wg)
+          const gx = box.x + box.w - 4
+          ;[[c.young, wd.young, colors.goldDark, 1], [c.working, wd.workingAge, colors.forest, 7.5], [c.old, wd.old, colors.terracotta, 15.5]].forEach(([lab, v, col, row]) =>
+            text(`${lab} · ${fmt(v as number)}`, gx, g.rowY(row as number), { align: 'right', weight: 600, color: col as string, alpha: wg }))
+          text(c.qldOutline, W < 1000 ? box.x : box.x + box.w / 2, box.y + box.h * 0.98, { align: W < 1000 ? 'left' : 'center', size: fs() - (W < 1000 ? 2.5 : 1), color: colors.muted, alpha: wg })
+        }
+      }
+
+      // Population over time: ERP absolute → indexed (2001 = 100) with Queensland
+      const ev = w(S.erp) + w(S.index)
+      if (ev > 0.01) {
+        const g = lineGeom(), u = i === S.erp ? t : i >= S.index ? 1 : 0, prog = i === S.erp ? seg(f, 0.04, 0.42) : i > S.erp ? 1 : 0
+        const series = Object.entries(wd.erp.series).map(([y, v]) => ({ y: +y, v, idx: (100 * v) / wd.erp.series['2001'] }))
+        const qs = Object.entries(q.erp.series).map(([y, v]) => ({ y: +y, idx: (100 * v) / q.erp.series['2001'] }))
+        const yv = (p: { v: number; idx: number }) => lerp(g.yAbs(p.v), g.yIdx(p.idx), u), upto = 2001 + prog * 24
+        title(u < 0.5 ? c.erpTitle : c.indexTitle, ev)
+        ;[28000, 31000, 34000, 37000].forEach(v => { line([[g.x0, g.yAbs(v)], [g.x1, g.yAbs(v)]], colors.grid, 1, ev * (1 - u)); text(fmt(v), g.x0 - 8, g.yAbs(v), { align: 'right', size: fs() - 1, color: colors.muted, alpha: ev * (1 - u) }) })
+        ;[100, 125, 150].forEach(v => { line([[g.x0, g.yIdx(v)], [g.x1, g.yIdx(v)]], colors.grid, 1, ev * u); text(String(v), g.x0 - 8, g.yIdx(v), { align: 'right', size: fs() - 1, color: colors.muted, alpha: ev * u }) })
+        ;[2001, 2011, 2021, 2025].forEach(y => text(String(y), g.x(y), g.y1 + 18, { align: 'center', size: fs() - 1, color: colors.muted, alpha: ev }))
+        const drawn = series.filter(p => p.y <= upto)
+        line(drawn.map(p => [g.x(p.y), yv(p)]), colors.forest, 3, ev)
+        wd.history.forEach(h => { if (h.year > upto) return; const x = g.x(h.year), y = g.yAbs(h.population)
+          ctx.globalAlpha = ev * (1 - u); ctx.strokeStyle = colors.terracotta; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(x, y, 5, 0, 6.28); ctx.stroke(); ctx.globalAlpha = 1 })
+        text(c.censusRings, g.x(2011), g.yAbs(33500) - 20, { size: fs() - 1, color: colors.terracotta, alpha: ev * (1 - u) * seg(prog, 0.45, 0.6) })
+        const qp = i === S.index ? seg(f, 0.04, 0.42) : i > S.index ? 1 : 0
+        line(qs.filter(p => p.y <= 2001 + qp * 24).map(p => [g.x(p.y), g.yIdx(p.idx)]), colors.slate, 2.2, ev * u, [6, 4])
+        const last = series[series.length - 1], qlast = qs[qs.length - 1]
+        if (upto >= 2025) text(u < 0.5 ? fmt(last.v) : `Western Downs ${fmt(last.idx, 1)}`, g.x(2025) + 8, yv(last), { weight: 700, color: colors.forest, alpha: ev })
+        text(`Queensland ${fmt(qlast.idx, 1)}`, g.x(2025) + 8, g.yIdx(qlast.idx), { weight: 700, color: colors.slate, alpha: ev * u * seg(qp, 0.9, 1) })
+      }
+
+      // Jobs: cloud → clusters → ranked dots
+      const jv = w(S.workers) + w(S.clusters) + w(S.bars)
+      title(c.jobUnit, jv)
+      text(`${fmt(E)} ${c.dots} ≈ ${fmt(jobs)} ${c.jobs}`, box.x, box.y - 8, { color: colors.muted, alpha: jv })
+      text(c.resetJobs, box.x + box.w / 2, box.y + box.h * 0.97, { align: 'center', color: colors.muted, alpha: w(S.workers) })
+      if (w(S.clusters) > 0.01) {
+        const cols = W < 1000 ? 4 : 5, rows = Math.ceil(inds.length / cols), cw = box.w / cols, chh = box.h / rows
+        inds.forEach((ind, n) => text(`${tr.story.ind[ind.id as keyof typeof tr.story.ind]} ${fmt(ind.workplace)}`, box.x + (n % cols + 0.5) * cw, box.y + (Math.floor(n / cols) + 0.88) * chh, { align: 'center', size: fs() - 2, weight: ind.id === 'A' ? 700 : 500, alpha: w(S.clusters) }))
+      }
+
+      // Bars: ranked counts → shares vs Queensland → location quotient (log scale, reordered)
+      const sv = w(S.bars) + w(S.shares) + w(S.lq)
+      if (sv > 0.01) {
+        const g = rowsGeom(), u = i === S.shares ? t : i >= S.lq ? 1 : 0, rectA = i === S.bars ? t : i >= S.shares ? 1 : 0
+        const lqOrder = [...inds].sort((a, b) => b.workplaceLQ - a.workplaceLQ).map(s => s.id)
+        const xl = (v: number) => g.x0 + g.barW * (Math.log2(clamp(v, 0.125, 8)) + 3) / 6
+        const qTick = i === S.shares ? seg(f, 0.05, 0.4) : i > S.shares ? 1 : 0
+        title(u < 0.5 ? (rectA > 0.5 ? c.shareTitle : c.barTitle) : c.lqTitle, sv)
+        inds.forEach((ind, n) => {
+          const y = lerp(g.rowY(n), g.rowY(lqOrder.indexOf(ind.id)), ease(u)) + g.s * 1.5, col = `rgb(${industryColor(ind.id).join(',')})`
+          const len = (jobDots[n] / 3) * g.s, xs = lerp(g.x0, Math.min(xl(1), xl(ind.workplaceLQ)), u), xe = lerp(g.x0 + len, Math.max(xl(1), xl(ind.workplaceLQ)), u)
+          rect(xs, y - g.s * lerp(1.35, 0.35, u), xe - xs, g.s * lerp(2.7, 0.7, u), col, sv * rectA)
+          if (u > 0.01) { ctx.globalAlpha = sv * u; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(xl(ind.workplaceLQ), y, Math.max(3, g.s * 0.9), 0, 6.28); ctx.fill(); ctx.globalAlpha = 1 }
+          const qx = g.x0 + (qShare[ind.id] * jobs / JOB_UNIT / 3) * g.s
+          line([[qx, y - g.s * 1.6], [qx, y + g.s * 1.6]], colors.charcoal, 2, sv * qTick * (1 - u))
+          text(tr.story.ind[ind.id as keyof typeof tr.story.ind], g.x0 - 10, y, { align: 'right', size: fs() - 1, weight: ['A', 'B', 'D'].includes(ind.id) ? 700 : 500, alpha: sv })
+          const share = `${fmt((100 * ind.workplace) / jobs, 1)}%`, val = u > 0.5 ? `${fmt(ind.workplaceLQ, 2)}×` : rectA > 0.5 ? share : fmt(ind.workplace)
+          text(val, lerp(g.x0 + len, Math.max(xl(1), xl(ind.workplaceLQ)), u) + 8, y, { size: fs() - 1, color: colors.muted, alpha: sv })
+        })
+        text(c.qldTick, g.x0, box.y + box.h * 0.99, { size: fs() - 1, color: colors.muted, alpha: sv * qTick * (1 - u) })
+        line([[xl(1), box.y + box.h * 0.04], [xl(1), box.y + box.h * 0.97]], colors.charcoal, 1.2, sv * u, [4, 4])
+        text('LQ = 1', xl(1), box.y + box.h * 0.02, { align: 'center', weight: 700, alpha: sv * u })
+        text(`← ${c.less}`, xl(1) - 10, box.y + box.h * 0.995, { align: 'right', size: fs() - 1, color: colors.muted, alpha: sv * u })
+        text(`${c.more} →`, xl(1) + 10, box.y + box.h * 0.995, { size: fs() - 1, color: colors.muted, alpha: sv * u })
+      }
+
+      // Shift-share waterfall: components appear one by one and reconcile exactly
+      const wv = w(S.waterfall)
+      if (wv > 0.01) {
+        const sum = (k: 'state' | 'mix' | 'competitive') => wd.industries.reduce((s, x) => s + x.shiftShare[k], 0)
+        const start = wd.industries.reduce((s, x) => s + x.history['2011'], 0), end = wd.industries.reduce((s, x) => s + x.history['2021'], 0)
+        const comps = [[c.state, sum('state')], [c.mix, sum('mix')], [c.resid, sum('competitive')]] as const
+        const lo = 12500, hi = 17000, y = (v: number) => lerp(box.y + box.h * 0.86, box.y + box.h * 0.08, (v - lo) / (hi - lo)), bw = box.w / 5
+        const lp17 = lp(S.waterfall), shown = (k: number) => ease(seg(lp17, 0.06 + k * 0.12, 0.16 + k * 0.12))
+        title(c.waterfallTitle, wv)
+        text(c.axisTrunc, box.x, box.y - 8, { size: fs() - 1, color: colors.muted, alpha: wv })
+        let run = start
+        const bars: [string, number, number, boolean, number][] = [[c.base2011, lo, start, true, 1]]
+        comps.forEach(([lab, v], k) => { bars.push([lab, run, run + v * shown(k + 1), false, shown(k + 1)]); run += v * shown(k + 1) })
+        bars.push([c.end2021, lo, end, true, shown(4)])
+        bars.forEach(([lab, a, bb, tot, vis], k) => {
+          const x = box.x + k * bw + bw * 0.15, top = y(Math.max(a, bb)), bot = y(Math.min(a, bb)), col = tot ? colors.sand : bb >= a ? '#8FB3A2' : colors.terracotta
+          rect(x, top, bw * 0.7, Math.max(1, bot - top), col, wv * (tot ? vis : 1))
+          const v = tot ? fmt(bb) : `${bb - a >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round((bb - a) / Math.max(vis, 1e-6))))}`
+          text(v, x + bw * 0.35, top - 12, { align: 'center', weight: 700, alpha: wv * vis })
+          text(lab, x + bw * 0.35, box.y + box.h * 0.92, { align: 'center', size: fs() - 2, alpha: wv * Math.max(vis, k === 0 ? 1 : 0) })
+        })
+        text(c.reconcile(fmt(end - start)), box.x + box.w / 2, box.y + box.h * 0.99, { align: 'center', weight: 600, color: colors.forest, alpha: wv * shown(4) })
+      }
+
+      // Regional residual by industry (diverging)
+      const rv = w(S.residual)
+      if (rv > 0.01) {
+        const rows = [...wd.industries].sort((a, b) => a.shiftShare.competitive - b.shiftShare.competitive), m = Math.max(...rows.map(r => Math.abs(r.shiftShare.competitive)))
+        const labelW = W < 1000 ? 110 : 190, x0 = box.x + labelW + (box.w - labelW) / 2, half = (box.w - labelW) / 2 - 50, rh = box.h * 0.92 / rows.length
+        title(c.residualTitle, rv)
+        line([[x0, box.y], [x0, box.y + box.h * 0.95]], colors.charcoal, 1, rv)
+        rows.forEach((r, k) => { const v = r.shiftShare.competitive, len = (Math.abs(v) / m) * half * ease(seg(lp(S.residual) + 0.3, 0, 0.6)), y = box.y + k * rh + rh / 2
+          rect(v < 0 ? x0 - len : x0, y - rh * 0.3, len, rh * 0.6, v < 0 ? colors.terracotta : '#8FB3A2', rv)
+          text(tr.story.ind[r.id as keyof typeof tr.story.ind], box.x + labelW - 10, y, { align: 'right', size: fs() - 2, alpha: rv })
+          text(Math.round(v) === 0 ? '0' : `${v >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round(v)))}`, v < 0 ? x0 - len - 6 : x0 + len + 6, y, { align: v < 0 ? 'right' : 'left', size: fs() - 2, color: colors.muted, alpha: rv }) })
+      }
+
+      // Investment: bubbles by status → by locality (no map positions: none are published)
+      const iv = w(S.status) + w(S.locality)
+      if (iv > 0.01) {
+        const u = i === S.status ? t : i >= S.locality ? 1 : 0, projects = data.projects, maxV = Math.max(...projects.map(p => p.valueMillionAUD as number))
+        const statuses = tr.statusOrder, places = [...new Set(projects.map(p => p.location as string))]
+        const R = Math.min(box.w / 4.6, box.h / 3.2) * 0.5
+        const col = (n: number, total: number) => box.x + ((n + 0.5) / total) * box.w
+        title(u < 0.5 ? c.statusTitle : c.placeTitle, iv)
+        statuses.forEach((s, n) => text(`${statusStyle[s].glyph} ${tr.status[s]}`, col(n, statuses.length), box.y + 6, { align: 'center', weight: 700, size: fs() - 1, color: statusStyle[s].color, alpha: iv * (1 - u) }))
+        places.forEach((p, n) => text(p, col(n, places.length), box.y + 6, { align: 'center', weight: 700, size: fs(), alpha: iv * u }))
+        const stack: Record<string, number> = {}
+        const pos1 = (p: typeof projects[number]) => { const n = statuses.indexOf(p.status), k = (stack['s' + n] = (stack['s' + n] ?? -1) + 1); return [col(n, statuses.length), box.y + box.h * (0.3 + k * 0.38)] }
+        const pos2 = (p: typeof projects[number]) => { const n = places.indexOf(p.location), k = (stack['p' + n] = (stack['p' + n] ?? -1) + 1); return [col(n, places.length), box.y + box.h * (0.3 + k * 0.38)] }
+        projects.forEach((p, k) => {
+          const vis = i === S.status ? ease(seg(f, 0.04 + k * 0.07, 0.14 + k * 0.07)) : i > S.status ? 1 : 0
+          const [x1, y1] = pos1(p), [x2, y2] = pos2(p), x = lerp(x1, x2, ease(u)), y = lerp(y1, y2, ease(u)), r = R * Math.sqrt((p.valueMillionAUD as number) / maxV) * vis
+          ctx.globalAlpha = iv * 0.9; ctx.fillStyle = statusStyle[p.status].color; ctx.beginPath(); ctx.arc(x, y, Math.max(0.5, r), 0, 6.28); ctx.fill(); ctx.globalAlpha = 1
+          text(`A$${fmt(p.valueMillionAUD)}m`, x, y, { align: 'center', weight: 700, color: '#fff', size: fs() - 1, alpha: iv * vis * (r > 22 ? 1 : 0) })
+          text(p.name, x, y + Math.max(r, 12) + 12, { align: 'center', size: fs() - 2, weight: 600, alpha: iv * vis })
+          text(u > 0.5 ? tr.status[p.status] : p.location, x, y + Math.max(r, 12) + 27, { align: 'center', size: fs() - 2, color: colors.muted, alpha: iv * vis })
+        })
+        text(c.notSummed, box.x + box.w / 2, box.y + box.h * 0.99, { align: 'center', size: fs() - 1, color: colors.muted, alpha: iv })
+      }
+    }
+
+    const listener = (pos: number) => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => draw(pos)) }
+    const onResize = () => { resize(); listener(story.current.pos) }
+    resize(); const listeners = story.current.listeners; listeners.add(listener); addEventListener('resize', onResize); listener(story.current.pos)
+    document.fonts?.ready.then(() => listener(story.current.pos))
+    return () => { listeners.delete(listener); removeEventListener('resize', onResize); cancelAnimationFrame(raf) }
+  }, [data, lang, story, bridge])
+  return <canvas className="stage-canvas" ref={canvas} aria-hidden="true" />
+}

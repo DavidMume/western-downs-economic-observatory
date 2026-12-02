@@ -4,6 +4,11 @@ const shots = process.env.SCREENSHOTS
 const errors = (page: Page) => { const list: string[] = []; page.on('console', m => { if (m.type() === 'error' && !/openfreemap/.test(m.text())) list.push(m.text()) }); page.on('pageerror', e => list.push(e.message)); return list }
 const noSmooth = (page: Page) => page.addStyleTag({ content: 'html{scroll-behavior:auto!important}' })
 
+// Positions the story so a given step sits at its own scroll anchor (fraction of the step), as a reader would.
+const toStep = async (page: Page, k: number, frac = 0.3) => { await page.locator('[data-step]').nth(23).waitFor({ state: 'attached' }); return page.evaluate(([k, frac]) => { const el = document.querySelectorAll('[data-step]')[k] as HTMLElement; const a = innerWidth < 1000 ? 0.9 : 0.6; scrollTo(0, el.getBoundingClientRect().top + scrollY + el.offsetHeight * frac - innerHeight * a) }, [k, frac]) }
+const opacity = (page: Page, sel: string) => page.locator(sel).evaluate(e => Number(getComputedStyle(e).opacity))
+const STEP = { dots: 5, landuse: 6, reset: 7, lq: 16, seifa: 21, status: 22 }
+
 test('narrative loads with verified headline figures and no errors', async ({ page }) => {
   const errs = errors(page)
   await page.goto('/')
@@ -12,31 +17,65 @@ test('narrative loads with verified headline figures and no errors', async ({ pa
   await expect(page.getByText('33,843').first()).toBeAttached()
   await expect(page.getByText('35,452').first()).toBeAttached()
   await expect(page.getByText('This is an independent research and portfolio project.')).toBeAttached()
+  await expect(page.locator('[data-step]')).toHaveCount(24)
+  await expect(page.locator('.story-stage .maplibregl-canvas')).toBeVisible({ timeout: 20_000 })
   if (shots) { await page.waitForTimeout(1500); await page.screenshot({ path: `${shots}/desktop-en.png` }) }
-  await noSmooth(page)
-  await page.locator('#atlas').scrollIntoViewIfNeeded()
-  await expect(page.locator('#atlas canvas')).toBeVisible({ timeout: 20_000 })
   expect(errs).toEqual([])
 })
 
-test('atlas advances through its steps and shows the audited land-use split', async ({ page }) => {
+test('scrolling forward transforms map into charts, and scrolling back restores the map', async ({ page }) => {
+  const errs = errors(page)
   await page.goto('/'); await noSmooth(page)
-  const steps = page.locator('.atlas-step')
-  await expect(steps).toHaveCount(7)
-  await steps.nth(5).evaluate(e => e.scrollIntoView({ block: 'center' }))
+  await expect(page.locator('.story-stage .maplibregl-canvas')).toBeVisible({ timeout: 20_000 })
+  await toStep(page, STEP.landuse)
   await expect(page.locator('.map-legend')).toContainText('Primary production · 9,681')
-  await steps.nth(6).evaluate(e => e.scrollIntoView({ block: 'center' }))
-  await expect(page.locator('.map-legend')).toContainText('Dalby lies within the Wambo SA2')
-  await expect(page.locator('#atlas canvas')).toBeVisible({ timeout: 20_000 })
-  if (shots) { await page.waitForTimeout(3000); await page.screenshot({ path: `${shots}/population-map.png` }) }
+  await toStep(page, STEP.lq)
+  await expect.poll(() => opacity(page, '.stage-canvas')).toBeGreaterThan(0.95)
+  await expect.poll(() => opacity(page, '.stage-map')).toBeLessThan(0.05)
+  await toStep(page, STEP.seifa)
+  await expect(page.locator('.map-legend')).toContainText('D1')
+  await expect.poll(() => opacity(page, '.stage-map')).toBeGreaterThan(0.95)
+  await toStep(page, STEP.dots)   // reverse
+  await expect.poll(() => opacity(page, '.stage-canvas')).toBeLessThan(0.05)
+  await expect(page.locator('.map-legend')).toContainText('up to 20 residents')
+  if (shots) { await page.waitForTimeout(2500); await page.screenshot({ path: `${shots}/population-map.png` }) }
+  expect(errs).toEqual([])
 })
 
-test('anchor links land on their chapter, including atlas steps', async ({ page }) => {
-  await page.goto('/#settlement')
+test('fast jumps through the whole story settle in a consistent state', async ({ page }) => {
+  const errs = errors(page)
+  await page.goto('/'); await noSmooth(page)
+  for (const k of [STEP.status, 2, STEP.lq, STEP.reset, 0, STEP.seifa, 1]) await toStep(page, k)
+  await expect.poll(() => opacity(page, '.stage-map')).toBeGreaterThan(0.95)
+  await expect.poll(() => opacity(page, '.stage-canvas')).toBeLessThan(0.05)
+  expect(errs).toEqual([])
+})
+
+test('keyboard paging advances the story', async ({ page }) => {
+  await page.goto('/'); await noSmooth(page)
+  const before = await page.evaluate(() => scrollY)
+  await page.locator('body').press('PageDown'); await page.locator('body').press('PageDown')
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before + 200)
+})
+
+test('changing language keeps the reader in place', async ({ page }) => {
+  await page.goto('/'); await noSmooth(page)
+  await toStep(page, STEP.lq); await page.waitForTimeout(500)
+  const y = await page.evaluate(() => scrollY)
+  // Native click: Playwright's actionability scroll would itself move a sticky-header button's page.
+  await page.getByRole('button', { name: 'ES', exact: true }).evaluate(b => (b as HTMLButtonElement).click())
+  await expect(page.getByRole('heading', { name: 'Especialización' }).first()).toBeAttached()
+  expect(Math.abs(await page.evaluate(() => scrollY) - y)).toBeLessThan(5)
+})
+
+test('anchor links land on their chapter, including legacy ones', async ({ page }) => {
+  await page.goto('/#settlement'); await noSmooth(page)
   await expect(page.locator('#settlement')).toBeInViewport()
-  await expect(page.locator('#atlas canvas')).toBeVisible({ timeout: 20_000 })
-  await page.goto('/#investment')
-  await expect(page.locator('#investment h2')).toBeInViewport()
+  await expect(page.locator('.story-stage .maplibregl-canvas')).toBeVisible({ timeout: 20_000 })
+  for (const id of ['investment', 'specialisation', 'challenges', 'findings', 'observatory']) {
+    await page.goto('/#' + id)
+    await expect(page.locator('#' + id), id).toBeInViewport()
+  }
 })
 
 test('contents menu navigates to a chapter', async ({ page }) => {
@@ -73,8 +112,9 @@ test('observatory shows ERP 2025, counts stay comparable, and unavailable period
 
 test('content stays visible with reduced motion', async ({ browser }) => {
   const page = await browser.newPage({ reducedMotion: 'reduce' })
-  await page.goto('/#specialisation')
-  await expect(page.locator('#specialisation .takeaways')).toHaveCSS('opacity', '1')
+  await page.goto('/#opportunities')
+  await expect(page.locator('#opportunities .takeaways')).toHaveCSS('opacity', '1')
+  await expect(page.locator('.opening h1')).toBeAttached()
   await page.close()
 })
 
@@ -90,7 +130,7 @@ for (const [name, width, height] of [['375', 375, 667], ['390', 390, 844], ['430
   test(`no horizontal overflow at ${name}px`, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await page.goto('/')
-    for (const id of ['atlas', 'economy', 'investment', 'observatory', 'methodology']) {
+    for (const id of ['settlement', 'investment', 'opportunities', 'observatory', 'methodology']) {
       await page.locator('#' + id).scrollIntoViewIfNeeded()
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), id).toBeLessThanOrEqual(0)
     }

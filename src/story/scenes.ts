@@ -1,0 +1,42 @@
+// Scene configuration: one entry per scroll step. `stage` decides which persistent visual (map or chart canvas)
+// is shown; `id` marks the first step of a chapter (anchor target, kept compatible with earlier deep links).
+export type Stage = 'map' | 'chart'
+export const STEPS = [
+  { key: 'opening', stage: 'map', chapter: 'territory' },
+  { key: 'queensland', stage: 'map', chapter: 'territory', id: 'territory' },
+  { key: 'brisbane', stage: 'map', chapter: 'territory' },
+  { key: 'boundary', stage: 'map', chapter: 'territory' },
+  { key: 'towns', stage: 'map', chapter: 'territory' },
+  { key: 'dots', stage: 'map', chapter: 'settlement', id: 'settlement' },
+  { key: 'landuse', stage: 'map', chapter: 'settlement' },
+  { key: 'reset', stage: 'chart', chapter: 'demography', id: 'demography' },
+  { key: 'pyramid', stage: 'chart', chapter: 'demography' },
+  { key: 'groups', stage: 'chart', chapter: 'demography' },
+  { key: 'erp', stage: 'chart', chapter: 'population', id: 'population' },
+  { key: 'index', stage: 'chart', chapter: 'population' },
+  { key: 'workers', stage: 'chart', chapter: 'economy', id: 'economy' },
+  { key: 'clusters', stage: 'chart', chapter: 'economy' },
+  { key: 'bars', stage: 'chart', chapter: 'economy' },
+  { key: 'shares', stage: 'chart', chapter: 'specialisation', id: 'specialisation' },
+  { key: 'lq', stage: 'chart', chapter: 'specialisation' },
+  { key: 'waterfall', stage: 'chart', chapter: 'change', id: 'change' },
+  { key: 'residual', stage: 'chart', chapter: 'change' },
+  { key: 'income', stage: 'map', chapter: 'social', id: 'social' },
+  { key: 'unemployment', stage: 'map', chapter: 'social' },
+  { key: 'seifa', stage: 'map', chapter: 'social' },
+  { key: 'status', stage: 'chart', chapter: 'investment', id: 'investment' },
+  { key: 'locality', stage: 'chart', chapter: 'investment' },
+] as const satisfies readonly { key: string; stage: Stage; chapter: string; id?: string }[]
+
+export type StepKey = typeof STEPS[number]['key']
+export const S = Object.fromEntries(STEPS.map((s, i) => [s.key, i])) as Record<StepKey, number>
+export const CHAPTERS = ['territory', 'settlement', 'demography', 'population', 'economy', 'specialisation', 'change', 'social', 'investment', 'opportunities', 'observatory', 'methodology'] as const
+
+/** Layout region for a visual inside the sticky stage: beside the cards on desktop, above them on phones and tablets. */
+// On phones and tablets the stage itself is only the top 55% of the screen, so the box fills it.
+export function stageBox(W: number, H: number) {
+  if (W < 1000) return { x: 16, y: 52, w: W - 32, h: H - 68 }
+  const x = Math.round(Math.min(560, W * 0.42))
+  return { x, y: 96, w: W - x - 64, h: H - 170 }
+}
+export type Box = ReturnType<typeof stageBox>

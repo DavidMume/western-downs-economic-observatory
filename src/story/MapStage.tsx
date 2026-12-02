@@ -1,0 +1,161 @@
+import { useEffect, useRef, useState } from 'react'
+import * as maplibregl from 'maplibre-gl'
+import 'maplibre-gl/dist/maplibre-gl.css'
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
+import { geoCentroid } from 'd3'
+import type { Geo, Language } from '../types'
+import { translations } from '../i18n/translations'
+import { colors } from '../config/design'
+import { blend, lerp, seg } from './scroll'
+import { S, STEPS, stageBox } from './scenes'
+import type { Story } from './scroll'
+maplibregl.setWorkerUrl(workerUrl)
+
+/** Shared with the chart stage: screen positions of the audited dots, so particles can leave the map where the dots are. */
+export type Bridge = { project: () => Float32Array | null; dots: Geo | null }
+
+const WD: [[number, number], [number, number]] = [[149.0973, -28.0144], [151.6745, -25.5988]]
+type Cam = { lng: number; lat: number; zoom: number }
+const name = (lang: Language): maplibregl.ExpressionSpecification => ['coalesce', ['get', `name:${lang}`], ['get', 'name:latin'], ['get', 'name']]
+// Opacity of each map layer for each step (index = step). Interpolated with the same blend as the camera.
+const on = (...keys: (keyof typeof S)[]) => STEPS.map((_, i) => (keys.some(k => S[k] === i) ? 1 : 0))
+const LAYERS: Record<string, number[]> = {
+  qld: on('queensland', 'brisbane'), capital: on('brisbane'), wdLine: on('boundary', 'towns', 'dots', 'landuse', 'reset', 'income', 'unemployment', 'seifa'),
+  wdFill: on('boundary'), neighbours: on('boundary'), places: on('queensland', 'brisbane', 'towns', 'dots', 'landuse'), transport: on('towns'),
+  dots: on('dots'), dotsCat: on('landuse', 'reset'), income: on('income'), unemployment: on('unemployment'), seifa: on('seifa'),
+}
+
+export default function MapStage({ story, lang, bridge }: { story: { current: Story }; lang: Language; bridge: { current: Bridge } }) {
+  const host = useRef<HTMLDivElement>(null), wrap = useRef<HTMLDivElement>(null), map = useRef<maplibregl.Map | null>(null)
+  const [failed, setFailed] = useState(false)
+  const t = translations[lang]
+
+  useEffect(() => {
+    if (!host.current) return
+    let m: maplibregl.Map
+    try {
+      m = new maplibregl.Map({
+        container: host.current, interactive: false, attributionControl: false, fadeDuration: 0, center: [134, -27.5], zoom: 3,
+        style: {
+          version: 8, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf', transition: { duration: 0, delay: 0 },
+          sources: {
+            omt: { type: 'vector', url: 'https://tiles.openfreemap.org/planet', attribution: '<a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' },
+            states: { type: 'geojson', data: '/data/australia.geojson', attribution: '© ABS (CC BY 4.0)' },
+            regions: { type: 'geojson', data: '/data/regions.geojson' },
+            social: { type: 'geojson', data: '/data/social.geojson' },
+            dots: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+            labels: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+          },
+          layers: [
+            { id: 'bg', type: 'background', paint: { 'background-color': colors.paper } },
+            { id: 'water', type: 'fill', source: 'omt', 'source-layer': 'water', paint: { 'fill-color': colors.water } },
+            { id: 'qld', type: 'fill', source: 'states', filter: ['==', ['get', 'STE_CODE21'], '3'], paint: { 'fill-color': colors.sand, 'fill-opacity': 0 } },
+            { id: 'rivers', type: 'line', source: 'omt', 'source-layer': 'waterway', minzoom: 6, filter: ['==', ['get', 'class'], 'river'], paint: { 'line-color': colors.water, 'line-width': 0.8 } },
+            { id: 'roads', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 5, filter: ['in', ['get', 'class'], ['literal', ['motorway', 'trunk', 'primary']]], paint: { 'line-color': colors.road, 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.5, 10, 1.6] } },
+            { id: 'roads-hi', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 5, filter: ['in', ['get', 'class'], ['literal', ['motorway', 'trunk', 'primary']]], paint: { 'line-color': colors.goldDark, 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 1, 10, 2.6], 'line-opacity': 0 } },
+            { id: 'rail', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 5, filter: ['==', ['get', 'class'], 'rail'], paint: { 'line-color': colors.charcoal, 'line-width': 1.2, 'line-dasharray': [3, 2], 'line-opacity': 0 } },
+            { id: 'state-lines', type: 'line', source: 'states', paint: { 'line-color': colors.slate, 'line-opacity': 0.55, 'line-width': 0.8 } },
+            { id: 'neighbours', type: 'line', source: 'regions', filter: ['!=', ['get', 'LGA_CODE21'], '37310'], paint: { 'line-color': colors.slate, 'line-width': 1, 'line-dasharray': [2, 2], 'line-opacity': 0 } },
+            { id: 'wd-fill', type: 'fill', source: 'regions', filter: ['==', ['get', 'LGA_CODE21'], '37310'], paint: { 'fill-color': colors.gold, 'fill-opacity': 0 } },
+            ...(['income', 'unemployment', 'seifa'] as const).map(k => ({ id: `social-${k}`, type: 'fill' as const, source: 'social', paint: { 'fill-color': SOCIAL[k], 'fill-opacity': 0 } })),
+            { id: 'social-line', type: 'line', source: 'social', paint: { 'line-color': colors.paper, 'line-width': 1.5, 'line-opacity': 0 } },
+            { id: 'wd-line', type: 'line', source: 'regions', filter: ['==', ['get', 'LGA_CODE21'], '37310'], paint: { 'line-color': colors.forest, 'line-width': ['interpolate', ['linear'], ['zoom'], 3, 1, 7, 2.4], 'line-opacity': 0 } },
+            { id: 'dots', type: 'circle', source: 'dots', paint: { 'circle-color': colors.forest, 'circle-opacity': 0, 'circle-radius': DOT_R } },
+            { id: 'dots-cat', type: 'circle', source: 'dots', paint: { 'circle-color': ['match', ['get', 'cat'], 'Residential', colors.forest, 'Primary Production', colors.terracotta, colors.slate], 'circle-opacity': 0, 'circle-radius': DOT_R } },
+            { id: 'places', type: 'symbol', source: 'omt', 'source-layer': 'place', filter: ['all', ['in', ['get', 'class'], ['literal', ['city', 'town']]], ['!=', ['get', 'name'], 'Brisbane']], layout: { 'text-field': name(lang), 'text-font': ['Noto Sans Regular'], 'text-size': ['match', ['get', 'class'], 'city', 13, 12], 'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': 0.6 }, paint: { 'text-color': colors.ink, 'text-halo-color': colors.paper, 'text-halo-width': 1.6, 'text-opacity': 0 } },
+            { id: 'capital', type: 'symbol', source: 'omt', 'source-layer': 'place', filter: ['==', ['get', 'name'], 'Brisbane'], layout: { 'text-field': name(lang), 'text-font': ['Noto Sans Bold'], 'text-size': 17, 'text-anchor': 'left', 'text-offset': [0.8, 0], 'icon-allow-overlap': true, 'text-allow-overlap': true }, paint: { 'text-color': colors.forest, 'text-halo-color': colors.paper, 'text-halo-width': 2, 'text-opacity': 0 } },
+            { id: 'labels', type: 'symbol', source: 'labels', layout: { 'text-field': ['get', 'label'], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-transform': 'uppercase', 'text-letter-spacing': 0.1, 'text-max-width': 9, 'text-allow-overlap': true }, paint: { 'text-color': colors.ink, 'text-halo-color': colors.paper, 'text-halo-width': 1.4, 'text-opacity': 0 } },
+          ],
+        },
+      })
+    } catch { setFailed(true); return }
+    map.current = m
+    m.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right')
+    let fit: Cam = { lng: 150.4, lat: -26.8, zoom: 7 }, loaded = false, raf = 0, labelKey = ''
+    const cams = (): Cam[] => {
+      const phone = innerWidth < 600
+      const aus = { lng: 134, lat: -27.5, zoom: phone ? 2.3 : innerWidth < 1000 ? 2.9 : 3.2 }, qld = { lng: 145.5, lat: -21.5, zoom: phone ? 3.4 : 4.4 }
+      const seq = { lng: 151.6, lat: -27, zoom: phone ? 5.2 : 6.1 }, towns = fit
+      const byKey: Record<string, Cam> = { opening: aus, queensland: qld, brisbane: seq, towns }
+      return STEPS.map(s => byKey[s.key] ?? fit)
+    }
+    const refit = () => {
+      const W = innerWidth, H = m.getContainer().clientHeight, b = stageBox(W, H)
+      m.setPadding(W < 1000 ? { top: 24, bottom: 12, left: 12, right: 12 } : { top: 70, bottom: 50, left: b.x, right: 50 })
+      const c = m.cameraForBounds(WD); if (c?.center) { const ll = maplibregl.LngLat.convert(c.center); fit = { lng: ll.lng, lat: ll.lat, zoom: Math.min(c.zoom ?? 7, 8) } }
+    }
+    const last: Record<string, number> = {}
+    const paint = (layer: string, prop: string, v: number) => { const key = layer + prop; if (Math.abs((last[key] ?? -1) - v) < 0.004) return; last[key] = v; m.setPaintProperty(layer, prop as never, v as never) }
+    const frame = (pos: number) => {
+      if (!loaded) return
+      const { i, j, t, f, w } = blend(pos), c = cams(), a = c[i], b = c[j]
+      m.jumpTo({ center: [lerp(a.lng, b.lng, t), lerp(a.lat, b.lat, t)], zoom: lerp(a.zoom, b.zoom, t) })
+      const op = (k: string) => lerp(LAYERS[k][i], LAYERS[k][j], t)
+      paint('qld', 'fill-opacity', op('qld') * 0.6); paint('capital', 'text-opacity', op('capital'))
+      paint('wd-line', 'line-opacity', op('wdLine')); paint('wd-fill', 'fill-opacity', op('wdFill') * 0.3); paint('neighbours', 'line-opacity', op('neighbours') * 0.8)
+      paint('places', 'text-opacity', op('places')); paint('roads-hi', 'line-opacity', op('transport') * 0.8); paint('rail', 'line-opacity', op('transport'))
+      // Dots emerge progressively within the "dots" step, in a fixed pseudo-random order (no place is favoured).
+      const thr = i < S.dots ? 0 : i === S.dots ? seg(f, 0.05, 0.6) : 1
+      const key = thr.toFixed(2) + op('dots').toFixed(2)
+      if (key !== labelKey) { labelKey = key; m.setPaintProperty('dots', 'circle-opacity', ['case', ['<', ['get', 'rank'], thr], 0.85 * op('dots'), 0]) }
+      paint('dots-cat', 'circle-opacity', op('dotsCat') * 0.85)
+      for (const k of ['income', 'unemployment', 'seifa']) paint(`social-${k}`, 'fill-opacity', op(k) * 0.9)
+      const social = op('income') + op('unemployment') + op('seifa')
+      paint('social-line', 'line-opacity', social); paint('labels', 'text-opacity', social + op('neighbours'))
+      const want = w(S.boundary) > 0.5 ? 'lga' : [S.income, S.unemployment, S.seifa].includes(t < 0.5 ? i : j) ? STEPS[t < 0.5 ? i : j].key : ''
+      setLabels(want)
+      if (wrap.current) wrap.current.style.opacity = String(STEPS.reduce((s, st, k) => s + (st.stage === 'map' ? w(k) : 0), 0))
+    }
+    let shown = '', regions: Geo | null = null, social: Geo | null = null
+    const setLabels = (want: string) => {
+      if (want === shown || !regions || !social) return; shown = want
+      const fmt = (v: number) => v.toLocaleString(lang === 'en' ? 'en-AU' : 'es-CO', { maximumFractionDigits: 1 })
+      const src = want === 'lga' ? regions : want ? social : null
+      ;(m.getSource('labels') as maplibregl.GeoJSONSource).setData({ type: 'FeatureCollection', features: (src?.features ?? []).map(g => ({ type: 'Feature', geometry: { type: 'Point', coordinates: geoCentroid(g) }, properties: {
+        label: want === 'lga' ? g.properties.LGA_NAME21 : `${g.properties.SA2_NAME21}\n${want === 'income' ? 'A$' + fmt(g.properties.income) : want === 'unemployment' ? fmt(g.properties.unemployment) + '%' : `IRSD ${fmt(g.properties.irsd)} · D${g.properties.irsdDecile}`}` } })) })
+    }
+    m.on('load', async () => {
+      refit(); loaded = true
+      const [dots, r, s] = await Promise.all(['/data/population-dots.geojson', '/data/regions.geojson', '/data/social.geojson'].map(u => fetch(u).then(x => x.json())))
+      dots.features.forEach((d: { properties: Record<string, number> }, k: number) => { d.properties.rank = ((k * 2654435761) >>> 0) / 2 ** 32 })
+      regions = r; social = s; bridge.current.dots = dots
+      ;(m.getSource('dots') as maplibregl.GeoJSONSource).setData(dots)
+      frame(story.current.pos)
+    })
+    m.on('error', e => { if (!m.loaded() && /style|WebGL/i.test(String(e.error?.message))) setFailed(true) })
+    // Screen positions of every dot under the current camera (used only around the map-to-chart hand-off).
+    bridge.current.project = () => {
+      const d = bridge.current.dots; if (!loaded || !d) return null
+      const out = new Float32Array(d.features.length * 2)
+      d.features.forEach((g, k) => { const p = m.project(g.geometry.coordinates); out[2 * k] = p.x; out[2 * k + 1] = p.y })
+      return out
+    }
+    const listener = (pos: number) => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { try { frame(pos) } catch { /* a camera error must never break the page */ } }) }
+    const listeners = story.current.listeners; listeners.add(listener)
+    const onResize = () => { refit(); listener(story.current.pos) }
+    addEventListener('resize', onResize)
+    return () => { listeners.delete(listener); removeEventListener('resize', onResize); cancelAnimationFrame(raf); map.current = null; m.remove() }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one persistent map; language only changes labels below
+  }, [])
+
+  useEffect(() => {
+    const m = map.current; if (!m) return
+    const apply = () => { m.setLayoutProperty('places', 'text-field', name(lang)); m.setLayoutProperty('capital', 'text-field', name(lang)) }
+    if (m.isStyleLoaded()) apply(); else m.once('load', apply)
+  }, [lang])
+
+  return <div className="stage-map" ref={wrap}>
+    <div className="stage-canvas-map" ref={host} role="img" aria-label={t.story.mapLabel} />
+    {failed && <p className="map-error">{t.story.mapError}</p>}
+  </div>
+}
+
+const DOT_R: maplibregl.ExpressionSpecification = ['interpolate', ['linear'], ['zoom'], 6, ['interpolate', ['linear'], ['get', 'people'], 1, 0.8, 20, 1.7], 9, ['interpolate', ['linear'], ['get', 'people'], 1, 1.4, 20, 3]]
+const ramp = ['#E8DDCB', '#B9C2A6', '#6F8F79', '#173D35'], warm = ['#EFE0CF', '#DDB096', '#C5866A', '#8F4A33']
+// Fixed classes for the four SA2s (legend in the step card shows the same breaks). SEIFA: lower decile = more disadvantaged.
+export const SOCIAL: Record<'income' | 'unemployment' | 'seifa', maplibregl.ExpressionSpecification> = {
+  income: ['step', ['get', 'income'], ramp[0], 1100, ramp[1], 1300, ramp[2], 1500, ramp[3]],
+  unemployment: ['step', ['get', 'unemployment'], warm[0], 3, warm[1], 4, warm[2], 6, warm[3]],
+  seifa: ['step', ['get', 'irsdDecile'], warm[3], 2, warm[2], 3, warm[1], 5, warm[0]],
+}
+export const SOCIAL_LEGEND = { income: { colors: ramp, breaks: ['< 1,100', '1,100–1,300', '1,300–1,500', '≥ 1,500'] }, unemployment: { colors: warm, breaks: ['< 3%', '3–4%', '4–6%', '≥ 6%'] }, seifa: { colors: [warm[3], warm[2], warm[1], warm[0]], breaks: ['D1', 'D2', 'D3–4', 'D5+'] } }

@@ -1,0 +1,119 @@
+import { lazy, Suspense, useMemo, useRef, type ReactNode } from 'react'
+import type { Data, Language } from '../types'
+import { translations } from '../i18n/translations'
+import { region as config } from '../config/region'
+import { Boundary } from '../components/Editorial'
+import { fmtNum } from '../charts/Charts'
+import { STEPS, CHAPTERS } from './scenes'
+import { useScrollStory } from './scroll'
+import ChartStage from './ChartStage'
+import type { Bridge } from './MapStage'
+
+// MapLibre (~1 MB) is split out and loaded right after the first paint.
+const MapStage = lazy(() => import('./MapStage'))
+const LEGEND_COLORS = { income: ['#E8DDCB', '#B9C2A6', '#6F8F79', '#173D35'], warm: ['#EFE0CF', '#DDB096', '#C5866A', '#8F4A33'] }
+
+export default function Story({ data, lang }: { data: Data; lang: Language }) {
+  const root = useRef<HTMLElement>(null), bridge = useRef<Bridge>({ project: () => null, dots: null })
+  const { story, active } = useScrollStory(root, true)
+  const t = translations[lang], n = (v: number, d = 0) => fmtNum(lang, v, d)
+  const wd = data.regions.find(r => r.code === config.code)!, q = data.regions.find(r => r.code === '3')!
+
+  // Every number in the narrative comes from the audited dataset.
+  const d = useMemo(() => {
+    const n = (v: number, dp = 0) => fmtNum(lang, v, dp), signed = (v: number) => (v > 0 ? '+' : v < 0 ? '−' : '') + n(Math.abs(Math.round(v)))
+    const ind = Object.fromEntries(wd.industries.map(i => [i.id, i]))
+    const jobs = wd.industries.reduce((s, i) => s + i.workplace, 0), qJobs = q.industries.reduce((s, i) => s + i.workplace, 0)
+    const ss = (k: 'state' | 'mix' | 'competitive' | 'change') => wd.industries.reduce((s, i) => s + i.shiftShare[k], 0)
+    const ages = wd.age.reduce((s, a) => s + a.male + a.female, 0)
+    const ageDots = wd.age.slice(0, 17).reduce((s, a) => s + Math.round(a.male / 20) + Math.round(a.female / 20), 0)
+      + Math.round(wd.age.slice(17).reduce((s, a) => s + a.male, 0) / 20) + Math.round(wd.age.slice(17).reduce((s, a) => s + a.female, 0) / 20)
+    const sa2 = Object.fromEntries(data.social.map(s => [s.name, s]))
+    const counts = Object.fromEntries(t.statusOrder.map(s => [s, data.projects.filter(p => p.status === s).length]))
+    const cats = data.mesh.byCategory, pct = (v: number) => n((100 * v) / data.mesh.population, 1)
+    const idx = (r: typeof wd) => n((100 * r.erp.series['2025']) / r.erp.series['2001'], 1)
+    return {
+      scroll: '', qldArea: n(q.erp.area / 1e6, 2), area: n(data.geography.area), meshPop: n(data.mesh.population), resPct: pct(cats.Residential), ppPct: pct(cats['Primary Production']),
+      ageDots: n(ageDots), ageTotal: n(ages), medAge: String(wd.medianAge), dep: n(wd.dependency, 1), qdep: n(q.dependency, 1),
+      erp2001: n(wd.erp.series['2001']), erp2025: n(wd.erp.series['2025']), idxWd: idx(wd), idxQ: idx(q),
+      jobs: n(jobs), notStated: n(wd.workplaceTotal - jobs), agJobs: n(ind.A.workplace), agShare: n((100 * ind.A.workplace) / jobs, 1),
+      agQShare: n((100 * q.industries.find(i => i.id === 'A')!.workplace) / qJobs, 1), agLQ: n(ind.A.workplaceLQ, 2), utLQ: n(ind.D.workplaceLQ, 2), miLQ: n(ind.B.workplaceLQ, 2),
+      obs: signed(ss('change')), state: signed(ss('state')), mix: signed(ss('mix')), resid: signed(ss('competitive')),
+      rConst: signed(ind.E.shiftShare.competitive), rHealth: signed(ind.Q.shiftShare.competitive),
+      incLow: n(sa2.Tara?.income ?? 0), incHigh: n(sa2.Chinchilla?.income ?? 0), unHigh: n(sa2.Tara?.unemployment ?? 0, 1), unLow: n(sa2['Miles - Wandoan']?.unemployment ?? 0, 1),
+      taraDec: String(sa2.Tara?.decileAus ?? ''), taraIrsd: n(sa2.Tara?.irsd ?? 0), wdDec: String(wd.seifa?.decileAus ?? ''), wdDecQ: String(wd.seifa?.decileQld ?? ''),
+      projN: String(data.projects.length), mix_status: t.statusMix(counts),
+    }
+  }, [data, wd, q, t, lang])
+
+  const legend: Partial<Record<string, ReactNode>> = {
+    dots: <p><span className="lg-dot" />{t.story.legend.dots}</p>,
+    landuse: <ul>{([['Residential', 'res'], ['Primary Production', 'pp'], ['Other', 'oth']] as const).map(([k, c]) => { const v = k === 'Other' ? data.mesh.population - data.mesh.byCategory.Residential - data.mesh.byCategory['Primary Production'] : data.mesh.byCategory[k]
+      return <li key={k}><span className={`lg-dot ${c}`} />{t.atlas.legendCats[k]} · <b>{n(v)}</b> ({n((100 * v) / data.mesh.population, 1)}%)</li> })}</ul>,
+    income: <Classes title={t.story.legend.income} colors={LEGEND_COLORS.income} labels={['< 1,100', '1,100–1,300', '1,300–1,500', '≥ 1,500']} />,
+    unemployment: <Classes title={t.story.legend.unemployment} colors={LEGEND_COLORS.warm} labels={['< 3%', '3–4%', '4–6%', '≥ 6%']} />,
+    seifa: <Classes title={t.story.legend.seifa} colors={[...LEGEND_COLORS.warm].reverse()} labels={['D1', 'D2', 'D3–4', 'D5+']} />,
+  }
+  const key = STEPS[active].key
+  const chapterNo = (c: string) => String(CHAPTERS.indexOf(c as typeof CHAPTERS[number]) + 1).padStart(2, '0')
+  const tables = useTables(data, lang)
+
+  return <section className="story" ref={root} aria-label={t.story.mapLabel}>
+    <div className="story-stage">
+      <Boundary fallback={<p className="map-error">{t.story.mapError}</p>}>
+        <Suspense fallback={null}><MapStage story={story} lang={lang} bridge={bridge} /></Suspense>
+      </Boundary>
+      <ChartStage data={data} lang={lang} story={story} bridge={bridge} />
+      <div className="stage-tint" aria-hidden="true" />
+      {legend[key] && <div className="map-legend" aria-live="polite">{legend[key]}</div>}
+    </div>
+    <div className="story-steps">
+      {STEPS.map((s, k) => {
+        const [title, text] = t.story.steps[s.key]({ ...d, mix: s.key === 'status' ? d.mix_status : d.mix })
+        const first = 'id' in s
+        if (s.key === 'opening') return <article key={s.key} data-step data-chapter="territory" id="top" className="story-step step-opening">
+          <div className="opening">
+            <p className="kicker light">{t.edition}</p>
+            <h1>{t.title}<em>{t.subtitle}</em></h1>
+            <p className="hero-dek">{text}</p>
+            <p className="byline"><b>{config.author}</b> · {t.authorRole} · {t.updated} {new Date('2026-12-01T12:00:00+10:00').toLocaleDateString(lang === 'en' ? 'en-AU' : 'es-CO', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+            <div className="hero-actions"><a className="button primary" href="#observatory">{t.explore}</a><a className="text-link light" href="/brief">{t.brief}</a><a className="text-link light" href="#methodology">{t.method}</a></div>
+            <p className="scroll-cue" aria-hidden="true"><span>{t.scroll}</span><i /></p>
+          </div>
+        </article>
+        return <article key={s.key} data-step data-chapter={s.chapter} id={first ? (s as { id: string }).id : undefined} className={`story-step ${active === k ? 'is-active' : ''}`}>
+          <div className="step-card">
+            {first && <p className="kicker"><span className="kicker-n">{chapterNo(s.chapter)}</span>{t.story.toc[s.chapter as keyof typeof t.story.toc]}</p>}
+            {first ? <h2>{title}</h2> : <h3>{title}</h3>}
+            <p>{text}</p>
+            {tables[s.key] && <details className="data-table"><summary>{t.story.dataLabel}</summary><div className="table-scroll">{tables[s.key]}</div></details>}
+          </div>
+        </article>
+      })}
+    </div>
+  </section>
+}
+
+// White text only on dark swatches (relative luminance below 0.45).
+const dark = (h: string) => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255); return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.45 }
+
+function Classes({ title, colors, labels }: { title: string; colors: string[]; labels: string[] }) {
+  return <><p className="lg-title">{title}</p><div className="lg-classes">{colors.map((c, i) => <span key={c} style={{ background: c, color: dark(c) ? '#fff' : undefined }}>{labels[i]}</span>)}</div></>
+}
+
+/** Text equivalents of the canvas scenes (screen readers, no-WebGL, and anyone who wants the numbers). */
+function useTables(data: Data, lang: Language) {
+  return useMemo(() => {
+    const t = translations[lang], n = (v: number, d = 0) => fmtNum(lang, v, d), wd = data.regions.find(r => r.code === config.code)!
+    const T = ({ head, rows }: { head: string[]; rows: (string | number)[][] }) => <table><thead><tr>{head.map(h => <th key={h} scope="col">{h}</th>)}</tr></thead><tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => (j ? <td key={j}>{c}</td> : <th key={j} scope="row">{c}</th>))}</tr>)}</tbody></table>
+    const ind = (id: string) => t.story.ind[id as keyof typeof t.story.ind]
+    return {
+      pyramid: <T head={[t.age, t.male, t.female]} rows={wd.age.map(a => [a.age, n(a.male), n(a.female)])} />,
+      erp: <T head={[t.year, t.erpLine]} rows={Object.entries(wd.erp.series).map(([y, v]) => [y, n(v)])} />,
+      bars: <T head={[t.industryLabel, t.workplace]} rows={[...wd.industries].sort((a, b) => b.workplace - a.workplace).map(s => [ind(s.id), n(s.workplace)])} />,
+      lq: <T head={[t.industryLabel, 'LQ']} rows={[...wd.industries].sort((a, b) => b.workplaceLQ - a.workplaceLQ).map(s => [ind(s.id), n(s.workplaceLQ, 2)])} />,
+      residual: <T head={[t.industryLabel, t.competitive]} rows={wd.industries.map(s => [ind(s.id), n(s.shiftShare.competitive)])} />,
+      status: <T head={[t.projectLabel, t.investment, 'Status']} rows={data.projects.map(p => [p.name, `A$${n(p.valueMillionAUD)}m`, t.status[p.status]])} />,
+    } as Record<string, ReactNode>
+  }, [data, lang])
+}

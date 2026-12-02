@@ -2,16 +2,17 @@ import { Component, useEffect, useState, type ReactNode } from 'react'
 import type { Language } from '../types'
 import { translations, type Chapter } from '../i18n/translations'
 import { region as config } from '../config/region'
+import { CHAPTERS as TOC } from '../story/scenes'
+export { TOC }
 
-export const TOC = ['territory', 'settlement', 'social', 'demography', 'economy', 'specialisation', 'change', 'investment', 'challenges', 'opportunities', 'observatory', 'methodology'] as const
 
-/** Highlights the chapter currently in view (used by the contents menu). */
+/** Highlights the chapter at the middle of the viewport: every story step and section carries `data-chapter`. */
 export function useActiveChapter(ready: boolean) {
   const [active, setActive] = useState('')
   useEffect(() => {
     if (!ready) return
-    const o = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) setActive(e.target.id) }, { rootMargin: '-45% 0px -50% 0px' })
-    TOC.forEach(id => { const el = document.getElementById(id); if (el) o.observe(el) })
+    const o = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) setActive((e.target as HTMLElement).dataset.chapter ?? '') }, { rootMargin: '-45% 0px -50% 0px' })
+    document.querySelectorAll('[data-chapter]').forEach(el => o.observe(el))
     return () => o.disconnect()
   }, [ready])
   return active
@@ -34,7 +35,7 @@ export function Header({ lang, setLang, active, titles }: { lang: Language; setL
     const on = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const h = document.documentElement; setProgress(h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) }) }
     addEventListener('scroll', on, { passive: true }); on(); return () => removeEventListener('scroll', on)
   }, [])
-  const idx = TOC.indexOf(active as typeof TOC[number])
+  const idx = (TOC as readonly string[]).indexOf(active)
   return <header className="site-header">
     <a href="#top" className="wordmark"><span className="wm-title">Western Downs</span><span className="wm-sub">{lang === 'en' ? 'Economic Observatory' : 'Observatorio económico'}</span></a>
     <details className="toc">
