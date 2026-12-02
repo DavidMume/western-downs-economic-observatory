@@ -1,4 +1,11 @@
-# Project status — 2 December 2026 (Claude, after Phase 5)
+# Project status — 2 December 2026 (Claude, after Phase 6)
+
+**Version 0.7: one continuous story** (see NARRATIVE_CONTINUITY.md).
+- **Chapter order:** social geography moved next to the other maps (now chapter 03, on the same camera); the outlook is part of the population chart; the opportunity matrix grows out of the shift-share residual; the framework follows the opportunities and links back to the story.
+- **Loading:** the opening is pre-rendered and hydrated in place (mobile LCP in Lighthouse 1.5–2.3 s on the preview, previously 2.8 s).
+- **Verification:** all suites pass.
+
+Phase 5 status below, kept for reference.
 
 **Version 0.6: Regional Development Intelligence** (see REGIONAL_DEVELOPMENT_FRAMEWORK.md, EDA_RESEARCH.md, STRATEGIC_ALIGNMENT.md, ECONOMIC_DEVELOPMENT_EVALUATION.md, INDICATOR_REGISTRY.csv).
 - **Framework:** an independent eight-dimension framework inspired by EDA's public themes; not endorsed by EDA.
