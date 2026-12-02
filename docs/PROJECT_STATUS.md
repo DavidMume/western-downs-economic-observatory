@@ -2,7 +2,7 @@
 
 **Version 0.7: one continuous story** (see NARRATIVE_CONTINUITY.md).
 - **Chapter order:** social geography moved next to the other maps (now chapter 03, on the same camera); the outlook is part of the population chart; the opportunity matrix grows out of the shift-share residual; the framework follows the opportunities and links back to the story.
-- **Loading:** the opening is pre-rendered and hydrated in place (mobile LCP in Lighthouse 1.5–2.3 s on the preview, previously 2.8 s).
+- **Loading:** the opening is pre-rendered and hydrated in place (production Lighthouse: mobile 97–99/100/100/100, LCP 1.5–2.3 s, previously 2.8 s; desktop 100×4).
 - **Verification:** all suites pass.
 
 Phase 5 status below, kept for reference.
