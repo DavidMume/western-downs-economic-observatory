@@ -40,7 +40,7 @@ const en = {
     (res: string, pp: string) => `${res}% of residents counted in 2021 lived in residential Mesh Blocks; ${pp}% lived in blocks classified as primary production.`,
     (ag: string) => `Agriculture’s share of local jobs is ${ag} times its share across Queensland — the region’s clearest specialisation.`,
     (obs: string, exp: string) => `Employed residents grew by ${obs} between 2011 and 2021; Queensland’s industry growth rates alone would have implied about ${exp}.`,
-    (lo: string, hi: string, done: string, n: string) => `The energy and resources pipeline is large — selected report records are reported at A$${lo}m to A$${hi}m each — but only ${done} of ${n} are complete or recently completed.`,
+    (lo: string, hi: string, done: string, n: string) => `The selected energy and resources projects are large — reported at A$${lo}m to A$${hi}m each — and they are at different stages: ${done} of ${n} are complete or recently completed; the rest are underway or approved.`,
   ] as F[],
   atlas: {
     steps: [
@@ -81,7 +81,7 @@ const en = {
     {
       id: 'specialisation', kicker: 'Specialisation', question: 'What does the regional economy specialise in?',
       context: 'A location quotient (LQ) compares an industry’s share of local jobs with its share across Queensland. An LQ of 2 means the industry is twice as concentrated locally. The scale is logarithmic, so ×2 and ×½ sit the same distance from 1.',
-      finding: (ag: string, ut: string, mi: string) => `Agriculture, forestry and fishing is ${ag} times as concentrated as in Queensland, followed by electricity, gas, water and waste (${ut}×) and mining (${mi}×). Overall concentration is nonetheless low: no single division dominates.`,
+      finding: (ag: string, ut: string, mi: string) => `Agriculture, forestry and fishing is ${ag} times as concentrated as in Queensland, followed by electricity, gas, water and waste (${ut}×) and mining (${mi}×). Across all 19 divisions, however, employment is spread out: the largest, agriculture, holds 17.5% of classified jobs, and the concentration index (0.085) is close to Queensland’s (0.080).`,
       why: 'Specialisation points to established capabilities, supply chains and skills worth building on. It also means exposure: shocks to agriculture or energy affect a larger share of local jobs than elsewhere in the state.',
       limits: 'LQ measures relative employment share, not productivity, profitability or competitiveness. It uses 19 classified ANZSIC divisions; “not stated” is excluded from both region and state.',
     },
@@ -93,7 +93,7 @@ const en = {
       limits: 'Shift-share is descriptive and depends on the base year, the benchmark and industry aggregation. The residual does not identify a cause or measure competitiveness.',
     },
     {
-      id: 'investment', kicker: 'Investment', question: 'What is in the investment pipeline?',
+      id: 'investment', kicker: 'Investment', question: 'What investment is recorded, and at what stage?',
       context: 'The Council-hosted 2026 Development Status Report lists projects by status. Six energy and resources projects were checked row by row against the report; the status labels are the report’s own.',
       finding: (n: string, lo: string, hi: string, mix: string) => `The ${n} selected report records range from A$${lo}m to A$${hi}m in reported value: ${mix}.`,
       why: 'Energy construction can bring short, intense demand for workers, accommodation and local suppliers. Planning for that demand — and for what follows construction — is where economic development can add value.',
@@ -181,7 +181,7 @@ const en = {
       income: (d: D) => ['Where people live, how they live', `The same map, now coloured by the 2021 Census. Median weekly household income ranged from A$${d.incLow} in Tara to A$${d.incHigh} in Chinchilla. Values cover whole SA2s, not towns; Dalby lies within the Wambo SA2.`],
       unemployment: (d: D) => ['The measure changes: unemployment', `The colour now shows a different variable — the Census unemployment rate: ${d.unHigh}% in Tara against ${d.unLow}% in Miles–Wandoan.`],
       seifa: (d: D) => ['The measure changes: disadvantage', `The ABS Index of Relative Socio-economic Disadvantage (SEIFA 2021) places Tara in decile ${d.taraDec} nationally (score ${d.taraIrsd}). The council area as a whole is decile ${d.wdDec} in Australia and ${d.wdDecQ} within Queensland. Area scores do not describe individuals.`],
-      status: (d: D) => ['The investment pipeline', `The report records projects at different stages; these are selected examples, not a measure of committed investment. ${d.projN} selected report records, sized by reported value and grouped by status: ${d.mix}. Values are proponent estimates and are deliberately not added together; jobs are not reported in a verifiable form.`],
+      status: (d: D) => ['Recorded projects by stage', `The report records projects at different stages; these are selected examples, not a measure of committed investment. ${d.projN} selected report records, sized by reported value and grouped by status: ${d.mix}. Values are proponent estimates and are deliberately not added together; jobs are not reported in a verifiable form.`],
       locality: () => ['Where they are', 'Regrouped by the locality the 2026 Development Status Report gives. No exact sites are mapped, because none are published in a verifiable form.'],
       matrixLq: (d: D) => ['Two measures, one picture', `The residual per worker becomes an axis: specialisation and growth can now be read together. Each bubble is an industry, sized by its employed residents in 2021 — the Census Time Series universe that also measures growth. Along the axis, specialisation again: agriculture ${d.agRLQ}×, utilities ${d.utRLQ}×, mining ${d.miRLQ}×.`],
       matrix: (d: D) => ['Growth against Queensland', `Each bubble now rises or falls by its 2011–2021 growth minus the same industry’s growth across Queensland, in percentage points. Administrative services (${d.gN}), utilities (${d.gD}) and wholesale (${d.gF}) outpaced the state; mining (${d.gB}) and construction (${d.gE}) fell furthest behind. In percentage points, this is 100 times the shift-share residual divided by 2011 employment.`],
@@ -283,7 +283,7 @@ const es: typeof en = {
     (res: string, pp: string) => `El ${res}% de los residentes censados en 2021 vivía en Mesh Blocks residenciales; el ${pp}% en bloques clasificados como producción primaria.`,
     (ag: string) => `La participación de la agricultura en el empleo local es ${ag} veces la de Queensland: la especialización más clara de la región.`,
     (obs: string, exp: string) => `Los residentes empleados aumentaron en ${obs} entre 2011 y 2021; las tasas de crecimiento sectorial de Queensland habrían implicado unos ${exp}.`,
-    (lo: string, hi: string, done: string, n: string) => `La cartera de energía y recursos es grande —los registros seleccionados del informe reportan entre A$${lo} y A$${hi} millones cada uno—, pero solo ${done} de ${n} están completados o recientemente completados.`,
+    (lo: string, hi: string, done: string, n: string) => `Los proyectos de energía y recursos seleccionados son grandes —el informe reporta entre A$${lo} y A$${hi} millones cada uno— y están en fases distintas: ${done} de ${n} están completados o recientemente completados; el resto está en marcha o aprobado.`,
   ] as F[],
   atlas: {
     steps: [
@@ -324,7 +324,7 @@ const es: typeof en = {
     {
       id: 'specialisation', kicker: 'Especialización', question: '¿En qué se especializa la economía regional?',
       context: 'El cociente de localización (LQ) compara la participación de una industria en el empleo local con su participación en Queensland. Un LQ de 2 significa el doble de concentración local. La escala es logarítmica, de modo que ×2 y ×½ quedan a la misma distancia de 1.',
-      finding: (ag: string, ut: string, mi: string) => `Agricultura, silvicultura y pesca está ${ag} veces más concentrada que en Queensland; le siguen electricidad, gas, agua y residuos (${ut}×) y minería (${mi}×). Aun así, la concentración total es baja: ninguna división domina.`,
+      finding: (ag: string, ut: string, mi: string) => `Agricultura, silvicultura y pesca está ${ag} veces más concentrada que en Queensland; le siguen electricidad, gas, agua y residuos (${ut}×) y minería (${mi}×). Sin embargo, en las 19 divisiones el empleo está repartido: la mayor, agricultura, reúne el 17,5 % de los empleos clasificados, y el índice de concentración (0,085) es cercano al de Queensland (0,080).`,
       why: 'La especialización revela capacidades, cadenas de suministro y habilidades sobre las cuales construir. También implica exposición: los choques a la agricultura o a la energía afectan una mayor proporción del empleo local que en el resto del estado.',
       limits: 'El LQ mide participación relativa en el empleo, no productividad, rentabilidad ni competitividad. Usa 19 divisiones ANZSIC clasificadas; «no declarado» se excluye en la región y en el estado.',
     },
@@ -336,7 +336,7 @@ const es: typeof en = {
       limits: 'El shift-share es descriptivo y depende del año base, el referente y la agregación sectorial. El residuo no identifica una causa ni mide competitividad.',
     },
     {
-      id: 'investment', kicker: 'Inversión', question: '¿Qué hay en la cartera de inversión?',
+      id: 'investment', kicker: 'Inversión', question: '¿Qué inversión está registrada y en qué fase?',
       context: 'El Development Status Report 2026 publicado por el Council clasifica los proyectos por estado. Seis proyectos de energía y recursos se verificaron fila por fila contra el informe; las etiquetas de estado son las del propio informe.',
       finding: (n: string, lo: string, hi: string, mix: string) => `Los ${n} registros seleccionados del informe reportan entre A$${lo} y A$${hi} millones: ${mix}.`,
       why: 'La construcción energética puede generar una demanda breve e intensa de trabajadores, alojamiento y proveedores locales. Planificar esa demanda —y lo que viene después de la construcción— es donde el desarrollo económico puede aportar valor.',
@@ -424,7 +424,7 @@ const es: typeof en = {
       income: (d: D) => ['Dónde vive la gente y cómo vive', `El mismo mapa, ahora coloreado con el Censo 2021. El ingreso semanal mediano de los hogares iba de A$${d.incLow} en Tara a A$${d.incHigh} en Chinchilla. Los valores cubren SA2 completos, no pueblos; Dalby está dentro del SA2 Wambo.`],
       unemployment: (d: D) => ['Cambia la medida: desempleo', `El color muestra ahora otra variable, la tasa de desempleo censal: ${d.unHigh}% en Tara frente a ${d.unLow}% en Miles–Wandoan.`],
       seifa: (d: D) => ['Cambia la medida: desventaja', `El Índice de Desventaja Socioeconómica Relativa del ABS (SEIFA 2021) ubica a Tara en el decil ${d.taraDec} nacional (puntaje ${d.taraIrsd}). El área del Council en conjunto está en el decil ${d.wdDec} en Australia y ${d.wdDecQ} dentro de Queensland. Los puntajes de área no describen a individuos.`],
-      status: (d: D) => ['La cartera de inversión', `El informe registra proyectos en distintas fases; son ejemplos seleccionados, no una medida de inversión comprometida. ${d.projN} registros seleccionados del informe, dimensionados por valor reportado y agrupados por estado: ${d.mix}. Los valores son estimaciones de los promotores y deliberadamente no se suman; los empleos no se reportan de forma verificable.`],
+      status: (d: D) => ['Proyectos registrados por fase', `El informe registra proyectos en distintas fases; son ejemplos seleccionados, no una medida de inversión comprometida. ${d.projN} registros seleccionados del informe, dimensionados por valor reportado y agrupados por estado: ${d.mix}. Los valores son estimaciones de los promotores y deliberadamente no se suman; los empleos no se reportan de forma verificable.`],
       locality: () => ['Dónde están', 'Reagrupados según la localidad que indica el Development Status Report 2026. No se ubican sitios exactos porque ninguno se publica de forma verificable.'],
       matrixLq: (d: D) => ['Dos medidas, una imagen', `El residuo por trabajador se convierte en un eje: especialización y crecimiento se leen juntos. Cada burbuja es una industria, dimensionada por sus residentes ocupados en 2021 — el universo de la serie temporal censal con el que también se mide el crecimiento. Sobre el eje, de nuevo la especialización: agricultura ${d.agRLQ}×, servicios públicos ${d.utRLQ}×, minería ${d.miRLQ}×.`],
       matrix: (d: D) => ['Crecimiento frente a Queensland', `Cada burbuja sube o baja según su crecimiento 2011–2021 menos el de la misma industria en Queensland, en puntos porcentuales. Servicios administrativos (${d.gN}), servicios públicos (${d.gD}) y comercio mayorista (${d.gF}) superaron al estado; minería (${d.gB}) y construcción (${d.gE}) quedaron más rezagadas. En puntos porcentuales, equivale a 100 veces el residuo shift-share dividido por el empleo de 2011.`],

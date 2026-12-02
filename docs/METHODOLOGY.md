@@ -61,14 +61,15 @@ The five Council pillars (Strategy p. 5) are official. Indicator links and oppor
 
 ### Statistical limits
 
-No causal econometrics, uncertainty interval, Moran’s I, GRP, business density, official projection, SEIFA or contemporary rental indicator is claimed in this release. Spatial autocorrelation would require an appropriate area sample, declared weights (contiguity/distance and islands), permutation inference and sensitivity checks. Four SA2s do not justify a robust regional spatial inference. Missing cells are not zero; the dashboard refuses to display 2021 income as 2011 income. Original independently perturbed cells may differ across tables.
+No causal econometrics, uncertainty interval, Moran’s I or locally estimated GRP is claimed. (Corrected in the final audit, Dec 2026: business counts per 1,000 residents, QGSO projections, SEIFA, DEWR SALM and RTA new-bond rents have been published since Phases 3 and 5; each keeps its own universe and date, as documented in REGIONAL_DEVELOPMENT_FRAMEWORK.md and INDICATOR_REGISTRY.csv.) Spatial autocorrelation would require an appropriate area sample, declared weights (contiguity/distance and islands), permutation inference and sensitivity checks. Four SA2s do not justify a robust regional spatial inference. Missing cells are not zero; the dashboard refuses to display 2021 income as 2011 income. Original independently perturbed cells may differ across tables.
 
 ### Academic references
 
 - Isserman, A. M. (1977). The Location Quotient Approach to Estimating Regional Economic Impacts. Journal of the American Institute of Planners, 43(1), 33–41. https://doi.org/10.1080/01944367708977758
 - Dunn, E. S. Jr. (1960). A Statistical and Analytical Technique for Regional Analysis. Papers in Regional Science, 6(1), 97–112. https://doi.org/10.1111/j.1435-5597.1960.tb01705.x
-- Frenken, K., Van Oort, F., & Verburg, T. (2007). Related Variety, Unrelated Variety and Regional Economic Growth. Regional Studies, 41(5), 685–697. https://doi.org/10.1080/00343400601120296
+- Frenken, K., Van Oort, F., & Verburg, T. (2007). Related Variety, Unrelated Variety and Regional Economic Growth. Regional Studies, 41(5), 685–697. https://doi.org/10.1080/00343400601120296 (cited for the portfolio argument in the resilience dimension: in Dutch regions, unrelated variety was associated with lower unemployment growth; an association in another economy, not a Western Downs estimate)
 - Moran, P. A. P. (1950). Notes on Continuous Stochastic Phenomena. Biometrika, 37(1/2), 17–23. https://pubmed.ncbi.nlm.nih.gov/15420245/ (background only; Moran’s I is not estimated).
+- OECD (2017). Making Policy Evaluation Work: The Case of Regional Development Policy. OECD Science, Technology and Industry Policy Papers. https://doi.org/10.1787/c9bb055f-en (supports the distinction between monitoring indicators and counterfactual evaluation; no effect size is transferred).
 
 These references motivate methods and distinctions; their empirical findings are not transferred to Western Downs as established facts.
 
@@ -82,7 +83,7 @@ La superficie proviene de `AREASQKM21` (37.922,5007 km²); los documentos del Co
 
 ### Indicadores
 
-Crecimiento poblacional = 100 × (P_final/P_inicial − 1). El titular corresponde al cambio total 2011–2021, no crecimiento anual ni ERP actual. Dependencia demográfica = 100 × (P_0–14 + P_65+) / P_15–64, sumando grupos G01 de forma independiente. Edad laboral no equivale a fuerza laboral. Participación = fuerza laboral publicada G46 / toda la población publicada de 15+ años; desempleo = desempleados / fuerza laboral. Son medidas censales, no estimaciones laborales actuales.
+Crecimiento poblacional = 100 × (P_final/P_inicial − 1). El titular corresponde al cambio total 2011–2021, no crecimiento anual ni ERP actual. Dependencia demográfica = 100 × (P_0–14 + P_65+) / P_15–64, sumando grupos G01 de forma independiente. Edad laboral no equivale a fuerza laboral. Las tasas de participación y desempleo publicadas son los valores G43 calculados por ABS (un decimal), no recálculos; la fuerza laboral es ocupados más desocupados de 15+ años (G46) y el denominador excluye a quienes no declararon su condición laboral. (Corregido en la auditoría final: el texto anterior decía «toda la población de 15+ años».) Desempleo = desempleados / fuerza laboral. Son medidas censales, no estimaciones laborales actuales.
 
 Se conservan unidades y universos de G02: ingresos y alquiler semanal; hipoteca mensual. La razón entre medianas de ingreso y alquiler no mide estrés habitacional. Los ajustes aleatorios pueden generar diferencias entre totales de tablas.
 
@@ -96,7 +97,7 @@ Los conteos de Mesh Blocks se vinculan por código de 11 dígitos; se verifica a
 
 Los documentos se extraen por página con pypdf. Seis proyectos conservan estado, valor y localidad reportados en 2026, con coordenadas y empleos desconocidos (null). “Underway” no se convierte automáticamente en construcción. Los valores no representan gasto ejecutado. No se suma la cartera. Los pilares del Council son oficiales; las oportunidades son interpretaciones del autor y no compromisos del gobierno local.
 
-No se presentan estimaciones de GRP, ERP actual, empresas, proyecciones, SEIFA, Moran’s I, estrés habitacional o efectos causales. Cuatro áreas SA2 no permiten una inferencia espacial robusta. Los datos ausentes no se convierten en cero ni se rellenan con años distintos. El registro de fuentes conserva licencias, URLs y SHA-256; las fechas de publicación desconocidas figuran como null. Las referencias académicas anteriores fundamentan métodos, no resultados locales. Ollama no es necesario para reproducir ni servir esta versión.
+No se presentan estimaciones locales de GRP, Moran’s I, estrés habitacional ni efectos causales. ERP 2025, conteos de empresas, proyecciones QGSO, SEIFA, SALM y alquileres RTA sí se publican desde las fases 3 y 5, cada uno con su universo y fecha (corregido en la auditoría final). Cuatro áreas SA2 no permiten una inferencia espacial robusta. Los datos ausentes no se convierten en cero ni se rellenan con años distintos. El registro de fuentes conserva licencias, URLs y SHA-256; las fechas de publicación desconocidas figuran como null. Las referencias académicas anteriores fundamentan métodos, no resultados locales. Ollama no es necesario para reproducir ni servir esta versión.
 
 ### SEIFA and indexed ERP (added Phase 3)
 
