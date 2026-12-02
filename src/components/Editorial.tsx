@@ -1,4 +1,4 @@
-import { Component, useEffect, useState, type ReactNode } from 'react'
+import { Component, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Language } from '../types'
 import { translations, type Chapter } from '../i18n/translations'
 import { region as config } from '../config/region'
@@ -18,22 +18,17 @@ export function useActiveChapter(ready: boolean) {
   return active
 }
 
-/** Adds `.in` to `.reveal` elements as they enter the viewport; CSS disables the motion under prefers-reduced-motion. */
-export function useReveal(ready: boolean) {
-  useEffect(() => {
-    if (!ready) return
-    const o = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); o.unobserve(e.target) } }), { rootMargin: '0px 0px -8% 0px' })
-    document.querySelectorAll('.reveal').forEach(el => o.observe(el))
-    return () => o.disconnect()
-  }, [ready])
-}
-
 export function Header({ lang, setLang, active, titles }: { lang: Language; setLang: (l: Language) => void; active: string; titles: Record<string, string> }) {
-  const t = translations[lang], [progress, setProgress] = useState(0)
+  const t = translations[lang], bar = useRef<HTMLElement>(null)
+  // Reading progress is written straight to a composited transform: no React render per scroll frame.
+  // Page height is cached and refreshed on resize, so the scroll handler does no layout reads.
   useEffect(() => {
-    let raf = 0
-    const on = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const h = document.documentElement; setProgress(h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) }) }
-    addEventListener('scroll', on, { passive: true }); on(); return () => removeEventListener('scroll', on)
+    let raf = 0, span = 1
+    const size = () => { span = Math.max(1, document.documentElement.scrollHeight - innerHeight); on() }
+    const on = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (bar.current) bar.current.style.transform = `scaleX(${Math.min(1, scrollY / span).toFixed(4)})` }) }
+    const ro = new ResizeObserver(size); ro.observe(document.body)
+    addEventListener('scroll', on, { passive: true }); size()
+    return () => { ro.disconnect(); removeEventListener('scroll', on); cancelAnimationFrame(raf) }
   }, [])
   const idx = (TOC as readonly string[]).indexOf(active)
   return <header className="site-header">
@@ -46,7 +41,7 @@ export function Header({ lang, setLang, active, titles }: { lang: Language; setL
       <a className="header-brief" href="/brief">{t.brief}</a>
       <div className="languages" role="group" aria-label={lang === 'en' ? 'Language' : 'Idioma'}>{(['en', 'es'] as Language[]).map(l => <button key={l} aria-pressed={lang === l} onClick={() => setLang(l)}>{l.toUpperCase()}</button>)}</div>
     </div>
-    <div className="progress" aria-hidden="true"><i style={{ transform: `scaleX(${progress})` }} /></div>
+    <div className="progress" aria-hidden="true"><i ref={bar} /></div>
   </header>
 }
 

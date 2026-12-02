@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { geoMercator, geoPath, scaleLinear } from 'd3'
 import type { Data, Geo, Language, Region } from '../types'
 import { translations } from '../i18n/translations'
 import { colors } from '../config/design'
+import { tweenNumber } from '../motion/tokens'
 
 export const metrics = ['erp', 'population', 'income', 'rent', 'participation', 'unemployment', 'dependency', 'workplaceHHI'] as const
 export const years = [2011, 2016, 2021, 2025] as const
@@ -58,7 +59,7 @@ export default function Observatory({ data, geo, lang }: { data: Data; geo: Geo 
       </div>
       <div className="obs-main">
         <div className="obs-compare" aria-live="polite">{[a, b].map((r, i) => { const v = metricValue(r, metric, year)
-          return <div className={`obs-card ${i ? 'alt' : ''}`} key={i}><span className="obs-region">{r.name}</span><strong className={v === null ? 'na' : ''}>{fmt(v)}</strong><small>{label[metric]} · {unit} · {year}</small></div> })}</div>
+          return <div className={`obs-card ${i ? 'alt' : ''}`} key={i}><span className="obs-region">{r.name}</span><AnimatedValue value={v} format={fmt} /><small>{label[metric]} · {unit} · {year}</small></div> })}</div>
         <div className="obs-bars" role="list" aria-label={t.allRegions}><p className="obs-sub">{t.allRegions} · {year}</p>
           {values.map(({ r, v }) => <div role="listitem" key={r.code} className={`obs-bar ${r.code === code ? 'sel' : r.code === compare ? 'cmp' : ''}`}><span>{r.name}</span><div className="obs-track">{v !== null && !(counts && r.code === '3') && <i style={{ width: `${(v / top) * 100}%` }} />}</div><b>{v === null ? '—' : fmt(v) + (unit === t.percent ? '%' : '')}</b></div>)}
         </div>
@@ -70,4 +71,16 @@ export default function Observatory({ data, geo, lang }: { data: Data; geo: Geo 
       </div>
     </div>
   </section>
+}
+
+/** Headline value that eases from its previous number to the new one on selection changes (motion tokens; instant
+ * under reduced motion). The accessible text and the settled DOM text are always the exact formatted value. */
+function AnimatedValue({ value, format }: { value: number | null; format: (v: number | null) => string }) {
+  const el = useRef<HTMLElement>(null), prev = useRef<number | null>(value)
+  useEffect(() => {
+    const from = prev.current; prev.current = value
+    if (value === null || from === null || !el.current) { if (el.current) el.current.textContent = format(value); return }
+    return tweenNumber(from, value, v => { if (el.current) el.current.textContent = v === value ? format(value) : format(v) })
+  }, [value, format])
+  return <strong ref={el} className={value === null ? 'na' : ''} aria-label={format(value)}>{format(value)}</strong>
 }

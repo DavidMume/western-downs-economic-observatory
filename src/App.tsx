@@ -5,7 +5,7 @@ import { region as config } from './config/region'
 import { CompareStrips, Figure, fmtNum } from './charts/Charts'
 import Observatory from './dashboard/Observatory'
 import Story from './story/Story'
-import { Header, ChapterHead, Takeaways, Share, Footer, useActiveChapter, useReveal } from './components/Editorial'
+import { Header, ChapterHead, Takeaways, Share, Footer, useActiveChapter } from './components/Editorial'
 
 const DATE = new Date('2026-12-01T12:00:00+10:00')
 
@@ -13,7 +13,7 @@ function App() {
   const [lang, setLang] = useState<Language>(() => { try { return localStorage.getItem('wd-language') === 'es' ? 'es' : 'en' } catch { return 'en' } })
   const [data, setData] = useState<Data | null>(null), [geo, setGeo] = useState<Geo | null>(null), [error, setError] = useState(false)
   const t = translations[lang], n = (v: number, d = 0) => fmtNum(lang, v, d), locale = lang === 'en' ? 'en-AU' : 'es-CO'
-  const active = useActiveChapter(!!data); useReveal(!!data)
+  const active = useActiveChapter(!!data)
 
   useEffect(() => { document.documentElement.lang = lang === 'en' ? 'en-AU' : 'es'; document.title = `Western Downs: ${t.subtitle}`; try { localStorage.setItem('wd-language', lang) } catch { /* storage optional */ } }, [lang, t.subtitle])
   useEffect(() => {
