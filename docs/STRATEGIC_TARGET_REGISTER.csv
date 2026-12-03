@@ -1,0 +1,15 @@
+id,pillar,indicator,strategy_baseline,strategy_provider,strategy_page,baseline_reproduced,reproduced_source,target_2028,latest_observation,latest_period,latest_source,gap,comparability,council_reported
+youth,jobs,"Youth unemployment, Darling Downs – Maranoa",11.4% vs Queensland 9.3% (QGSO; month not stated),QGSO,6,,,At or below the Queensland average,7.9,Oct 2026,"QGSO (ABS Regional Labour Force, modelled, 12-month moving average)",,not-comparable,goals to decrease youth unemployment and increase workforce participation have already been met
+participation,jobs,Workforce participation,59.6% vs Queensland 61.6% (Census 2021),ABS Census,6,59.6,ABS Census 2021 G46B,At or above the Queensland average,,,,,awaiting,goals to decrease youth unemployment and increase workforce participation have already been met
+postschool,jobs,Persons aged 15+ with a post-school qualification,42.2% vs Queensland 53.5% (Census 2021),ABS Census,6,42.2,ABS Census 2021 G49B,50%,,,,7.8 pp (baseline),awaiting,
+health,live,Health care and social assistance workers,"1,358 (NIEIR)",NIEIR,6,1380.0,"ABS Census 2021 WPP, place of work (a different method from NIEIR)","1,600 (NIEIR)",,,,,not-comparable,
+vacancy,live,Rental vacancy rate,Below 0.1% (REIQ),REIQ,6,,,Above 2%,,,,,unavailable,rental vacancies are below two per cent
+approvals,live,Annual residential building approvals (value),"A$21.5m, below the 10-year average of A$42.2m",ABS (not named),6,21.5,"ABS Building Approvals by LGA, 2021–22, total residential incl. alterations",Above A$40m a year,41.7,2025–26,ABS Building Approvals by LGA,1.7 A$m (latest),comparable,
+adii,live,Australian Digital Inclusion Index,66.0 vs Queensland 71.0,ADII,6,,,At or above Queensland,,,,,unavailable,
+wellbeing,pop,Satisfaction with standard of living,76.9% vs Queensland 73.1%,Regional Wellbeing Survey,6,,,Remain above Queensland,,,,,unavailable,
+labourforce,pop,Total labour force,"15,846 (ABS)",ABS,6,15841,ABS Census 2021 G46B (5 fewer than the strategy: Census perturbation differs between products),+2% a year,,,,,awaiting,
+erp,pop,Estimated resident population,"34,360 (ABS)",ABS,6,34351.0,ABS Regional population 2024–25 (2021 revised),+2% a year,35452.0,June 2025 (preliminary),ABS Regional population 2024–25,-1740 persons (latest vs 2% path),comparable,
+grp,prod,Gross regional product,A$4.305bn in 2021 (1.15% of Queensland; NIEIR),NIEIR,6,,,+2% a year,,,,,unavailable,
+business,prod,Businesses (new business and innovation),"4,744 businesses (ABS)",ABS,6,4746,"ABS CABEE, June 2021 (2022 release)",New business and innovation up 2% a year,5215,June 2025,ABS CABEE (2025 release),,proxy,
+lq,prod,Location quotients: keep major specialisations above 2.0; manufacturing to 1.2,"Utilities 6.41, agriculture 4.28, mining 2.32, construction 2.04, manufacturing 1.13",Not stated (snapshot: ABS and NIEIR),6,,,Above 2.0; manufacturing 1.2,,,,,not-comparable,
+cpf,sust,Communities Partnering Framework pledges,Framework endorsed,WDRC,6,,,50 business pledges,,,,,council,launch of the Communities Partnering Framework in 2024

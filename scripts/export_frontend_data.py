@@ -13,6 +13,8 @@ def main():
  # Only what the site shows: SALM rates (counts stay in data/processed), rents, projections, businesses, matrix.
  dev['salm']={k:(v if k=='quarters' else {'rate':v['rate']}) for k,v in dev['salm'].items()}
  data['development']=dev
+ # Council strategy tracker (scripts/process_strategy.py): targets, reconciliation, visitor economy, programmes, partners.
+ data['council']=read('data/processed/strategy-tracker.json')
  reg=read('data/metadata/indicator_registry.json');data['registry']=reg
  # docs/INDICATOR_REGISTRY.csv is generated from the same registry the site uses, so they cannot drift apart.
  with (ROOT/'docs/INDICATOR_REGISTRY.csv').open('w',newline='') as f:
