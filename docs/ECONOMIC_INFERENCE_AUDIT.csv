@@ -11,3 +11,12 @@ R09,MEDIUM,web/methodology,460 checks cover all published regional values,INCORR
 R10,MEDIUM,matrix/method,Percentage-point gap identical to residual/base,INCORRECT,Percentage points require multiplying dimensionless ratio by 100,Wrote 100 × residual/base in method notes,CORRECTED
 R11,MEDIUM,brief/HHI,HHI is low,INSUFFICIENT EVIDENCE,No threshold justified for regional employment,Report 0.085 versus Queensland 0.080; no antitrust threshold,QUALIFIED
 R12,MEDIUM,framework/innovation,Industry structure measures innovation,SUPPORTED WITH QUALIFICATIONS,JKM share omits adoption inside other industries,"Already caveated; retained only structural screen, survey needed",QUALIFIED
+R30,HIGH,tracker,Overall % of strategy targets achieved,MISLEADING,"Targets use incompatible units, providers and periods",No composite score computed; status shown per target,NOT_IMPLEMENTED
+R31,HIGH,tracker/youth,Youth unemployment gap to Queensland,INSUFFICIENT EVIDENCE,Baseline vintage not reproducible; Qld comparator on a different basis,Shown as not directly comparable; no gap,QUALIFIED
+R32,HIGH,tracker/approvals,Approvals above A$40m means more housing built,INSUFFICIENT EVIDENCE,Nominal values; approvals are not completions,"Stated as nominal, not volume; no inflation claim made",QUALIFIED
+R33,MEDIUM,lqCouncil,Strategy LQs are wrong / our LQs are wrong,MISLEADING,Different provider (NIEIR modelled vs Census counted) and unstated benchmark,Both series kept separately with reasons,QUALIFIED
+R34,HIGH,constraints,Housing/workforce constraints cause slower growth,INSUFFICIENT EVIDENCE,No causal design; descriptive statistics only,Causal column empty by design,REMOVED
+R35,HIGH,simulator,Event spending = economic benefit / GRP impact,MISLEADING,"Requires costs, displacement, leakage and regional I-O","Only gross, additional and retained expenditure from user assumptions; others ""not estimated""",QUALIFIED
+R36,MEDIUM,programmes,Council programmes caused regional change,INSUFFICIENT EVIDENCE,No evaluation evidence published,Matrix separates activities/outputs from outcomes; attribution requires comparison group,QUALIFIED
+R37,MEDIUM,value chain,Local agriculture supplies local processors,INSUFFICIENT EVIDENCE,No firm-level or flow data,Labelled hypothesis; no links drawn,QUALIFIED
+R38,MEDIUM,visitor,TRA visitor numbers show growth since 2023,MISLEADING,NVS→DoTS series break (2025),Labelled not comparable,QUALIFIED

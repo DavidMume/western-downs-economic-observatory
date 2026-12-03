@@ -17,7 +17,7 @@ export type Development={
 // Council strategy tracker (scripts/process_strategy.py → data/processed/strategy-tracker.json).
 export type Status='comparable'|'proxy'|'awaiting'|'not-comparable'|'unavailable'|'council'
 export type Target={id:string;pillar:string;kind:'level'|'benchmark'|'growth';provider:string;page:number;en:string;es:string;baselineEn:string;baselineEs:string;targetEn:string;targetEs:string;status:Status;noteKey:string
-  reproduced?:{value:number;qld?:number;source:string}|null;latest?:{value:number;period:string;source:string}|null;gap?:{value:number;unit:string;at:string};trend?:[string,number][]
+  reproduced?:{value:number;qld?:number;source:string}|null;latest?:{value:number;unit?:string;period:string;source:string}|null;gap?:{value:number;unit:string;at:string};trend?:[string,number][]
   cagr?:number;cagrPrev?:number;path?:{value:number;year:string};proxy?:{name:string;series:[string,number][];cagr:number;from:string;to:string};releases?:Record<string,Record<string,number>>
   councilReported:{target:string;doc:string;quote:string;note?:string}[]}
 export type Council={documents:Record<string,{title:string;url:string}>;vision:{en:string;es:string;page:number}

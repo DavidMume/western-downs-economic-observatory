@@ -14,3 +14,12 @@ These are verified findings only. Each item cites its claim ID in `CLAIM_AUDIT.c
 ## Independent economic review — 2 December 2026
 
 See FINAL_SCIENTIFIC_AUDIT.md and ECONOMIC_INFERENCE_AUDIT.csv. Business stocks, SALM, RTA new-bond rents, SEIFA and projections are now available; earlier absence statements are historical. The review distinguishes reproducible arithmetic from economic identification. Removed mismatched-median ratio, committed-investment inference and projection-as-success criterion. No firm transition, binding labour constraint, local innovation, causal programme effect or community consultation is established.
+
+## Council strategy tracker — 3 December 2026
+
+1. **Approvals crossed the A$40m target in nominal terms**: A$40.8m (2024–25) and A$41.7m (2025–26), from A$21.5m in 2021–22 (baseline reproduced exactly). Not adjusted for construction-cost inflation; approvals are not completions.
+2. **Population is growing at well under the 2% path**: ERP +0.79% a year 2021–2025 (35,452 in 2025, preliminary), about 1,740 below the 2% path from the strategy's baseline.
+3. **Business counts grew about 2.2% a year** (June 2023–25, one ABS release) — a proxy for the strategy's "new business and innovation" objective.
+4. **The strategy's location quotients and Census quotients answer different questions.** NIEIR's modelled construction (3,978) and manufacturing (1,619) jobs are 2.3–2.6 times the Census counts, so the strategy's construction LQ (2.04) and manufacturing LQ (1.13) cannot be compared with Census-based values (1.02, 0.76). Agriculture is the reverse (strategy 4.28, Census 6.51).
+5. **Five of the eight challenges the strategy names can be measured with open data**; none has evidence of a causal effect on growth.
+6. **Council reports some goals as met** (youth unemployment, participation, productivity expectations). Open data cannot yet confirm these: participation needs the 2026 Census, and the youth baseline is not reproducible.

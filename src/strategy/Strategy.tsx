@@ -19,7 +19,7 @@ export function TargetRegister({ data, lang }: { data: Data; lang: Language }) {
         <th scope="row"><span className="reg-pillar">{pillar[x.pillar]}</span>{L ? x.en : x.es}</th>
         <td>{L ? x.baselineEn : x.baselineEs}<small><a href={`${doc('eds').url}#page=${x.page}`}>WDRC 2023–2028 · p. {x.page}</a> · {x.provider}</small></td>
         <td>{x.reproduced ? <>{val(x.reproduced.value)}{x.reproduced.qld !== undefined && <> · Qld {val(x.reproduced.qld)}</>}<small>{x.reproduced.source}</small></> : '—'}</td>
-        <td>{x.latest ? <>{val(x.latest.value)}<small>{x.latest.period} · {x.latest.source}</small></> : x.proxy ? <>{ui.unavailable}<small>{x.proxy.name}: {n(x.proxy.cagr, 1)}% / yr ({x.proxy.from}–{x.proxy.to})</small></> : ui.unavailable}
+        <td>{x.latest ? <>{x.latest.unit === 'A$m' ? `A$${val(x.latest.value)}m` : `${val(x.latest.value)}${x.latest.unit ?? ''}`}<small>{x.latest.period} · {x.latest.source}</small></> : x.proxy ? <>{ui.unavailable}<small>{x.proxy.name}: {n(x.proxy.cagr, 1)}% / yr ({x.proxy.from}–{x.proxy.to})</small></> : ui.unavailable}
           {x.cagr !== undefined && <small>{n(x.cagr, 2)}% / yr</small>}</td>
         <td>{L ? x.targetEn : x.targetEs}</td>
         <td>{x.gap ? `${x.gap.value > 0 ? '+' : x.gap.value < 0 ? '−' : ''}${val(Math.abs(x.gap.value))} ${x.gap.unit}` : '—'}{x.gap && <small>{x.gap.at}</small>}</td>

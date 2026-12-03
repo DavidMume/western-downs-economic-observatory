@@ -64,3 +64,17 @@ OpenFreeMap vector tiles (https://openfreemap.org), OpenMapTiles schema, data ©
 | [32180DS0003_2001-25.xlsx](https://www.abs.gov.au/statistics/people/population/regional-population/2024-25/32180DS0003_2001-25.xlsx) | ABS | ERP at 30 June 2001–2025 | Queensland series (Table 5) for the indexed comparison |
 
 Joins are verified, not assumed. The SEIFA usual-resident population equals the Census figure for every SA2 and LGA used (for example, Western Downs 33,843). Queensland 2024 and 2025 ERP in DS0003 equal DS0002 Table 8. SEIFA has no state-level score, so Queensland's is null.
+
+## Added 3 December 2026 — Council strategy tracker
+
+Downloaded by `scripts/download_strategy.py` (checksums in `data/metadata/sources.json`).
+
+| File | Institution | Reference | Notes |
+|---|---|---|---|
+| abs-ba-lga2018-wd.csv … abs-ba-lga2026-wd.csv | ABS (Data API, BA_LGA vintages) | Building approvals, Western Downs, monthly, value of residential building jobs | 2018 vintage in A$ units, later in A$ thousand (UNIT_MULT applied) |
+| qgso-youth-unemployment-sa4.csv | QGSO | Modelled youth unemployment, SA4, 12-month moving average, Dec 2012–Oct 2026 | ASGS 2016 SA4; revised monthly |
+| cabee-816510-jun2018-jun2022.xlsx | ABS | Counts of Australian Businesses, 2022 release (June 2020–2022) | |
+| cabee-8165DC10-jun2020-jun2024.xlsx | ABS | Counts of Australian Businesses, 2024 release (June 2022–2024) | |
+| tourism-strategy.pdf | WDRC | Tourism & Destination Events Strategy 2023–2028 (ver. 22.02.23) | Council server refuses scripted download; saved manually, checksummed |
+
+Council web pages read on 3 December 2026 (quoted, not republished): Economic Development; Economic Development Strategy ("How are we tracking?"); Tourism & Destination Events; Major Developments; Buy Western Downs; Small Business Friendly Council; Regional Workforce Plan; Youth Business Program. Partner sites: tsbe.com.au, regionalaustralia.org.au, qsbc.qld.gov.au. RDA DDSW (DNS failure) and TIQ (HTTP 429) could not be read; their roles are marked unverified on the site.

@@ -23,10 +23,19 @@ def main():
     n = lambda v, p=0: f'{v:,.{p}f}'
     comp = '\n'.join(f"| {x['name']} | {n(x['erp']['erp2025'])} | {x['erp']['changePct']:+.1f}% | {n(x['population'])} | {x['participation']:.1f}% | {x['unemployment']:.1f}% | {n(x['income'])} | {n(x['rent'])} |"
                      for x in (R[c] for c in ('LGA37310', 'LGA36910', 'LGA34860', 'LGA36630', '3')))
+    co = d['council']; G = {t['id']: t for t in co['targets']}; ap = co['approvals']; fy = list(ap)
+    st = {'comparable': 'Comparable', 'proxy': 'Proxy only', 'awaiting': 'Awaiting Census 2026', 'not-comparable': 'Not directly comparable — methodological differences', 'unavailable': 'Latest comparable observation unavailable', 'council': 'Council-reported only'}
+    fmtv = lambda v: n(v) if float(v).is_integer() else (f'{v:,.3f}' if round(v, 3) == v and round(v, 1) != v else f'{v:,.1f}')
+    unit = lambda v, u: f'A${v}m' if u == 'A$m' else f'{v}{u}'
+    latest = lambda t: f"{unit(fmtv(t['latest']['value']), t['latest'].get('unit', ''))} ({t['latest']['period']})" if t.get('latest') else (f"Proxy: {t['proxy']['name']}, {t['proxy']['cagr']:+.1f}% a year" if t.get('proxy') else '—')
+    tracker = '\n'.join(f"| {t['pillar'].replace('jobs','Jobs & Skills').replace('live','Liveability & Infrastructure').replace('pop','Population').replace('prod','Productivity & Innovation').replace('sust','Sustainability & Resilience')} | {t['en']} | {t['baselineEn']} | {latest(t)} | {t['targetEn']} | {st[t['status']]} |" for t in co['targets'])
+    recon = '\n'.join(f"| {ind[x['id']]['name']} | {x['strategyLQ']:.2f} | {x['censusLQ']:.2f} | {n(x['strategyJobs'])} | {n(x['censusJobs'])} |" for x in co['reconciliation']['industries'])
+    tt = {x['id']: x for x in co['tourism']['targets']}; erpT, biz = G['erp'], G['business']
+    progs = '\n'.join(f"| {p['en']} | {p['objectiveEn']} | {p['indicatorEn']} | {p['level'].title()} | {p['evaluationEn']} |" for p in co['programmes'])
     projects = '\n'.join(f"| {p['name']} | {p['location']} | {p['industry']} | {p['status']} | {n(p['valueMillionAUD'])} | p. {p['page']} |" for p in d['projects'])
     text = f'''# Western Downs Regional Economic Development — Independent Economic Intelligence Brief
 
-Juan David Muñoz Mendivelso · Economist & Data Scientist · 2 December 2026 · [Interactive observatory]({SITE}) · [Code and data]({REPO})
+Juan David Muñoz Mendivelso · Economist & Data Scientist · 3 December 2026 · [Interactive observatory]({SITE}) · [Code and data]({REPO})
 
 This is an independent research and portfolio project. It is not affiliated with, endorsed by, or commissioned by Western Downs Regional Council.
 
@@ -36,6 +45,7 @@ This is an independent research and portfolio project. It is not affiliated with
 - **The economy is highly specialised.** Agriculture, forestry and fishing employed {n(ag['workplace'])} people working in the region in 2021, a location quotient of {ag['workplaceLQ']:.2f} relative to Queensland. Utilities ({util['workplaceLQ']:.2f}) and mining ({mining['workplaceLQ']:.2f}) are also concentrated.
 - **Resident employment barely grew over the decade.** Employed residents in classified industries rose by {n(ss['change'])} between the 2011 and 2021 Censuses. Had each industry grown at the Queensland rate, the increase would have been about {n(ss['state'] + ss['mix'])}.
 - **The selected project records do not measure committed or realised investment.** The Council-hosted 2026 Development Status Report lists projects as complete, underway or approved. The six projects checked line by line in this brief range from A$150m to A$1,000m.
+- **Of the Council's 14 measurable 2028 targets, open data can track two like for like today.** Residential building approvals reached A${ap[fy[-1]]:.1f}m in {fy[-1]} against a A$40m target, from a baseline of A${ap['2021–22']:.1f}m that reproduces exactly from ABS data (nominal dollars). The estimated resident population grew {erpT['cagr']:.2f}% a year from 2021 to {erpT['path']['year']}, below the 2% target path. Three targets await the 2026 Census; the rest depend on licensed or unpublished series. No overall score is calculated.
 - **Council identifies constraints; their relative severity is unmeasured.** The Regional Workforce Plan 2025–2028 (p. 4) names housing availability, retention of young talent, access to local training and attracting workers as key constraints.
 
 ## 2. Regional economic profile
@@ -62,6 +72,12 @@ These neighbours were chosen as comparators for specific reasons. Toowoomba is t
 The three highest workplace location quotients are {', '.join(f"{s['name']} ({s['workplaceLQ']:.2f})" for s in top)}. Workplace employment HHI is {r['workplaceHHI']:.3f} on a 0–1 scale across 19 divisions, compared with {q["workplaceHHI"]:.3f} in Queensland. The economy is specialised relative to Queensland but not dominated by a single division.
 
 An LQ measures relative employment share. It says nothing about productivity, profitability or competitiveness.
+
+The Council's strategy (p. 6) publishes its own quotients. They differ from the Census-based values because the strategy does not state its provider or benchmark, and its snapshot (p. 3) uses NIEIR modelled employment, which is much larger than the Census count for construction and manufacturing. Both series are kept; neither is treated as an error.
+
+| Industry | Strategy LQ | Census LQ (place of work, vs Queensland) | Strategy jobs (NIEIR, 2021) | Census jobs (2021) |
+|---|---|---|---|---|
+{recon}
 
 ## 5. Labour market
 
@@ -112,7 +128,33 @@ Each opportunity rests on descriptive evidence. None is a causal finding.
 - *Risks:* Low participation may reflect age structure rather than barriers to work.
 - *Further investigation:* Age-standardised participation, DEWR Small Area Labour Markets, and Jobs and Skills Australia vacancy data.
 
-## 10. Strategic alignment with Council priorities
+## 10. Tracking Western Downs 2028 — from strategy to evidence
+
+The Economic Development Strategy 2023–2028 sets five pillars (Jobs & Skills; Liveability & Infrastructure; Population; Productivity & Innovation; Sustainability & Resilience) and six guiding principles (Collaborative, Socially Inclusive, Sustainable, Community Oriented, Business Friendly, Innovative). Its targets (p. 6) use data current in January 2023. Each is paired below with the latest observation that uses the same definition and provider; where none exists, the table says so rather than computing a gap.
+
+| Pillar | Target | Strategy baseline | Latest comparable observation | 2028 target | Status |
+|---|---|---|---|---|---|
+{tracker}
+
+- Participation (59.6% vs 61.6%) and post-school qualifications (42.2% vs 53.5%) reproduce exactly from the Census 2021 DataPacks, using all persons aged 15 and over as the denominator. Council's web page reports the participation and youth unemployment goals as "already met"; open data cannot yet confirm this.
+- Business counts grew {biz['cagr']:.2f}% a year between June 2023 and June 2025 within one ABS release ({biz['cagrPrev']:.2f}% in June 2022–24). The target reads "new business and innovation", so the count is a proxy.
+- Qualitative aims (roads, water supply, emissions benchmarking and net zero by 2050, continued business support) have no numeric target, and none is invented.
+
+## 11. Visitor economy and events
+
+The Tourism & Destination Events Strategy 2023–2028 (p. 3) recorded {n(co['tourism']['snapshot']['visitors'])} visitors a year, an average stay of {co['tourism']['snapshot']['avgStay']} nights and tourism value added of A${co['tourism']['snapshot']['valueAddedM']}m (NIEIR, 2021). Its 2028 targets (p. 7) include {n(tt['visitors']['target'])} visitors a year, {n(tt['events']['target'])} visitors to six supported destination events every two years (baseline {n(tt['events']['base'])}) and 175 ATDW listings (baseline {tt['atdw']['base']}). Council now reports {tt['atdw']['reported']} listings. Visitor numbers are not comparable over time: from January 2025 Tourism Research Australia replaced the National Visitor Survey with Domestic Tourism Statistics, as Council notes. No attendance figure for any individual event is published in a verifiable form, so none is used.
+
+The website's event-spending tool separates gross visitor expenditure, additional direct expenditure and locally retained expenditure, all from assumptions the reader sets. Net benefit, GRP impact and return on public spending are deliberately not estimated: they need event costs, displacement, leakage and a regional input–output model.
+
+## 12. Business development programmes and evaluation
+
+| Council activity | Objective | Indicator | Level | Evaluation method |
+|---|---|---|---|---|
+{progs}
+
+Activities and outputs can be counted. Regional outcomes cannot be attributed to a programme without a comparison group or counterfactual.
+
+## 13. Strategic alignment with Council priorities
 
 | Strategy 2023–2028 pillar (p. 5) | Evidence in this brief | Opportunity |
 |---|---|---|
@@ -124,7 +166,7 @@ Each opportunity rests on descriptive evidence. None is a causal finding.
 
 The alignment is the author's interpretation, not a Council assessment. Source: [Economic Development Strategy 2023–2028]({EDS}).
 
-## 11. Methodology
+## 14. Methodology
 
 The brief uses the ABS 2021 Census DataPacks (GCP G01/G02/G04/G43/G46/G54, TSP T01/T34, WPP W09) on ASGS Edition 3 2021 geography. ERP comes from ABS Regional population 2024–25 (2025 LGA boundaries; the Western Downs area is unchanged).
 
@@ -134,7 +176,7 @@ The brief uses the ABS 2021 Census DataPacks (GCP G01/G02/G04/G43/G46/G54, TSP T
 
 The existing recalculation suite and a separate raw-industry review are reported in docs/FINAL_SCIENTIFIC_AUDIT.md. Arithmetic agreement does not validate economic interpretations.
 
-## 12. Data limitations
+## 15. Data limitations
 
 - Census values describe August 2021, before the current energy construction phase.
 - Cells are randomly adjusted by the ABS, so totals can differ slightly between tables.
@@ -143,7 +185,7 @@ The existing recalculation suite and a separate raw-industry review are reported
 - Project values are proponent estimates.
 - Included in the website: business stocks, SEIFA, RTA new-bond rents, official projections and SALM unemployment. Missing: firm transitions, vacancies, housing stress, local productivity, causal effects and ABS-consistent GRP.
 
-## 13. Official sources
+## 16. Official sources
 
 - ABS Census DataPacks 2021: https://www.abs.gov.au/census/find-census-data/datapacks
 - ABS Regional population 2024–25: https://www.abs.gov.au/statistics/people/population/regional-population/latest-release
@@ -151,6 +193,10 @@ The existing recalculation suite and a separate raw-industry review are reported
 - WDRC Economic Development Strategy 2023–2028: {EDS}
 - WDRC Regional Workforce Plan 2025–2028: {WFP}
 - WDRC Development Status Report 2026: {DEV}
+- WDRC Tourism & Destination Events Strategy 2023–2028: {co['documents']['tdes']['url']}
+- ABS Building Approvals by LGA (Data API, BA_LGA2018–2026): https://data.api.abs.gov.au
+- ABS Counts of Australian Businesses (8165.0), 2022, 2024 and 2025 releases: https://www.abs.gov.au/statistics/economy/business-indicators/counts-australian-businesses-including-entries-and-exits
+- QGSO regional youth unemployment (SA4): https://www.qgso.qld.gov.au/statistics/theme/economy/labour-employment/regional
 '''
     (ROOT / 'docs/ECONOMIC_DEVELOPMENT_BRIEF.md').write_text(text)
     (ROOT / 'public/brief.html').write_text(render(text))

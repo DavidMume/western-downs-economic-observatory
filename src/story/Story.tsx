@@ -185,6 +185,6 @@ function councilTables(data: Data, lang: Language, T: Tbl): Record<string, React
     visitorTargets: <T head={['', st.c.baseline, st.c.target, st.c.reported]} rows={co.tourism.targets.map(x => [lang === 'en' ? x.en : x.es, n(x.base), n(x.target), x.reported ? n(x.reported) : x.comparability ? st.c.breakNote : '—'])} />,
     approvals: <T head={[t.year, 'A$m']} rows={Object.entries(co.approvals).map(([k, v]) => [k, n(v, 1)])} />,
     growthPaths: <T head={[t.year, st.c.erp, st.c.salm]} rows={co.targets.find(x => x.id === 'erp')!.trend!.map(([y, v]) => [y, n(v), n(co.targets.find(x => x.id === 'labourforce')!.proxy!.series.find(s => s[0] === y)?.[1] ?? NaN)])} />,
-    scorecard: <T head={[st.ui.head[0], st.ui.head[1], st.ui.head[3], st.ui.head[4], st.ui.head[6]]} rows={co.targets.map(x => [lang === 'en' ? x.en : x.es, lang === 'en' ? x.baselineEn : x.baselineEs, x.latest ? `${n(x.latest.value, x.latest.value % 1 ? 1 : 0)} (${x.latest.period})` : st.ui.unavailable, lang === 'en' ? x.targetEn : x.targetEs, st.c.status[x.status]])} />,
+    scorecard: <T head={[st.ui.head[0], st.ui.head[1], st.ui.head[3], st.ui.head[4], st.ui.head[6]]} rows={co.targets.map(x => [lang === 'en' ? x.en : x.es, lang === 'en' ? x.baselineEn : x.baselineEs, x.latest ? `${x.latest.unit === 'A$m' ? 'A$' : ''}${n(x.latest.value, x.latest.value % 1 ? 1 : 0)}${x.latest.unit === 'A$m' ? 'm' : x.latest.unit ?? ''} (${x.latest.period})` : st.ui.unavailable, lang === 'en' ? x.targetEn : x.targetEs, st.c.status[x.status]])} />,
   }
 }

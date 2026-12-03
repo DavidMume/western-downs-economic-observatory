@@ -1,4 +1,13 @@
-# Project status — 2 December 2026 (Claude, after Phase 6)
+# Project status — 3 December 2026 (Claude, Council strategy integration)
+
+## Council strategy integration — 3 December 2026
+- Data: `scripts/download_strategy.py`, `scripts/process_strategy.py` → `data/processed/strategy-tracker.json` → `public/data/observatory.json` (`council`); register `docs/STRATEGIC_TARGET_REGISTER.csv`.
+- Story: new steps lqCouncil (ch. 7), visitor + visitorTargets (ch. 10), constraints (ch. 11), pillars, skills, growthPaths, approvals, scorecard (ch. 12); target register, scenario tool, programme matrix, partner ecosystem (HTML).
+- Brief: §10 Tracking 2028, §11 Visitor economy, §12 Programmes and evaluation, LQ reconciliation in §4; PDF regenerated (9 pages).
+- Docs: COUNCIL_STRATEGIC_ALIGNMENT, BASELINE_RECONCILIATION, VISITOR_ECONOMY_METHODOLOGY, EVENT_IMPACT_MODEL; claims C101–C113; inference R30–R38.
+- Pending: TRA LGA profile values; REIQ/ADII/Wellbeing open releases; approvals before 2018–19 (10-year average); Census 2026 (2027) to update three targets; real screen-reader and Safari checks; Codex reciprocal review.
+
+# Earlier status — 2 December 2026 (Claude, after Phase 6)
 
 **Version 0.7: one continuous story** (see NARRATIVE_CONTINUITY.md).
 - **Chapter order:** social geography moved next to the other maps (now chapter 03, on the same camera); the outlook is part of the population chart; the opportunity matrix grows out of the shift-share residual; the framework follows the opportunities and links back to the story.

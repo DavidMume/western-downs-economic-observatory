@@ -34,3 +34,14 @@ These are pending, not claims that data are unavailable. The core sources were p
 ## Independent economic review — 2 December 2026
 
 See FINAL_SCIENTIFIC_AUDIT.md and ECONOMIC_INFERENCE_AUDIT.csv. Business stocks, SALM, RTA new-bond rents, SEIFA and projections are now available; earlier absence statements are historical. The review distinguishes reproducible arithmetic from economic identification. Removed mismatched-median ratio, committed-investment inference and projection-as-success criterion. No firm transition, binding labour constraint, local innovation, causal programme effect or community consultation is established.
+
+## Council strategy tracker — 3 December 2026
+
+- Only two of 14 targets (residential approvals, ERP) can be tracked like for like with open data today; three await the 2026 Census (first results 2027).
+- Licensed or unpublished series: NIEIR (GRP, local jobs, health workforce, the strategy's LQs), REIQ vacancy by LGA, ADII LGA scores, Regional Wellbeing Survey. Marked "Latest comparable observation unavailable".
+- Youth unemployment: the QGSO modelled SA4 series is revised monthly; the strategy's 11.4% baseline month is unknown.
+- Approvals are nominal values of approvals, not completions or volumes.
+- Business counts are a proxy for "new business and innovation"; growth is computed within one ABS release.
+- Visitor numbers: NVS→DoTS break (January 2025). TRA LGA profile values not extracted. No verified event attendance.
+- The 10-year average of approvals quoted by the strategy (A$42.2m) needs data before 2018–19, not yet retrieved.
+- Programme effects are not evaluated; the programme matrix proposes methods only.

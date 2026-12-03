@@ -10,6 +10,10 @@ An editorial scrollytelling experience and a standalone economic observatory bui
 
 ![Real application — desktop](docs/screenshots/desktop-en.jpg)
 
+## Council strategy tracking (December 2026)
+
+The observatory reads Western Downs Regional Council's Economic Development Strategy 2023–2028 and Tourism & Destination Events Strategy as published, and tracks each official 2028 target against the latest observation with the same definition and provider — or says why none exists. Chapters: strategy vs Census location quotients, visitor economy, regional challenges, **Tracking Western Downs 2028** (pillars, Census baselines, growth paths, approvals, status of every target), target register, event-spending scenario tool, programme → indicator matrix and partner ecosystem. Data: `data/metadata/council_strategy.json` (curated, page-referenced) + `scripts/process_strategy.py`. See `docs/COUNCIL_STRATEGIC_ALIGNMENT.md` and `docs/BASELINE_RECONCILIATION.md`. Independent work: not a Council tool, not endorsed by Council or Economic Development Australia.
+
 ## What is implemented
 
 - A continuous, scroll-driven data documentary (React + TypeScript + Vite): one persistent MapLibre map and one morphing canvas stage. The map flies from Australia to the Mesh Block; dots become a population pyramid, an ERP line, industry clusters, location quotients, a shift-share waterfall and investment bubbles, with every change of statistical universe labelled. Architecture: [STORYTELLING](docs/STORYTELLING.md) · design system: [REDESIGN](docs/REDESIGN.md) · narrative continuity: [NARRATIVE_CONTINUITY](docs/NARRATIVE_CONTINUITY.md) · motion and performance: [MOTION_DESIGN_SYSTEM](docs/MOTION_DESIGN_SYSTEM.md), [PERFORMANCE_REPORT](docs/PERFORMANCE_REPORT.md), [UX_AUDIT](docs/UX_AUDIT.md) · [screen recording](docs/media/story-scroll.webm).
