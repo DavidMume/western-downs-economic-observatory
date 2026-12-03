@@ -51,3 +51,10 @@ The downloadable wide JSON contains industry histories and results. `indicators.
 | region.erp.series | ERP at 30 June by year; 2001–2025 for LGAs, 2024–2025 for Queensland | DS0004 Table 1 / DS0002 Table 8 |
 | region.participation / unemployment | ABS-published Census rates (G43, 1 dp); previously recomputed from G46 | GCP G43 |
 | indicators.csv metric `erp` | ERP series rows | DS0004 |
+
+
+## Forensic checkpoint — 4 December 2026
+
+See [current forensic scope](FINAL_FORENSIC_AUDIT.md) and [housing reconciliation](HOUSING_DATA_RECONCILIATION.md). Earlier audit counts and sign-offs are historical, not proof of exhaustive current verification. Numeric occurrences and their current status are in FORENSIC_DATA_AUDIT.csv. Unknown original model/benchmark and source inconsistencies remain unresolved.
+
+Housing JSON: rent = A$/week median of new bonds; newBonds = count lodged in quarter; locality = RTA suburb or LGA name; type = workbook dwelling/bedroom category; period = quarter label; sheet/row/column and bondSheet/bondRow = original one-based cell references. Null is unavailable/suppressed, never zero.

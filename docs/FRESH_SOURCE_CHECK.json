@@ -30,5 +30,21 @@
     "registered_sha256": "29cb3a0616e56fa65a8c97dd3ab64186144329bb15a7bbece874b1dd4ff44295",
     "match": true,
     "bytes": 1026322
+  },
+  {
+    "id": "cabee-816510-jun2018-jun2022.xlsx",
+    "url": "https://www.abs.gov.au/statistics/economy/business-indicators/counts-australian-businesses-including-entries-and-exits/jul2018-jun2022/816510.xlsx",
+    "retrieved_sha256": "e2a9a071e20448c2ff7b980637d76bca02ade5545dc0f835b0e6b13f6c020048",
+    "registered_sha256": "e2a9a071e20448c2ff7b980637d76bca02ade5545dc0f835b0e6b13f6c020048",
+    "match": true,
+    "bytes": 8793915
+  },
+  {
+    "id": "cabee-8165DC10-jun2020-jun2024.xlsx",
+    "url": "https://www.abs.gov.au/statistics/economy/business-indicators/counts-australian-businesses-including-entries-and-exits/jul2020-jun2024/8165DC10.xlsx",
+    "retrieved_sha256": "a62e9c3d4ac8192ebc880199f46d03f237694c3184bf220b1a49d57141423aa1",
+    "registered_sha256": "a62e9c3d4ac8192ebc880199f46d03f237694c3184bf220b1a49d57141423aa1",
+    "match": true,
+    "bytes": 4883465
   }
 ]

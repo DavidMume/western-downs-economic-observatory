@@ -44,9 +44,14 @@ def businesses(erp):
             t = tot[(tot[1].astype(str) == code[3:]) & (tot[4].astype(str).str.strip() == 'Total')]
             assert len(t) == 1, code
             # Published LGA total (used for counts); industry rows are perturbed and may differ by a few businesses.
-            out.setdefault(code, {})[year] = block(rows) | {'total': float(t[10].iloc[0]), 'sumOfRows': block(rows)['total']}
+            # Use the published marginal size counts, not sums of perturbed
+            # industry-size cells with the unknown industry excluded.
+            marginal = {k: float(t[c].iloc[0]) for c, k in enumerate(['non', 's1_4', 's5_19', 's20_199', 's200'], 5)}
+            out.setdefault(code, {})[year] = block(rows) | {'total': float(t[10].iloc[0]), 'size': marginal, 'sumOfRows': block(rows)['total']}
         q = qld.groupby('ind')[['non', 's1_4', 's5_19', 's20_199', 's200', 'total']].sum().reset_index()
-        out.setdefault(QLD, {})[year] = block(q) | {'total': qld_total, 'sumOfRows': float(qld.total.astype(float).sum())}
+        qt = tot[tot[0].astype(str).str.strip() == 'Total Queensland']
+        marginal = {k: float(qt[c].iloc[0]) for c, k in enumerate(['non', 's1_4', 's5_19', 's20_199', 's200'], 5)}
+        out.setdefault(QLD, {})[year] = block(q) | {'total': qld_total, 'size': marginal, 'sumOfRows': float(qld.total.astype(float).sum())}
     for code, years in out.items():
         for y, b in years.items():
             b['perThousand'] = 1000 * b['total'] / erp[code]['series'][str(y)]

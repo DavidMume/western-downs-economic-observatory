@@ -1,0 +1,74 @@
+pointer,old,correct,source,impact
+/development/businesses/LGA37310/2023/size/non,3409.0,3411.0,ABS 8165DC10 Table 3; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA37310/2023/size/s5_19,366.0,364.0,ABS 8165DC10 Table 3; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA37310/2023/size/s20_199,87.0,89.0,ABS 8165DC10 Table 3; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA37310/2023/size/s200,0.0,3.0,ABS 8165DC10 Table 3; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA37310/2023/nonEmployingShare,68.28926282051282,68.32932692307692,ABS official marginal non-employing count / total,Non-employing / employing share; percentage points
+/development/businesses/LGA37310/2024/size/non,3503.0,3505.0,ABS 8165DC10 Table 2; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA37310/2024/size/s1_4,1097.0,1094.0,ABS 8165DC10 Table 2; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA37310/2024/size/s20_199,95.0,98.0,ABS 8165DC10 Table 2; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA37310/2024/nonEmployingShare,68.82121807465619,68.86051080550098,ABS official marginal non-employing count / total,Non-employing / employing share; percentage points
+/development/businesses/LGA37310/2025/size/non,3618.0,3619.0,ABS 8165DC10 Table 1; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA37310/2025/size/s1_4,1105.0,1107.0,ABS 8165DC10 Table 1; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA37310/2025/size/s5_19,381.0,382.0,ABS 8165DC10 Table 1; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA37310/2025/size/s20_199,104.0,107.0,ABS 8165DC10 Table 1; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA37310/2025/nonEmployingShare,69.37679769894535,69.39597315436242,ABS official marginal non-employing count / total,Non-employing / employing share; percentage points
+/development/businesses/LGA36910/2023/size/non,11087.0,11097.0,ABS 8165DC10 Table 3; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA36910/2023/size/s20_199,456.0,454.0,ABS 8165DC10 Table 3; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA36910/2023/size/s200,13.0,16.0,ABS 8165DC10 Table 3; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA36910/2023/nonEmployingShare,63.74403495659173,63.80152935088829,ABS official marginal non-employing count / total,Non-employing / employing share; percentage points
+/development/businesses/LGA36910/2024/size/non,11301.0,11309.0,ABS 8165DC10 Table 2; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA36910/2024/size/s20_199,460.0,461.0,ABS 8165DC10 Table 2; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA36910/2024/size/s200,14.0,16.0,ABS 8165DC10 Table 2; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA36910/2024/nonEmployingShare,64.11914893617022,64.1645390070922,ABS official marginal non-employing count / total,Non-employing / employing share; percentage points
+/development/businesses/LGA36910/2025/size/non,11687.0,11696.0,ABS 8165DC10 Table 1; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA36910/2025/size/s200,23.0,20.0,ABS 8165DC10 Table 1; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA36910/2025/nonEmployingShare,64.94942758697344,64.99944425919752,ABS official marginal non-employing count / total,Non-employing / employing share; percentage points
+/development/businesses/LGA34860/2023/size/non,1881.0,1887.0,ABS 8165DC10 Table 3; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA34860/2023/size/s1_4,522.0,523.0,ABS 8165DC10 Table 3; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA34860/2023/size/s5_19,177.0,173.0,ABS 8165DC10 Table 3; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA34860/2023/size/s20_199,27.0,30.0,ABS 8165DC10 Table 3; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA34860/2023/nonEmployingShare,71.95868400918133,72.18821729150727,ABS official marginal non-employing count / total,Non-employing / employing share; percentage points
+/development/businesses/LGA34860/2024/size/non,1879.0,1882.0,ABS 8165DC10 Table 2; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA34860/2024/size/s1_4,529.0,527.0,ABS 8165DC10 Table 2; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA34860/2024/size/s5_19,173.0,175.0,ABS 8165DC10 Table 2; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA34860/2024/size/s20_199,38.0,32.0,ABS 8165DC10 Table 2; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA34860/2024/nonEmployingShare,71.79977072984333,71.9144058081773,ABS official marginal non-employing count / total,Non-employing / employing share; percentage points
+/development/businesses/LGA34860/2025/size/non,1894.0,1898.0,ABS 8165DC10 Table 1; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA34860/2025/size/s1_4,520.0,521.0,ABS 8165DC10 Table 1; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA34860/2025/size/s5_19,183.0,181.0,ABS 8165DC10 Table 1; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA34860/2025/size/s20_199,31.0,35.0,ABS 8165DC10 Table 1; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA34860/2025/nonEmployingShare,71.79681576952237,71.94844579226687,ABS official marginal non-employing count / total,Non-employing / employing share; percentage points
+/development/businesses/LGA36630/2023/size/non,2316.0,2317.0,ABS 8165DC10 Table 3; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA36630/2023/size/s1_4,677.0,678.0,ABS 8165DC10 Table 3; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA36630/2023/size/s5_19,302.0,298.0,ABS 8165DC10 Table 3; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA36630/2023/size/s20_199,50.0,52.0,ABS 8165DC10 Table 3; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA36630/2023/nonEmployingShare,69.21697549312611,69.24686192468619,ABS official marginal non-employing count / total,Non-employing / employing share; percentage points
+/development/businesses/LGA36630/2024/size/non,2337.0,2340.0,ABS 8165DC10 Table 2; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA36630/2024/size/s1_4,702.0,704.0,ABS 8165DC10 Table 2; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA36630/2024/size/s5_19,274.0,276.0,ABS 8165DC10 Table 2; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA36630/2024/size/s20_199,49.0,52.0,ABS 8165DC10 Table 2; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA36630/2024/nonEmployingShare,69.28550252001186,69.37444411503112,ABS official marginal non-employing count / total,Non-employing / employing share; percentage points
+/development/businesses/LGA36630/2025/size/non,2428.0,2426.0,ABS 8165DC10 Table 1; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA36630/2025/size/s1_4,712.0,713.0,ABS 8165DC10 Table 1; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA36630/2025/size/s5_19,267.0,270.0,ABS 8165DC10 Table 1; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA36630/2025/size/s20_199,64.0,62.0,ABS 8165DC10 Table 1; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/LGA36630/2025/nonEmployingShare,69.95102276001153,69.89340247767214,ABS official marginal non-employing count / total,Non-employing / employing share; percentage points
+/development/businesses/3/2023/size/non,299642.0,299896.0,ABS 8165DC10 Table 3; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/3/2023/size/s1_4,135383.0,135401.0,ABS 8165DC10 Table 3; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/3/2023/size/s5_19,47629.0,47603.0,ABS 8165DC10 Table 3; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/3/2023/size/s20_199,13290.0,13321.0,ABS 8165DC10 Table 3; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/3/2023/size/s200,839.0,845.0,ABS 8165DC10 Table 3; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/3/2023/nonEmployingShare,60.28213557153376,60.333235425476694,ABS official marginal non-employing count / total,Non-employing / employing share; percentage points
+/development/businesses/3/2024/size/non,312391.0,312616.0,ABS 8165DC10 Table 2; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/3/2024/size/s1_4,134743.0,134742.0,ABS 8165DC10 Table 2; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/3/2024/size/s5_19,48118.0,48130.0,ABS 8165DC10 Table 2; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/3/2024/size/s20_199,14078.0,14076.0,ABS 8165DC10 Table 2; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/3/2024/size/s200,888.0,881.0,ABS 8165DC10 Table 2; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/3/2024/nonEmployingShare,61.19973748396007,61.243816669768535,ABS official marginal non-employing count / total,Non-employing / employing share; percentage points
+/development/businesses/3/2025/size/non,324669.0,324798.0,ABS 8165DC10 Table 1; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/3/2025/size/s1_4,135568.0,135571.0,ABS 8165DC10 Table 1; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/3/2025/size/s5_19,48504.0,48493.0,ABS 8165DC10 Table 1; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/3/2025/size/s20_199,14163.0,14231.0,ABS 8165DC10 Table 1; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/3/2025/size/s200,930.0,931.0,ABS 8165DC10 Table 1; official LGA/state marginal size row,Business size count; use original published margin
+/development/businesses/3/2025/nonEmployingShare,61.95689510404104,61.98151229714669,ABS official marginal non-employing count / total,Non-employing / employing share; percentage points

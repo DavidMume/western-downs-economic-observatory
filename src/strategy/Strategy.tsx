@@ -53,7 +53,7 @@ export function Evaluation({ data, lang }: { data: Data; lang: Language }) {
   const r = eventSpend(x), money = (v: number) => `A$${n(Math.round(v))}`
   const pillar = Object.fromEntries(co.pillars.map(p => [p.id, L ? p.en : p.es]))
   const place = Object.fromEntries(co.places.map(p => [p.id, p.name]))
-  // Two-way sensitivity on the two assumptions that only a visitor survey can measure.
+  // Two-way sensitivity on two hypothetical visitor assumptions.
   const levels = [25, 50, 75], grid = levels.map(a => levels.map(nl => eventSpend({ ...x, additionality: a, nonLocal: nl }).retained)), gmax = Math.max(1, ...grid.flat())
   return <div className="evaluation">
     <section className="simulator reveal" id="event-simulator" aria-labelledby="sim-title">

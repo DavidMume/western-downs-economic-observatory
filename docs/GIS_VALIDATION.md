@@ -28,3 +28,10 @@ The dot map shows absolute counts; dot size encodes only the remainder weight. T
 - Dots now carry their Mesh Block `MB_CAT21`. Positions and weights are identical to the audited file, checked coordinate by coordinate. Residents by category: Residential 23,478 (69.4%), Primary Production 9,681 (28.6%), others 659 (1.9%), out of 33,818. This is a land-use category of the block, not an ABS urban/rural (Section of State) classification.
 - Context layer `australia.geojson` is simplified to a 0.01° grid (about 1 km) and is used only for display. Statistical layers are unchanged (SHA-256 identical).
 - Neighbour labels and SA2 value labels sit at polygon centroids of the official shapes.
+
+
+## Forensic checkpoint — 4 December 2026
+
+See [current forensic scope](FINAL_FORENSIC_AUDIT.md) and [housing reconciliation](HOUSING_DATA_RECONCILIATION.md). Earlier audit counts and sign-offs are historical, not proof of exhaustive current verification. Numeric occurrences and their current status are in FORENSIC_DATA_AUDIT.csv. Unknown original model/benchmark and source inconsistencies remain unresolved.
+
+Fresh dot checks read every selected block count from the original ABS workbook and every dot weight. The Bunya Mountains marker lies outside the displayed LGA polygon; it is a cross-boundary destination, not an inside-LGA venue. See FORENSIC_GIS_CHECK.json.

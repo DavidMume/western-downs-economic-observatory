@@ -1,0 +1,23 @@
+{
+  "scope": "Occurrence inventory; not unique facts; semantic coverage of every rendered claim is NOT established",
+  "occurrences": 45615,
+  "by_class": {
+    "json_text_numeric_token": 4396,
+    "coordinate": 24270,
+    "numeric_leaf": 5890,
+    "csv_numeric_cell": 4502,
+    "text_numeric_token": 6006,
+    "pdf_numeric_token": 407,
+    "historical_empirical_claim": 125,
+    "portfolio_numeric_token": 19
+  },
+  "by_status": {
+    "UNVERIFIED": 43431,
+    "VERIFIED_PRIMARY_SOURCE": 1182,
+    "VERIFIED_INDEPENDENT_CALCULATION": 946,
+    "VERIFIED_WITH_LIMITATIONS": 56
+  },
+  "verified_occurrences": 2184,
+  "overall_audit_coverage_percent": null,
+  "reason": "Includes coordinates, repeated exports, code constants and unreviewed text; no defensible denominator of unique empirical claims yet"
+}

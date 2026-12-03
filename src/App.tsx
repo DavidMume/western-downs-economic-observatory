@@ -6,12 +6,13 @@ import { CompareStrips, Figure, fmtNum } from './charts/Charts'
 import Observatory from './dashboard/Observatory'
 import Story from './story/Story'
 import Intelligence from './intelligence/Intelligence'
+import HousingEvidence from './strategy/HousingEvidence'
 import { TargetRegister, Evaluation } from './strategy/Strategy'
 import { boot } from './boot'
 import { CHAPTERS } from './story/scenes'
 import { Header, ChapterHead, Takeaways, Share, Footer, useActiveChapter } from './components/Editorial'
 
-const DATE = new Date('2026-12-02T12:00:00+10:00')
+const DATE = new Date('2026-12-04T12:00:00+10:00')
 
 function App() {
   const [lang, setLang] = useState<Language>(() => { try { return localStorage.getItem('wd-language') === 'es' ? 'es' : 'en' } catch { return 'en' } })
@@ -57,6 +58,7 @@ function App() {
     <Header lang={lang} setLang={setLang} active={active} titles={t.story.toc} />
     <main id="content">
       <Story data={data} lang={lang} />
+      <aside className="register" aria-label={lang === 'en' ? 'Evidence status' : 'Estado de la evidencia'}><p>{lang === 'en' ? 'Forensic review in progress: verification is partial. A raw-data recalculation does not validate every published claim. Unreviewed inventory entries remain explicitly unverified.' : 'Revisión forense en curso: la verificación es parcial. Recalcular datos originales no valida todas las afirmaciones publicadas. Las entradas sin revisar del inventario siguen expresamente no verificadas.'} <a href="https://github.com/DavidMume/western-downs-economic-observatory/blob/main/docs/FINAL_FORENSIC_AUDIT.md">{lang === 'en' ? 'Audit scope and evidence' : 'Alcance y evidencia de la auditoría'}</a></p></aside>
       <TargetRegister data={data} lang={lang} />
       <section className="findings" id="findings" data-chapter="opportunities">
         <div className="findings-inner">
@@ -95,6 +97,7 @@ function App() {
           <div className="table-scroll"><table><thead><tr><th scope="col">{t.official}</th><th scope="col">{t.indicator}</th><th scope="col">{t.opportunity}</th></tr></thead>
             <tbody>{data.strategy.map((p, i) => <tr key={p.pillar}><th scope="row">{lang === 'en' ? p.pillar : p.es}<a href={`${p.source}#page=5`}>WDRC 2023–2028 · p. 5</a></th><td>{t.pillarIndicators[i]}</td><td>{lang === 'en' ? p.opportunity : p.opportunityEs}</td></tr>)}</tbody></table></div>
         </div>
+        <HousingEvidence lang={lang} />
         <Evaluation data={data} lang={lang} />
         <div className="brief-cta reveal"><div><p className="kicker">{t.brief}</p><p>Western Downs Regional Economic Development — Independent Economic Intelligence Brief</p></div><div className="cta-links"><a className="button primary" href="/brief">{t.brief}</a><a className="text-link" href="/western-downs-economic-intelligence-brief.pdf">{t.briefPdf}</a></div></div>
       </section>

@@ -1,10 +1,10 @@
 # Independent recalculation
 
-`scripts/audit_recalculate.py` re-derives every published regional statistic directly from the original ABS DataPack archives. It deliberately does not import any pipeline module. It compares each value with `public/data/observatory.json` and writes the full comparison to `docs/independent_recalculation.csv`. It exits non-zero on any mismatch, and `tests/test_official_values.py` runs it whenever the raw archives are present.
+`scripts/audit_recalculate.py` re-derives a bounded set of published regional statistics from original ABS, DEWR, RTA and QGSO files. It deliberately does not import any pipeline module. It compares each value with `public/data/observatory.json` and writes the full comparison to `docs/independent_recalculation.csv`. It exits non-zero on any mismatch, and `tests/test_official_values.py` runs it whenever the raw archives are present.
 
 ```sh
 .venv/bin/python scripts/audit_recalculate.py
-# 460/460 match; 0 mismatches
+# 509/509 match; 0 mismatches (current suite)
 ```
 
 ## Scope (5 regions × …)
@@ -32,3 +32,8 @@ On Codex's original output, 450 of 455 values matched. The 5 differences were:
 - **Queensland self-LQ.** Every Queensland LQ equals 1 (existing test).
 - **Mesh Block dots.** `build_dots.py` was re-run in a clean scratch directory with only its inputs. The GeoJSON, summary and CSV SHA-256 hashes were identical to the published files.
 - **ERP.** 35,452 appears in both the DS0002 and DS0004 cubes, and the change and components were cross-checked against them.
+
+
+## Forensic checkpoint — 4 December 2026
+
+See [current forensic scope](FINAL_FORENSIC_AUDIT.md) and [housing reconciliation](HOUSING_DATA_RECONCILIATION.md). Earlier audit counts and sign-offs are historical, not proof of exhaustive current verification. Numeric occurrences and their current status are in FORENSIC_DATA_AUDIT.csv. Unknown original model/benchmark and source inconsistencies remain unresolved.

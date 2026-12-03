@@ -49,7 +49,7 @@ Use DATA_LIMITATIONS.md for the priority order and safe comparability requiremen
 
 - Census 2021 DataPacks remain the latest Census release; the 2026 Census was held in August 2026 and its first results are not yet published.
 - ABS Regional population 2024–25 (released 31 March 2026) was the latest ERP release at audit time and has been incorporated.
-- Checked but not yet incorporated (each needs its own geography/vintage handling; none is substituted with modelled data): ABS Counts of Australian Businesses (8165.0), SEIFA 2021 (2033.0.55.001), DEWR Small Area Labour Markets, Jobs and Skills Australia vacancy data, RTA median rents, QGSO population projections, ABARES farm statistics, AEMO generation information. Reason: time-boxed first release; listed as priorities in PROJECT_STATUS.md.
+- Historical first-release backlog (superseded by the Phase 5 additions and current source register): ABS Counts of Australian Businesses (8165.0), SEIFA 2021 (2033.0.55.001), DEWR Small Area Labour Markets, Jobs and Skills Australia vacancy data, RTA median rents, QGSO population projections, ABARES farm statistics, AEMO generation information. Reason: time-boxed first release; listed as priorities in PROJECT_STATUS.md.
 
 ## Basemap (Phase 2)
 
@@ -78,3 +78,10 @@ Downloaded by `scripts/download_strategy.py` (checksums in `data/metadata/source
 | tourism-strategy.pdf | WDRC | Tourism & Destination Events Strategy 2023–2028 (ver. 22.02.23) | Council server refuses scripted download; saved manually, checksummed |
 
 Council web pages read on 3 December 2026 (quoted, not republished): Economic Development; Economic Development Strategy ("How are we tracking?"); Tourism & Destination Events; Major Developments; Buy Western Downs; Small Business Friendly Council; Regional Workforce Plan; Youth Business Program. Partner sites: tsbe.com.au, regionalaustralia.org.au, qsbc.qld.gov.au. RDA DDSW (DNS failure) and TIQ (HTTP 429) could not be read; their roles are marked unverified on the site.
+
+
+## Forensic checkpoint — 4 December 2026
+
+See [current forensic scope](FINAL_FORENSIC_AUDIT.md) and [housing reconciliation](HOUSING_DATA_RECONCILIATION.md). Earlier audit counts and sign-offs are historical, not proof of exhaustive current verification. Numeric occurrences and their current status are in FORENSIC_DATA_AUDIT.csv. Unknown original model/benchmark and source inconsistencies remain unresolved.
+
+FORENSIC_SOURCE_STATUS.csv distinguishes local archives, fresh retrieval and unknown publication dates. ABS, DEWR, QGSO and RTA are different providers; the 509 checks are not all ABS checks. Six fresh workbook downloads matched registered SHA-256 hashes. ERP and SALM release pages were checked; this is not a complete search for newer releases of every source.

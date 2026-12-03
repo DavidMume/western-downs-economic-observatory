@@ -88,7 +88,7 @@ reg = {
    gap={'value': R(approvals[max(approvals)] - 40), 'unit': 'A$m', 'at': 'latest'}, noteKey='approvals'),
  'adii': dict(status='unavailable', latest=None, noteKey='adii'),
  'wellbeing': dict(status='unavailable', latest=None, noteKey='wellbeing'),
- 'labourforce': dict(status='awaiting', reproduced={'value': census['wd']['lf'], 'source': 'ABS Census 2021 G46B (5 fewer than the strategy: Census perturbation differs between products)'}, latest=None,
+ 'labourforce': dict(status='awaiting', reproduced={'value': census['wd']['lf'], 'source': 'ABS Census 2021 G46B (5 fewer than the strategy: cause of the difference not established)'}, latest=None,
    proxy={'name': 'DEWR SALM smoothed labour force (June quarters)', 'series': [[y, v] for y, v in salmJune.items()], 'cagr': R(cagr(salmJune['2021'], salmJune[max(salmJune)], int(max(salmJune)) - 2021)), 'from': '2021', 'to': max(salmJune)}, noteKey='salm'),
  'erp': dict(status='comparable', reproduced={'value': erp['2021'], 'source': 'ABS Regional population 2024–25 (2021 revised)'},
    latest={'value': erp[latestErp], 'unit': '', 'period': f'June {latestErp}, preliminary', 'source': 'ABS Regional population 2024–25'}, trend=[[y, erp[y]] for y in sorted(erp) if y >= '2016'],

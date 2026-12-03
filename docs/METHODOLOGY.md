@@ -106,3 +106,8 @@ SEIFA 2021 Index of Relative Socio-economic Disadvantage (IRSD) is published for
 ### Animated representations (added Phase 3)
 
 Particles in the story are counting units, not people: map dots (up to 20 residents, located in their Mesh Block), age-table dots (≈20 people, rounded per age-sex group, no location) and job dots (≈10 workers by place of work, rounded per industry). Transitions between these universes are labelled resets. Bar, share and LQ morphs keep a single linear (shares) or logarithmic (LQ) scale per state; the waterfall's truncated axis is stated on screen.
+
+
+## Forensic checkpoint — 4 December 2026
+
+See [current forensic scope](FINAL_FORENSIC_AUDIT.md) and [housing reconciliation](HOUSING_DATA_RECONCILIATION.md). Earlier audit counts and sign-offs are historical, not proof of exhaustive current verification. Numeric occurrences and their current status are in FORENSIC_DATA_AUDIT.csv. Unknown original model/benchmark and source inconsistencies remain unresolved.

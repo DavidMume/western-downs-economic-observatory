@@ -34,3 +34,8 @@ The original tests mostly checked internal consistency (identities, file presenc
 - A full independent recalculation run as a test.
 - An ERP/Census separation test and a disclaimer test (Vitest).
 - 8 real-browser Playwright tests: console errors, anchors, EN/ES persistence with identical figures, observatory unavailable periods, overflow at 375/768/1440 px, and that the brief/PDF are served.
+
+
+## Forensic checkpoint — 4 December 2026
+
+See [current forensic scope](FINAL_FORENSIC_AUDIT.md) and [housing reconciliation](HOUSING_DATA_RECONCILIATION.md). Earlier audit counts and sign-offs are historical, not proof of exhaustive current verification. Numeric occurrences and their current status are in FORENSIC_DATA_AUDIT.csv. Unknown original model/benchmark and source inconsistencies remain unresolved.

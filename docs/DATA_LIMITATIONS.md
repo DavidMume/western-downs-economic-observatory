@@ -45,3 +45,10 @@ See FINAL_SCIENTIFIC_AUDIT.md and ECONOMIC_INFERENCE_AUDIT.csv. Business stocks,
 - Visitor numbers: NVS→DoTS break (January 2025). TRA LGA profile values not extracted. No verified event attendance.
 - The 10-year average of approvals quoted by the strategy (A$42.2m) needs data before 2018–19, not yet retrieved.
 - Programme effects are not evaluated; the programme matrix proposes methods only.
+
+
+## Forensic checkpoint — 4 December 2026
+
+See [current forensic scope](FINAL_FORENSIC_AUDIT.md) and [housing reconciliation](HOUSING_DATA_RECONCILIATION.md). Earlier audit counts and sign-offs are historical, not proof of exhaustive current verification. Numeric occurrences and their current status are in FORENSIC_DATA_AUDIT.csv. Unknown original model/benchmark and source inconsistencies remain unresolved.
+
+Business sizes now use official published marginal counts, not sums of industry-size cells. Queensland industry composition still sums available LGA rows; missing/suppressed local cells are omitted, not evidence of zero activity. Published total and classified row sum are deliberately separate.

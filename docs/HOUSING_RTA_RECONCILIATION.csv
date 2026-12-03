@@ -1,0 +1,64 @@
+locality,type,period,rent,newBonds,bondSheet,bondRow,sheet,row,column,status,note
+Dalby,Flat 1,2026-Sep,,5.0,5 sub-new-bonds,1789,4 sub-rents,1611,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Dalby,Flat 2,2026-Sep,360.0,15.0,5 sub-new-bonds,1790,4 sub-rents,1612,41,VERIFIED_PRIMARY_SOURCE,Missing/suppressed is not zero; new bonds not advertised prices
+Dalby,Flat 3,2026-Sep,,,5 sub-new-bonds,1791,4 sub-rents,1613,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Dalby,House 2,2026-Sep,,2.0,5 sub-new-bonds,1792,4 sub-rents,1614,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Dalby,House 3,2026-Sep,520.0,26.0,5 sub-new-bonds,1793,4 sub-rents,1615,41,VERIFIED_PRIMARY_SOURCE,Missing/suppressed is not zero; new bonds not advertised prices
+Dalby,House 4,2026-Sep,585.0,28.0,5 sub-new-bonds,1794,4 sub-rents,1616,41,VERIFIED_PRIMARY_SOURCE,Missing/suppressed is not zero; new bonds not advertised prices
+Dalby,Townhouse 2,2026-Sep,,1.0,5 sub-new-bonds,1795,4 sub-rents,1617,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Dalby,Townhouse 3,2026-Sep,,,5 sub-new-bonds,1796,4 sub-rents,1618,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Dalby,All dwellings,2026-Sep,495.0,92.0,5 sub-new-bonds,1798,4 sub-rents,1619,41,VERIFIED_PRIMARY_SOURCE,Missing/suppressed is not zero; new bonds not advertised prices
+Chinchilla,Flat 1,2026-Sep,,1.0,5 sub-new-bonds,1409,4 sub-rents,1269,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Chinchilla,Flat 2,2026-Sep,,7.0,5 sub-new-bonds,1410,4 sub-rents,1270,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Chinchilla,Flat 3,2026-Sep,470.0,20.0,5 sub-new-bonds,1411,4 sub-rents,1271,41,VERIFIED_PRIMARY_SOURCE,Missing/suppressed is not zero; new bonds not advertised prices
+Chinchilla,House 2,2026-Sep,,3.0,5 sub-new-bonds,1412,4 sub-rents,1272,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Chinchilla,House 3,2026-Sep,500.0,17.0,5 sub-new-bonds,1413,4 sub-rents,1273,41,VERIFIED_PRIMARY_SOURCE,Missing/suppressed is not zero; new bonds not advertised prices
+Chinchilla,House 4,2026-Sep,580.0,28.0,5 sub-new-bonds,1414,4 sub-rents,1274,41,VERIFIED_PRIMARY_SOURCE,Missing/suppressed is not zero; new bonds not advertised prices
+Chinchilla,Townhouse 2,2026-Sep,,1.0,5 sub-new-bonds,1415,4 sub-rents,1275,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Chinchilla,Townhouse 3,2026-Sep,,3.0,5 sub-new-bonds,1416,4 sub-rents,1276,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Chinchilla,All dwellings,2026-Sep,500.0,86.0,5 sub-new-bonds,1418,4 sub-rents,1277,41,VERIFIED_PRIMARY_SOURCE,Missing/suppressed is not zero; new bonds not advertised prices
+Miles,Flat 1,2026-Sep,,4.0,5 sub-new-bonds,3829,4 sub-rents,3447,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Miles,Flat 2,2026-Sep,,2.0,5 sub-new-bonds,3830,4 sub-rents,3448,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Miles,Flat 3,2026-Sep,,1.0,5 sub-new-bonds,3831,4 sub-rents,3449,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Miles,House 2,2026-Sep,,2.0,5 sub-new-bonds,3832,4 sub-rents,3450,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Miles,House 3,2026-Sep,,6.0,5 sub-new-bonds,3833,4 sub-rents,3451,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Miles,House 4,2026-Sep,,4.0,5 sub-new-bonds,3834,4 sub-rents,3452,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Miles,Townhouse 2,2026-Sep,,,5 sub-new-bonds,3835,4 sub-rents,3453,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Miles,Townhouse 3,2026-Sep,,2.0,5 sub-new-bonds,3836,4 sub-rents,3454,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Miles,All dwellings,2026-Sep,430.0,25.0,5 sub-new-bonds,3838,4 sub-rents,3455,41,VERIFIED_PRIMARY_SOURCE,Missing/suppressed is not zero; new bonds not advertised prices
+Tara,Flat 1,2026-Sep,,,5 sub-new-bonds,,4 sub-rents,,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Tara,Flat 2,2026-Sep,,,5 sub-new-bonds,,4 sub-rents,,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Tara,Flat 3,2026-Sep,,,5 sub-new-bonds,,4 sub-rents,,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Tara,House 2,2026-Sep,,,5 sub-new-bonds,,4 sub-rents,,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Tara,House 3,2026-Sep,,,5 sub-new-bonds,,4 sub-rents,,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Tara,House 4,2026-Sep,,,5 sub-new-bonds,,4 sub-rents,,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Tara,Townhouse 2,2026-Sep,,,5 sub-new-bonds,,4 sub-rents,,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Tara,Townhouse 3,2026-Sep,,,5 sub-new-bonds,,4 sub-rents,,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Tara,All dwellings,2026-Sep,,,5 sub-new-bonds,,4 sub-rents,,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Jandowae,Flat 1,2026-Sep,,,5 sub-new-bonds,,4 sub-rents,,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Jandowae,Flat 2,2026-Sep,,,5 sub-new-bonds,,4 sub-rents,,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Jandowae,Flat 3,2026-Sep,,,5 sub-new-bonds,,4 sub-rents,,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Jandowae,House 2,2026-Sep,,,5 sub-new-bonds,,4 sub-rents,,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Jandowae,House 3,2026-Sep,,,5 sub-new-bonds,,4 sub-rents,,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Jandowae,House 4,2026-Sep,,,5 sub-new-bonds,,4 sub-rents,,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Jandowae,Townhouse 2,2026-Sep,,,5 sub-new-bonds,,4 sub-rents,,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Jandowae,Townhouse 3,2026-Sep,,,5 sub-new-bonds,,4 sub-rents,,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Jandowae,All dwellings,2026-Sep,,,5 sub-new-bonds,,4 sub-rents,,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Wandoan,Flat 1,2026-Sep,,3.0,5 sub-new-bonds,6369,4 sub-rents,5733,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Wandoan,Flat 2,2026-Sep,,1.0,5 sub-new-bonds,6370,4 sub-rents,5734,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Wandoan,Flat 3,2026-Sep,,1.0,5 sub-new-bonds,6371,4 sub-rents,5735,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Wandoan,House 2,2026-Sep,,,5 sub-new-bonds,6372,4 sub-rents,5736,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Wandoan,House 3,2026-Sep,,5.0,5 sub-new-bonds,6373,4 sub-rents,5737,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Wandoan,House 4,2026-Sep,,2.0,5 sub-new-bonds,6374,4 sub-rents,5738,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Wandoan,Townhouse 2,2026-Sep,,2.0,5 sub-new-bonds,6375,4 sub-rents,5739,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Wandoan,Townhouse 3,2026-Sep,,3.0,5 sub-new-bonds,6376,4 sub-rents,5740,41,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Wandoan,All dwellings,2026-Sep,350.0,18.0,5 sub-new-bonds,6378,4 sub-rents,5741,41,VERIFIED_PRIMARY_SOURCE,Missing/suppressed is not zero; new bonds not advertised prices
+Western Downs (R),Flat 1,2026-Sep,310.0,14.0,8 lga-new-bonds,419,7 lga-rents ,378,63,VERIFIED_PRIMARY_SOURCE,Missing/suppressed is not zero; new bonds not advertised prices
+Western Downs (R),Flat 2,2026-Sep,350.0,28.0,8 lga-new-bonds,420,7 lga-rents ,379,63,VERIFIED_PRIMARY_SOURCE,Missing/suppressed is not zero; new bonds not advertised prices
+Western Downs (R),Flat 3,2026-Sep,470.0,23.0,8 lga-new-bonds,421,7 lga-rents ,380,63,VERIFIED_PRIMARY_SOURCE,Missing/suppressed is not zero; new bonds not advertised prices
+Western Downs (R),House 2,2026-Sep,350.0,13.0,8 lga-new-bonds,422,7 lga-rents ,381,63,VERIFIED_PRIMARY_SOURCE,Missing/suppressed is not zero; new bonds not advertised prices
+Western Downs (R),House 3,2026-Sep,480.0,60.0,8 lga-new-bonds,423,7 lga-rents ,382,63,VERIFIED_PRIMARY_SOURCE,Missing/suppressed is not zero; new bonds not advertised prices
+Western Downs (R),House 4,2026-Sep,560.0,65.0,8 lga-new-bonds,424,7 lga-rents ,383,63,VERIFIED_PRIMARY_SOURCE,Missing/suppressed is not zero; new bonds not advertised prices
+Western Downs (R),Townhouse 2,2026-Sep,,4.0,8 lga-new-bonds,425,7 lga-rents ,384,63,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Western Downs (R),Townhouse 3,2026-Sep,,8.0,8 lga-new-bonds,426,7 lga-rents ,385,63,UNVERIFIED,Missing/suppressed is not zero; new bonds not advertised prices
+Western Downs (R),All dwellings,2026-Sep,470.0,244.0,8 lga-new-bonds,428,7 lga-rents ,386,63,VERIFIED_PRIMARY_SOURCE,Missing/suppressed is not zero; new bonds not advertised prices

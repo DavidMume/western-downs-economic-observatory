@@ -35,7 +35,7 @@ def main():
     projects = '\n'.join(f"| {p['name']} | {p['location']} | {p['industry']} | {p['status']} | {n(p['valueMillionAUD'])} | p. {p['page']} |" for p in d['projects'])
     text = f'''# Western Downs Regional Economic Development — Independent Economic Intelligence Brief
 
-Juan David Muñoz Mendivelso · Economist & Data Scientist · 3 December 2026 · [Interactive observatory]({SITE}) · [Code and data]({REPO})
+Juan David Muñoz Mendivelso · Economist & Data Scientist · 4 December 2026 · [Interactive observatory]({SITE}) · [Code and data]({REPO})
 
 This is an independent research and portfolio project. It is not affiliated with, endorsed by, or commissioned by Western Downs Regional Council.
 
@@ -73,9 +73,9 @@ The three highest workplace location quotients are {', '.join(f"{s['name']} ({s[
 
 An LQ measures relative employment share. It says nothing about productivity, profitability or competitiveness.
 
-The Council's strategy (p. 6) publishes its own quotients. They differ from the Census-based values because the strategy does not state its provider or benchmark, and its snapshot (p. 3) uses NIEIR modelled employment, which is much larger than the Census count for construction and manufacturing. Both series are kept; neither is treated as an error.
+The Council's strategy (p. 6) publishes its own quotients. Their provider and reference economy are not stated. The snapshot (p. 3) cites ABS and NIEIR jointly without itemising each indicator; its employment counts differ from Census workplace counts. Those observations do not establish the cause of the LQ discrepancy. The source model, benchmark and revisions have not been reproduced. Keep the series separate; the discrepancy has no conclusively established cause.
 
-| Industry | Strategy LQ | Census LQ (place of work, vs Queensland) | Strategy jobs (NIEIR, 2021) | Census jobs (2021) |
+| Industry | Strategy LQ | Census LQ (place of work, vs Queensland) | Strategy jobs (Council snapshot) | Census jobs (2021) |
 |---|---|---|---|---|
 {recon}
 
@@ -128,11 +128,17 @@ Each opportunity rests on descriptive evidence. None is a causal finding.
 - *Risks:* Low participation may reflect age structure rather than barriers to work.
 - *Further investigation:* Age-standardised participation, DEWR Small Area Labour Markets, and Jobs and Skills Australia vacancy data.
 
+### Rental evidence update — 4 December 2026
+
+The Census median of A$240/week describes 2021 rental payments. The RTA September 2026 median is A$470/week for all newly bonded Western Downs dwellings (244 new bonds). Four-bedroom houses are a different segment: A$585/week in Dalby (28 bonds), A$580 in Chinchilla (28) and A$560 across the LGA (65). Missing or suppressed cells are not zero. These are contracted rents, not current asking prices or a vacancy measure. Direct portal access did not yield a verifiable current listing sample; no asking-price median or listing count is asserted. See [housing reconciliation]({REPO}/blob/main/docs/HOUSING_DATA_RECONCILIATION.md).
+
+This forensic review is partial. A numeric occurrence inventory does not establish verification of every claim; the historical automated checks are narrower than the whole publication. See [scope and unresolved evidence]({REPO}/blob/main/docs/FINAL_FORENSIC_AUDIT.md).
+
 ## 10. Tracking Western Downs 2028 — from strategy to evidence
 
-The Economic Development Strategy 2023–2028 sets five pillars (Jobs & Skills; Liveability & Infrastructure; Population; Productivity & Innovation; Sustainability & Resilience) and six guiding principles (Collaborative, Socially Inclusive, Sustainable, Community Oriented, Business Friendly, Innovative). Its targets (p. 6) use data current in January 2023. Each is paired below with the latest observation that uses the same definition and provider; where none exists, the table says so rather than computing a gap.
+The Economic Development Strategy 2023–2028 sets five pillars (Jobs & Skills; Liveability & Infrastructure; Population; Productivity & Innovation; Sustainability & Resilience) and six guiding principles (Collaborative, Socially Inclusive, Sustainable, Community Oriented, Business Friendly, Innovative). Its targets (p. 6) use data current in January 2023. Each row distinguishes comparable observations, proxies and unavailable series. A proxy or a different method is not a verified result against the target; no gap is computed where comparison is invalid.
 
-| Pillar | Target | Strategy baseline | Latest comparable observation | 2028 target | Status |
+| Pillar | Target | Strategy baseline | Latest observation / proxy (see status) | 2028 target | Status |
 |---|---|---|---|---|---|
 {tracker}
 
@@ -142,9 +148,9 @@ The Economic Development Strategy 2023–2028 sets five pillars (Jobs & Skills; 
 
 ## 11. Visitor economy and events
 
-The Tourism & Destination Events Strategy 2023–2028 (p. 3) recorded {n(co['tourism']['snapshot']['visitors'])} visitors a year, an average stay of {co['tourism']['snapshot']['avgStay']} nights and tourism value added of A${co['tourism']['snapshot']['valueAddedM']}m (NIEIR, 2021). Its 2028 targets (p. 7) include {n(tt['visitors']['target'])} visitors a year, {n(tt['events']['target'])} visitors to six supported destination events every two years (baseline {n(tt['events']['base'])}) and 175 ATDW listings (baseline {tt['atdw']['base']}). Council now reports {tt['atdw']['reported']} listings. Visitor numbers are not comparable over time: from January 2025 Tourism Research Australia replaced the National Visitor Survey with Domestic Tourism Statistics, as Council notes. No attendance figure for any individual event is published in a verifiable form, so none is used.
+The Tourism & Destination Events Strategy 2023–2028 (p. 3) recorded {n(co['tourism']['snapshot']['visitors'])} visitors a year, an average stay of {co['tourism']['snapshot']['avgStay']} nights and tourism value added of A${co['tourism']['snapshot']['valueAddedM']}m (NIEIR, 2021). Its 2028 targets (p. 7) include {n(tt['visitors']['target'])} visitors a year, {n(tt['events']['target'])} visitors to six supported destination events every two years (baseline {n(tt['events']['base'])}) and 175 ATDW listings (baseline {tt['atdw']['base']}). Council now reports {tt['atdw']['reported']} listings. Visitor numbers are not comparable over time: from January 2025 Tourism Research Australia replaced the National Visitor Survey with Domestic Tourism Statistics, as Council notes. The Council gives a historical Big Skies baseline of 1,366 visitors on p. 7; this is not a fresh independent attendance count. No event impact is inferred. Page 3 cites TRA as 2001 and displays 51% day / 48% overnight, whereas p. 7 states 48% day / 51% overnight. The 2028 visitor-mix targets sum to 97%. These source inconsistencies remain unresolved. The 1.8-night figure is quoted, not validated as an overnight-visitor mean; the original TRA and NIEIR records and price basis were not reproduced.
 
-The website's event-spending tool separates gross visitor expenditure, additional direct expenditure and locally retained expenditure, all from assumptions the reader sets. Net benefit, GRP impact and return on public spending are deliberately not estimated: they need event costs, displacement, leakage and a regional input–output model.
+The website's event-spending tool separates gross visitor expenditure, additional direct expenditure and locally retained expenditure, all from assumptions the reader sets. Net benefit, GRP impact and return on public spending are deliberately not estimated: net benefit and ROI need costs, a counterfactual and an evaluation perspective; GRP impact needs a regional production model.
 
 ## 12. Business development programmes and evaluation
 
@@ -215,6 +221,7 @@ def render(text):
         lines = block.split('\n')
         if block.startswith('# '): out.append(f'<h1>{inline(block[2:])}</h1>')
         elif block.startswith('## '): out.append(f'<h2>{inline(block[3:])}</h2>')
+        elif block.startswith('### '): out.append(f'<h3>{inline(block[4:])}</h3>')
         elif block.startswith('|'):
             rows = [[c.strip() for c in l.strip('|').split('|')] for l in lines if not set(l) <= set('|-')]
             out.append('<table><thead><tr>' + ''.join(f'<th>{inline(c)}</th>' for c in rows[0]) + '</tr></thead><tbody>'

@@ -96,3 +96,8 @@ Code: MIT. ABS data/derived geometry: CC BY 4.0 subject to ABS conditions. Counc
 ## Economic inference review (2 December 2026)
 
 The new [scientific audit](docs/FINAL_SCIENTIFIC_AUDIT.md) challenges earlier interpretations rather than treating reproducible statistics as proof of mechanisms. Read it with [the inference register](docs/ECONOMIC_INFERENCE_AUDIT.csv). The evidence catalogue is not a composite score or programme-impact evaluation.
+
+
+### Current forensic review
+
+Verification remains partial. The [forensic report](docs/FINAL_FORENSIC_AUDIT.md), [numeric occurrence inventory](docs/FORENSIC_DATA_AUDIT.csv) and [rental reconciliation](docs/HOUSING_DATA_RECONCILIATION.md) distinguish source evidence from unreviewed claims. Historical 509-check results are a bounded recalculation suite, not a certificate for the whole publication.

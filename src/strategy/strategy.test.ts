@@ -27,7 +27,7 @@ describe('Council strategy tracker', () => {
     }
     expect(Object.keys(strategyText.en.notes).sort()).toEqual(Object.keys(strategyText.es.notes).sort())
   })
-  it('maps only places inside the Western Downs area (with the Bunya Mountains on its eastern edge)', () => {
+  it('keeps approximate locality markers within the regional display bounds (not a polygon containment test)', () => {
     for (const p of co.places) { expect(p.lng).toBeGreaterThan(149.09); expect(p.lng).toBeLessThan(151.68); expect(p.lat).toBeGreaterThan(-28.02); expect(p.lat).toBeLessThan(-25.59) }
   })
 })

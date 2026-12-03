@@ -1,0 +1,57 @@
+{
+  "meshblocks_checked": 688,
+  "dots_checked": 1960,
+  "raw_person_sum": 33818,
+  "dot_weight_sum": 33818,
+  "census_lga": 33843.0,
+  "difference": -25,
+  "difference_cause": "Not established; no assumption of perturbation or rounding",
+  "markers": [
+    {
+      "name": "Chinchilla",
+      "inside_simplified_lga": true,
+      "coordinate_status": "Approximate locality; original point provenance not independently reproduced"
+    },
+    {
+      "name": "Dalby",
+      "inside_simplified_lga": true,
+      "coordinate_status": "Approximate locality; original point provenance not independently reproduced"
+    },
+    {
+      "name": "Miles",
+      "inside_simplified_lga": true,
+      "coordinate_status": "Approximate locality; original point provenance not independently reproduced"
+    },
+    {
+      "name": "Tara",
+      "inside_simplified_lga": true,
+      "coordinate_status": "Approximate locality; original point provenance not independently reproduced"
+    },
+    {
+      "name": "Jandowae",
+      "inside_simplified_lga": true,
+      "coordinate_status": "Approximate locality; original point provenance not independently reproduced"
+    },
+    {
+      "name": "Wandoan",
+      "inside_simplified_lga": true,
+      "coordinate_status": "Approximate locality; original point provenance not independently reproduced"
+    },
+    {
+      "name": "Bell",
+      "inside_simplified_lga": true,
+      "coordinate_status": "Approximate locality; original point provenance not independently reproduced"
+    },
+    {
+      "name": "Moonie",
+      "inside_simplified_lga": true,
+      "coordinate_status": "Approximate locality; original point provenance not independently reproduced"
+    },
+    {
+      "name": "Bunya Mountains",
+      "inside_simplified_lga": false,
+      "coordinate_status": "Approximate locality; original point provenance not independently reproduced"
+    }
+  ],
+  "limitation": "Containment uses archived processed block geometries and published simplified LGA. Does not independently reconstruct all ASGS boundary processing or verify marker positions as venue coordinates."
+}

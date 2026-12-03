@@ -23,3 +23,8 @@ See FINAL_SCIENTIFIC_AUDIT.md and ECONOMIC_INFERENCE_AUDIT.csv. Business stocks,
 4. **The strategy's location quotients and Census quotients answer different questions.** NIEIR's modelled construction (3,978) and manufacturing (1,619) jobs are 2.3–2.6 times the Census counts, so the strategy's construction LQ (2.04) and manufacturing LQ (1.13) cannot be compared with Census-based values (1.02, 0.76). Agriculture is the reverse (strategy 4.28, Census 6.51).
 5. **Five of the eight challenges the strategy names can be measured with open data**; none has evidence of a causal effect on growth.
 6. **Council reports some goals as met** (youth unemployment, participation, productivity expectations). Open data cannot yet confirm these: participation needs the 2026 Census, and the youth baseline is not reproducible.
+
+
+## Forensic checkpoint — 4 December 2026
+
+See [current forensic scope](FINAL_FORENSIC_AUDIT.md) and [housing reconciliation](HOUSING_DATA_RECONCILIATION.md). Earlier audit counts and sign-offs are historical, not proof of exhaustive current verification. Numeric occurrences and their current status are in FORENSIC_DATA_AUDIT.csv. Unknown original model/benchmark and source inconsistencies remain unresolved.
