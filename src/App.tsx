@@ -6,6 +6,7 @@ import { CompareStrips, Figure, fmtNum } from './charts/Charts'
 import Observatory from './dashboard/Observatory'
 import Story from './story/Story'
 import Intelligence from './intelligence/Intelligence'
+import { TargetRegister, Evaluation } from './strategy/Strategy'
 import { boot } from './boot'
 import { CHAPTERS } from './story/scenes'
 import { Header, ChapterHead, Takeaways, Share, Footer, useActiveChapter } from './components/Editorial'
@@ -56,6 +57,7 @@ function App() {
     <Header lang={lang} setLang={setLang} active={active} titles={t.story.toc} />
     <main id="content">
       <Story data={data} lang={lang} />
+      <TargetRegister data={data} lang={lang} />
       <section className="findings" id="findings" data-chapter="opportunities">
         <div className="findings-inner">
           <p className="kicker">{t.story.summaryKicker}</p><h2 className="reveal">{t.story.summaryTitle}</h2>
@@ -93,6 +95,7 @@ function App() {
           <div className="table-scroll"><table><thead><tr><th scope="col">{t.official}</th><th scope="col">{t.indicator}</th><th scope="col">{t.opportunity}</th></tr></thead>
             <tbody>{data.strategy.map((p, i) => <tr key={p.pillar}><th scope="row">{lang === 'en' ? p.pillar : p.es}<a href={`${p.source}#page=5`}>WDRC 2023–2028 · p. 5</a></th><td>{t.pillarIndicators[i]}</td><td>{lang === 'en' ? p.opportunity : p.opportunityEs}</td></tr>)}</tbody></table></div>
         </div>
+        <Evaluation data={data} lang={lang} />
         <div className="brief-cta reveal"><div><p className="kicker">{t.brief}</p><p>Western Downs Regional Economic Development — Independent Economic Intelligence Brief</p></div><div className="cta-links"><a className="button primary" href="/brief">{t.brief}</a><a className="text-link" href="/western-downs-economic-intelligence-brief.pdf">{t.briefPdf}</a></div></div>
       </section>
 

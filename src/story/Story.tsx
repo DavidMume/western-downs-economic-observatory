@@ -8,6 +8,7 @@ import { STEPS, CHAPTERS } from './scenes'
 import { useScrollStory } from './scroll'
 import ChartStage from './ChartStage'
 import type { Bridge } from './MapStage'
+import { strategyText } from '../i18n/strategy'
 
 const MapStage = lazy(() => import('./MapStage'))
 const LEGEND_COLORS = { income: ['#E8DDCB', '#B9C2A6', '#6F8F79', '#173D35'], warm: ['#EFE0CF', '#DDB096', '#C5866A', '#8F4A33'] }
@@ -72,6 +73,7 @@ export default function Story({ data, lang }: { data: Data | null; lang: Languag
       incLow: n(sa2.Tara?.income ?? 0), incHigh: n(sa2.Chinchilla?.income ?? 0), unHigh: n(sa2.Tara?.unemployment ?? 0, 1), unLow: n(sa2['Miles - Wandoan']?.unemployment ?? 0, 1),
       taraDec: String(sa2.Tara?.decileAus ?? ''), taraIrsd: n(sa2.Tara?.irsd ?? 0), wdDec: String(wd.seifa?.decileAus ?? ''), wdDecQ: String(wd.seifa?.decileQld ?? ''),
       projN: String(data.projects.length), mix_status: t.statusMix(counts),
+      ...councilValues(data, lang),
     }
   }, [data, t, lang])
 
@@ -81,6 +83,7 @@ export default function Story({ data, lang }: { data: Data | null; lang: Languag
       return <li key={k}><span className={`lg-dot ${c}`} />{t.atlas.legendCats[k]} · <b>{n(v)}</b> ({n((100 * v) / data.mesh.population, 1)}%)</li> })}</ul>,
     income: <Classes title={t.story.legend.income} colors={LEGEND_COLORS.income} labels={[`< ${n(1100)}`, `${n(1100)}–${n(1300)}`, `${n(1300)}–${n(1500)}`, `≥ ${n(1500)}`]} />,
     unemployment: <Classes title={t.story.legend.unemployment} colors={LEGEND_COLORS.warm} labels={[`< ${n(3)}%`, `${n(3)}–${n(4)}%`, `${n(4)}–${n(6)}%`, `≥ ${n(6)}%`]} />,
+    visitor: <ul><li><span className="lg-dot vis-event" />{strategyText[lang].c.visitorLegend[0]}</li><li><span className="lg-dot vis-vic" />{strategyText[lang].c.visitorLegend[1]}</li><li><span className="lg-dot vis-dest" />{strategyText[lang].c.visitorLegend[2]}</li></ul>,
     seifa: <Classes title={t.story.legend.seifa} colors={[...LEGEND_COLORS.warm].reverse()} labels={['D1', 'D2', 'D3–4', 'D5+']} />,
   }
   const key = STEPS[active].key
@@ -90,7 +93,7 @@ export default function Story({ data, lang }: { data: Data | null; lang: Languag
   return <section className="story" ref={root} aria-label={t.story.mapLabel}>
     <div className="story-stage">
       <Boundary fallback={<p className="map-error">{t.story.mapError}</p>}>
-        {data && mapOn && <Suspense fallback={null}><MapStage story={story} lang={lang} bridge={bridge} /></Suspense>}
+        {data && mapOn && <Suspense fallback={null}><MapStage story={story} lang={lang} bridge={bridge} places={data.council.places} /></Suspense>}
       </Boundary>
       {data && <ChartStage data={data} lang={lang} story={story} bridge={bridge} />}
       <div className="stage-tint" ref={tint} aria-hidden="true" />
@@ -152,6 +155,36 @@ function useTables(data: Data | null, lang: Language) {
       quadrants: <T head={[t.industryLabel, 'LQ', t.story.c.growthWd, t.story.c.growthQ, t.story.c.gap, t.story.c.employed2021]} rows={[...data.development.matrix.industries].sort((a, b) => b.relGrowth - a.relGrowth).map(m => [ind(m.id), n(m.lq, 2), `${n(m.growth, 1)}%`, `${n(m.qldGrowth, 1)}%`, `${m.relGrowth >= 0 ? '+' : '−'}${n(Math.abs(m.relGrowth), 1)}`, n(m.employment) + (m.small ? ' ◌' : '')])} />,
       outlook: <T head={[t.year, t.story.c.series.low, t.story.c.series.medium, t.story.c.series.high]} rows={Object.keys(data.development.projections.LGA37310.medium).map(y => [y, ...(['low', 'medium', 'high'] as const).map(k => n(data.development.projections.LGA37310[k][y]))])} />,
       status: <T head={[t.projectLabel, t.investment, 'Status']} rows={data.projects.map(p => [p.name, `A$${n(p.valueMillionAUD)}m`, t.status[p.status]])} />,
+      ...councilTables(data, lang, T),
     } as Record<string, ReactNode>
   }, [data, lang])
+}
+
+/** Values for the Council-strategy steps; every figure comes from strategy-tracker.json. */
+function councilValues(data: Data, lang: Language): Record<string, string> {
+  const co = data.council, n = (v: number, d = 0) => fmtNum(lang, v, d), T = Object.fromEntries(co.targets.map(x => [x.id, x]))
+  const rec = Object.fromEntries(co.reconciliation.industries.map(r => [r.id, r])), tt = Object.fromEntries(co.tourism.targets.map(x => [x.id, x]))
+  const count = (s: string) => String(co.targets.filter(x => x.status === s).length), erp = T.erp, ap = Object.entries(co.approvals)
+  const lqv: Record<string, string> = {}
+  for (const id of ['A', 'B', 'C', 'D', 'E']) { lqv['s' + id] = n(rec[id].strategyLQ, 2); lqv['c' + id] = n(rec[id].censusLQ, 2); lqv['s' + id + 'j'] = n(rec[id].strategyJobs); lqv['c' + id + 'j'] = n(rec[id].censusJobs) }
+  return { ...lqv, vics: String(co.places.filter(p => p.vic).length), visitors: n(co.tourism.snapshot.visitors), events: n(tt.events.base), atdw: n(tt.atdw.base), atdwNow: n(tt.atdw.reported ?? 0),
+    jobs: n(co.challenges.jobs as number), employed: n(co.challenges.employed as number),
+    vision: co.vision[lang], nTargets: String(co.targets.length), nQual: String(co.qualitative.length), nComparable: count('comparable'), nProxy: count('proxy'), nAwait: count('awaiting'),
+    nNot: count('not-comparable'), nNa: String(co.targets.filter(x => x.status === 'unavailable' || x.status === 'council').length),
+    ps: n(co.census.wd.postschool, 1), psQ: n(co.census.qld.postschool, 1), psGap: n(50 - co.census.wd.postschool, 1), pa: n(co.census.wd.participation, 1), paQ: n(co.census.qld.participation, 1),
+    erpCagr: n(erp.cagr!, 2), erpLatest: n(erp.latest!.value), erpYear: erp.path!.year, erpGap: n(Math.abs(erp.gap!.value)), bizCagr: n(T.business.cagr!, 1), salmCagr: n(T.labourforce.proxy!.cagr, 1),
+    base: n(co.approvals['2021–22'], 1), prev: n(ap[ap.length - 2][1], 1), prevFy: ap[ap.length - 2][0], latest: n(ap[ap.length - 1][1], 1), latestFy: ap[ap.length - 1][0] }
+}
+
+type Tbl = (p: { head: string[]; rows: (string | number)[][] }) => ReactNode
+function councilTables(data: Data, lang: Language, T: Tbl): Record<string, ReactNode> {
+  const co = data.council, st = strategyText[lang], t = translations[lang], n = (v: number, d = 0) => fmtNum(lang, v, d)
+  const ind = (id: string) => t.story.ind[id as keyof typeof t.story.ind]
+  return {
+    lqCouncil: <T head={[t.industryLabel, ...st.c.lqHead]} rows={co.reconciliation.industries.map(r => [ind(r.id), n(r.strategyLQ, 2), n(r.censusLQ, 2), n(r.residentLQ, 2), n(r.strategyJobs), n(r.censusJobs)])} />,
+    visitorTargets: <T head={['', st.c.baseline, st.c.target, st.c.reported]} rows={co.tourism.targets.map(x => [lang === 'en' ? x.en : x.es, n(x.base), n(x.target), x.reported ? n(x.reported) : x.comparability ? st.c.breakNote : '—'])} />,
+    approvals: <T head={[t.year, 'A$m']} rows={Object.entries(co.approvals).map(([k, v]) => [k, n(v, 1)])} />,
+    growthPaths: <T head={[t.year, st.c.erp, st.c.salm]} rows={co.targets.find(x => x.id === 'erp')!.trend!.map(([y, v]) => [y, n(v), n(co.targets.find(x => x.id === 'labourforce')!.proxy!.series.find(s => s[0] === y)?.[1] ?? NaN)])} />,
+    scorecard: <T head={[st.ui.head[0], st.ui.head[1], st.ui.head[3], st.ui.head[4], st.ui.head[6]]} rows={co.targets.map(x => [lang === 'en' ? x.en : x.es, lang === 'en' ? x.baselineEn : x.baselineEs, x.latest ? `${n(x.latest.value, x.latest.value % 1 ? 1 : 0)} (${x.latest.period})` : st.ui.unavailable, lang === 'en' ? x.targetEn : x.targetEs, st.c.status[x.status]])} />,
+  }
 }

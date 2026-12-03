@@ -24,6 +24,8 @@ export const STEPS = [
   { key: 'bars', stage: 'chart', chapter: 'economy' },
   { key: 'shares', stage: 'chart', chapter: 'specialisation', id: 'specialisation' },
   { key: 'lq', stage: 'chart', chapter: 'specialisation' },
+  // The five industries the Council's strategy quantifies keep their positions while its own quotients are added.
+  { key: 'lqCouncil', stage: 'chart', chapter: 'specialisation' },
   { key: 'waterfall', stage: 'chart', chapter: 'change', id: 'change' },
   { key: 'residual', stage: 'chart', chapter: 'change' },
   // The residual per worker becomes the vertical axis of the opportunity matrix.
@@ -32,11 +34,21 @@ export const STEPS = [
   { key: 'quadrants', stage: 'chart', chapter: 'change' },
   { key: 'status', stage: 'chart', chapter: 'investment', id: 'investment' },
   { key: 'locality', stage: 'chart', chapter: 'investment' },
+  // Back to the map (same camera as the settlement steps) for destinations, then the Council's tourism targets.
+  { key: 'visitor', stage: 'map', chapter: 'visitor', id: 'visitor' },
+  { key: 'visitorTargets', stage: 'chart', chapter: 'visitor' },
+  { key: 'constraints', stage: 'chart', chapter: 'constraints', id: 'constraints' },
+  // Tracking Western Downs 2028: framework → Census baselines → growth paths → a target already crossed → status of all.
+  { key: 'pillars', stage: 'chart', chapter: 'tracker', id: 'tracker' },
+  { key: 'skills', stage: 'chart', chapter: 'tracker' },
+  { key: 'growthPaths', stage: 'chart', chapter: 'tracker' },
+  { key: 'approvals', stage: 'chart', chapter: 'tracker' },
+  { key: 'scorecard', stage: 'chart', chapter: 'tracker' },
 ] as const satisfies readonly { key: string; stage: Stage; chapter: string; id?: string }[]
 
 export type StepKey = typeof STEPS[number]['key']
 export const S = Object.fromEntries(STEPS.map((s, i) => [s.key, i])) as Record<StepKey, number>
-export const CHAPTERS = ['territory', 'settlement', 'social', 'demography', 'population', 'economy', 'specialisation', 'change', 'investment', 'opportunities', 'intelligence', 'observatory', 'methodology'] as const
+export const CHAPTERS = ['territory', 'settlement', 'social', 'demography', 'population', 'economy', 'specialisation', 'change', 'investment', 'visitor', 'constraints', 'tracker', 'opportunities', 'intelligence', 'observatory', 'methodology'] as const
 
 /** Layout region for a visual inside the sticky stage: beside the cards on desktop, above them on phones and tablets. */
 // On phones and tablets the stage itself is only the top 55% of the screen, so the box fills it.

@@ -3,7 +3,7 @@ import * as maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { geoCentroid, interpolateZoom } from 'd3'
-import type { Geo, Language } from '../types'
+import type { Council, Geo, Language } from '../types'
 import { translations } from '../i18n/translations'
 import { colors } from '../config/design'
 import { blend, lerp, seg } from './scroll'
@@ -28,12 +28,12 @@ const name = (lang: Language): maplibregl.ExpressionSpecification => ['coalesce'
 // Opacity of each map layer for each step (index = step). Interpolated with the same blend as the camera.
 const on = (...keys: (keyof typeof S)[]) => STEPS.map((_, i) => (keys.some(k => S[k] === i) ? 1 : 0))
 const LAYERS: Record<string, number[]> = {
-  qld: on('queensland', 'brisbane'), capital: on('brisbane'), wdLine: on('boundary', 'towns', 'dots', 'landuse', 'reset', 'income', 'unemployment', 'seifa'),
+  qld: on('queensland', 'brisbane'), capital: on('brisbane'), wdLine: on('boundary', 'towns', 'dots', 'landuse', 'reset', 'income', 'unemployment', 'seifa', 'visitor'),
   wdFill: on('boundary'), neighbours: on('boundary'), places: on('queensland', 'brisbane', 'towns', 'dots', 'landuse'), transport: on('towns'),
-  dots: on('dots'), dotsCat: on('landuse'), income: on('income'), unemployment: on('unemployment'), seifa: on('seifa'),
+  dots: on('dots'), dotsCat: on('landuse'), income: on('income'), unemployment: on('unemployment'), seifa: on('seifa'), visitor: on('visitor'),
 }
 
-export default function MapStage({ story, lang, bridge }: { story: { current: Story }; lang: Language; bridge: { current: Bridge } }) {
+export default function MapStage({ story, lang, bridge, places }: { story: { current: Story }; lang: Language; bridge: { current: Bridge }; places: Council['places'] }) {
   const host = useRef<HTMLDivElement>(null), wrap = useRef<HTMLDivElement>(null), map = useRef<maplibregl.Map | null>(null)
   const [failed, setFailed] = useState(false)
   const t = translations[lang]
@@ -53,6 +53,9 @@ export default function MapStage({ story, lang, bridge }: { story: { current: St
             social: { type: 'geojson', data: '/data/social.geojson' },
             dots: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
             labels: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+            // Visitor economy: OpenStreetMap locality centroids from the Council's strategy and visitor pages (not venues).
+            visitor: { type: 'geojson', data: { type: 'FeatureCollection', features: places.map(p => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [p.lng, p.lat] },
+              properties: { name: p.name, kind: p.events.length ? 'event' : p.destination ? 'destination' : 'vic', label: p.events.length ? `${p.name}\n${p.events.map(e => e.replace(p.name + ' ', '')).join('\n')}` : p.name } })) } },
           },
           layers: [
             { id: 'bg', type: 'background', paint: { 'background-color': colors.paper } },
@@ -72,6 +75,8 @@ export default function MapStage({ story, lang, bridge }: { story: { current: St
             { id: 'dots-cat', type: 'circle', source: 'dots', paint: { 'circle-color': ['match', ['get', 'cat'], 'Residential', colors.forest, 'Primary Production', colors.terracotta, colors.slate], 'circle-opacity': 0, 'circle-radius': DOT_R } },
             { id: 'places', type: 'symbol', source: 'omt', 'source-layer': 'place', filter: ['all', ['in', ['get', 'class'], ['literal', ['city', 'town']]], ['!=', ['get', 'name'], 'Brisbane']], layout: { 'text-field': name(lang), 'text-font': ['Noto Sans Regular'], 'text-size': ['match', ['get', 'class'], 'city', 13, 12], 'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': 0.6 }, paint: { 'text-color': colors.ink, 'text-halo-color': colors.paper, 'text-halo-width': 1.6, 'text-opacity': 0 } },
             { id: 'capital', type: 'symbol', source: 'omt', 'source-layer': 'place', filter: ['==', ['get', 'name'], 'Brisbane'], layout: { 'text-field': name(lang), 'text-font': ['Noto Sans Bold'], 'text-size': 17, 'text-anchor': 'left', 'text-offset': [0.8, 0], 'icon-allow-overlap': true, 'text-allow-overlap': true }, paint: { 'text-color': colors.forest, 'text-halo-color': colors.paper, 'text-halo-width': 2, 'text-opacity': 0 } },
+            { id: 'visitor-pt', type: 'circle', source: 'visitor', paint: { 'circle-color': ['match', ['get', 'kind'], 'event', colors.terracotta, 'destination', colors.gold, colors.forest], 'circle-radius': ['match', ['get', 'kind'], 'event', 8, 6], 'circle-stroke-color': colors.paper, 'circle-stroke-width': 2, 'circle-opacity': 0, 'circle-stroke-opacity': 0 } },
+            { id: 'visitor-label', type: 'symbol', source: 'visitor', layout: { 'text-field': ['get', 'label'], 'text-font': ['Noto Sans Bold'], 'text-size': 11.5, 'text-max-width': 12, 'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 0.9, 'text-justify': 'auto' }, paint: { 'text-color': colors.ink, 'text-halo-color': colors.paper, 'text-halo-width': 1.6, 'text-opacity': 0 } },
             { id: 'labels', type: 'symbol', source: 'labels', layout: { 'text-field': ['get', 'label'], 'text-font': ['Noto Sans Bold'], 'text-size': 12.5, 'text-max-width': 10, 'text-line-height': 1.3, 'text-allow-overlap': true }, paint: { 'text-color': colors.ink, 'text-halo-color': colors.paper, 'text-halo-width': 1.4, 'text-opacity': 0 } },
           ],
         },
@@ -116,6 +121,7 @@ export default function MapStage({ story, lang, bridge }: { story: { current: St
       const key = thr.toFixed(2) + op('dots').toFixed(2)
       if (key !== labelKey) { labelKey = key; m.setPaintProperty('dots', 'circle-opacity', ['case', ['<', ['get', 'rank'], thr], 0.85 * op('dots'), 0]) }
       paint('dots-cat', 'circle-opacity', op('dotsCat') * 0.85)
+      const vv = op('visitor'); paint('visitor-pt', 'circle-opacity', vv); paint('visitor-pt', 'circle-stroke-opacity', vv); paint('visitor-label', 'text-opacity', vv)
       for (const k of ['income', 'unemployment', 'seifa']) paint(`social-${k}`, 'fill-opacity', op(k) * 0.9)
       const social = op('income') + op('unemployment') + op('seifa')
       paint('social-line', 'line-opacity', social); paint('labels', 'text-opacity', social + op('neighbours'))

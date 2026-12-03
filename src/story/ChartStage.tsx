@@ -7,6 +7,7 @@ import { ease, motion } from '../motion/tokens'
 import { S, STEPS, stageBox, type Box } from './scenes'
 import type { Bridge } from './MapStage'
 import { numberFormat } from '../charts/Charts'
+import { strategyText } from '../i18n/strategy'
 
 // Particle universes are explicit and never linked to each other:
 //   Mesh Block dots (location, up to 20 people) → age table dots (≈20 people, no location) → job dots (≈10 workers).
@@ -44,6 +45,9 @@ export default function ChartStage({ data, lang, story, bridge }: { data: Data; 
     const jobs = inds.reduce((s, i) => s + i.workplace, 0), qJobs = q.industries.reduce((s, i) => s + i.workplace, 0)
     const qShare = Object.fromEntries(q.industries.map(i => [i.id, i.workplace / qJobs]))
     let W = 0, H = 0, box: Box, layouts: Layout[] = [], raf = 0
+    const co = data.council, sc = strategyText[lang].c, stx = strategyText[lang]
+    const TG = Object.fromEntries(co.targets.map(x => [x.id, x]))
+    const PILLAR_COL: Record<string, string> = { jobs: colors.forest, live: colors.slate, pop: colors.goldDark, prod: colors.terracotta, sust: '#3F7A68' }
 
     const blank = () => new Float32Array(N * F)
     const set = (L: Layout, k: number, x: number, y: number, r: number, a: number, col: number[]) => { const o = k * F; L[o] = x; L[o + 1] = y; L[o + 2] = r; L[o + 3] = a; L[o + 4] = col[0]; L[o + 5] = col[1]; L[o + 6] = col[2] }
@@ -409,6 +413,208 @@ export default function ChartStage({ data, lang, story, bridge }: { data: Data; 
         }
         const end = seg(draw2, 0.85, 1)
         ;(['high', 'medium', 'low'] as const).forEach(k => text(`${c.series[k]} ${fmt(pr[k]['2046'])}`, g.x1 + 8, g.yAbs(pr[k]['2046']), { size: fs() - 1, weight: k === 'medium' ? 700 : 500, color: colors.goldDark, alpha: ov * end }))
+      }
+
+      // ── Council strategy scenes (data: strategy-tracker.json) ──
+      /** One glyph per data status, never colour alone: filled = observable now, ring = not (yet) comparable. */
+      const glyph = (x: number, y: number, r: number, status: string, a: number) => {
+        if (a < 0.01) return
+        const fill: Record<string, string> = { comparable: colors.forest, proxy: colors.gold, awaiting: colors.slate }
+        const ring: Record<string, string> = { 'not-comparable': colors.terracotta, unavailable: colors.muted, council: colors.goldDark }
+        ctx.globalAlpha = a; ctx.beginPath()
+        if (status === 'qualitative') { ctx.strokeStyle = colors.muted; ctx.lineWidth = 1.5; ctx.strokeRect(x - r * 0.8, y - r * 0.8, r * 1.6, r * 1.6) }
+        else if (fill[status]) { ctx.fillStyle = fill[status]; ctx.arc(x, y, r, 0, 6.28); ctx.fill() }
+        else { ctx.strokeStyle = ring[status]; ctx.lineWidth = 2; ctx.arc(x, y, r - 1, 0, 6.28); ctx.stroke(); if (status === 'council') { ctx.beginPath(); ctx.fillStyle = ring[status]; ctx.arc(x, y, r * 0.35, 0, 6.28); ctx.fill() } }
+        ctx.globalAlpha = 1
+      }
+      const STATUSES = ['comparable', 'proxy', 'awaiting', 'not-comparable', 'unavailable', 'council', 'qualitative']
+      const statusLegend = (y: number, a: number) => {
+        const cols = W < 1000 ? 2 : 4, cw = box.w / cols
+        STATUSES.forEach((k, n) => { const x = box.x + (n % cols) * cw, yy = y + Math.floor(n / cols) * (fs() + 5)
+          glyph(x + 5, yy, 5, k, a); text(sc.status[k], x + 15, yy, { size: fs() - 2, color: colors.muted, alpha: a }) })
+      }
+      const reveal = (k: number, a = 0.05, b = 0.5) => (i >= k ? ease.out(seg(lp(k) + 0.35, a, b)) : 0)
+
+      // Location quotients: the five industries quantified by the strategy leave the LQ chart in place, then the
+      // strategy's own quotients (provider and benchmark not stated) are added beside the Census-based ones.
+      const lv = w(S.lqCouncil)
+      if (lv > 0.01) {
+        const g = rowsGeom(), xl = (v: number) => g.x0 + g.barW * (Math.log2(clamp(v, 0.125, 8)) + 3) / 6
+        const lqOrder = [...inds].sort((a, b) => b.workplaceLQ - a.workplaceLQ).map(x => x.id), u = i === S.lq ? ease.inOut(t) : 1
+        const rows = [...co.reconciliation.industries].sort((a, b) => b.strategyLQ - a.strategyLQ), rv = reveal(S.lqCouncil)
+        title(sc.lqCouncilTitle, lv)
+        line([[xl(1), box.y + box.h * 0.06], [xl(1), box.y + box.h * 0.86]], colors.charcoal, 1.2, lv, [4, 4]); text('LQ = 1', xl(1), box.y + box.h * 0.03, { align: 'center', weight: 700, alpha: lv })
+        line([[xl(2), box.y + box.h * 0.06], [xl(2), box.y + box.h * 0.86]], colors.goldDark, 1.2, lv * rv, [2, 3]); text(sc.threshold, xl(2) + 6, box.y + box.h * 0.88, { size: fs() - 2, color: colors.goldDark, alpha: lv * rv })
+        rows.forEach((r, k) => {
+          const ind0 = wd.industries.find(x => x.id === r.id)!, y = lerp(g.rowY(lqOrder.indexOf(r.id)) + g.s * 1.5, box.y + box.h * (0.14 + k * 0.155), u)
+          const xc = xl(ind0.workplaceLQ), xs = xl(r.strategyLQ), col = `rgb(${industryColor(r.id).join(',')})`
+          text(tr.story.ind[r.id as keyof typeof tr.story.ind], g.x0 - 10, y, { align: 'right', size: fs() - 1, weight: 700, alpha: lv })
+          line([[xc, y], [lerp(xc, xs, rv), y]], colors.grid, 3, lv)
+          ctx.globalAlpha = lv; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(xc, y, Math.max(4, g.s * 0.9), 0, 6.28); ctx.fill()
+          if (rv > 0.01) { const xd = lerp(xc, xs, rv), d = 6; ctx.globalAlpha = lv * rv; ctx.fillStyle = colors.goldDark; ctx.beginPath(); ctx.moveTo(xd, y - d); ctx.lineTo(xd + d, y); ctx.lineTo(xd, y + d); ctx.lineTo(xd - d, y); ctx.closePath(); ctx.fill() }
+          ctx.globalAlpha = 1
+          text(fmt(ind0.workplaceLQ, 2), xc, y + 15, { align: 'center', size: fs() - 2, color: colors.muted, alpha: lv * ta(u) })
+          text(fmt(r.strategyLQ, 2), xs, y - 15, { align: 'center', size: fs() - 2, weight: 700, color: colors.goldDark, alpha: lv * rv })
+        })
+        text(sc.census, box.x, box.y + box.h * 0.95, { size: fs() - 1, color: colors.forest, alpha: lv * ta(u), max: box.w })
+        text(sc.strategyMark, box.x, box.y + box.h * 0.95 + fs() + 6, { size: fs() - 1, color: colors.goldDark, alpha: lv * rv, max: box.w })
+      }
+
+      // Tourism targets: each row on its own scale (units differ); baseline bar, then the 2028 target, then what Council reports.
+      const tv = w(S.visitorTargets)
+      if (tv > 0.01) {
+        const rows = co.tourism.targets, bw = box.w - (W < 1000 ? 70 : 110), rh = box.h * 0.92 / rows.length
+        const r1 = reveal(S.visitorTargets, 0.02, 0.3), r2 = reveal(S.visitorTargets, 0.25, 0.55), r3 = reveal(S.visitorTargets, 0.5, 0.75)
+        title(sc.visitorTitle, tv)
+        rows.forEach((r, k) => {
+          const y = box.y + rh * k + rh * 0.55, max = Math.max(r.base, r.target, r.reported ?? 0) * 1.08, x = (v: number) => box.x + (v / max) * bw
+          text(lang === 'en' ? r.en : r.es, box.x, y - rh * 0.3, { size: fs() - 1, weight: 600, alpha: tv, max: box.w })
+          rect(box.x, y - 5, bw, 10, colors.sand, tv * 0.7)
+          rect(box.x, y - 5, (x(r.base) - box.x) * r1, 10, colors.slate, tv)
+          text(fmt(r.base), box.x + 4, y + 16, { size: fs() - 2, color: colors.slate, alpha: tv * r1 })
+          const xt = x(r.target); line([[xt, y - 11], [xt, y + 11]], colors.goldDark, 3, tv * r2)
+          text(`${sc.target} ${fmt(r.target)}`, Math.min(xt + 6, box.x + box.w), y, { size: fs() - 2, weight: 700, color: colors.goldDark, alpha: tv * r2 })
+          if (r.reported) { ctx.globalAlpha = tv * r3; ctx.fillStyle = colors.forest; ctx.beginPath(); ctx.arc(x(r.reported), y, 6, 0, 6.28); ctx.fill(); ctx.globalAlpha = 1
+            text(`${sc.reported} ${fmt(r.reported)}`, x(r.reported) - 8, y + 16, { align: 'right', size: fs() - 2, weight: 700, color: colors.forest, alpha: tv * r3 }) }
+          if (r.comparability) text(sc.breakNote, box.x + 70, y + 16, { size: fs() - 2, color: colors.terracotta, alpha: tv * r3 })
+        })
+      }
+
+      // Regional challenges: four kinds of evidence per challenge. The causal column stays empty by design.
+      const cv2 = w(S.constraints)
+      if (cv2 > 0.01) {
+        const ch = co.challenges, f1 = (v: unknown, d = 0) => fmt(v as number, d)
+        const M: Record<string, [number, number, number, number, string]> = {
+          housing: [1, 1, 1, 0, `RTA A$${f1(ch.rent)}/wk (${ch.rentQ}) · A$${f1(ch.approvalsLatest, 1)}m`], workforce: [1, 1, 0, 0, lang === 'en' ? `${f1(ch.jobs)} jobs · ${f1(ch.employed)} employed residents (2021)` : `${f1(ch.jobs)} empleos · ${f1(ch.employed)} residentes ocupados (2021)`],
+          tertiary: [1, 1, 1, 0, `${f1(ch.postschool, 1)}% · Qld ${f1(ch.postschoolQ, 1)}%`], childcare: [1, 0, 0, 0, ''], health: [1, 1, 1, 0, `LQ ${f1(ch.healthLQ, 2)} (2021)`],
+          climate: [1, 0, 0, 0, ''], infrastructure: [1, 0, 0, 0, ''], transition: [1, 1, 1, 0, `HHI ${f1(ch.hhi, 3)} · Qld ${f1(ch.hhiQ, 3)}`] }
+        const labelW = W < 1000 ? Math.min(150, box.w * 0.42) : 230, cw = (box.w - labelW) / 4, rh = box.h * 0.8 / 8, y0 = box.y + box.h * 0.12
+        title(sc.constraintsTitle, cv2)
+        sc.cols.forEach((h, c) => text(h, box.x + labelW + cw * (c + 0.5), box.y + box.h * 0.04, { align: 'center', size: fs() - 2, weight: 700, alpha: cv2, max: cw - 4 }))
+        stx.challenges.forEach(([id, name], k) => {
+          const vis = cv2 * ease.out(seg(lp(S.constraints) + 0.35, 0.02 + k * 0.05, 0.12 + k * 0.05)), y = y0 + rh * (k + 0.5), m = M[id]
+          if (k % 2 === 0) rect(box.x, y - rh / 2, box.w, rh, colors.sand, vis * 0.35)
+          text(name, box.x + 6, W >= 1000 && m[4] ? y - 7 : y, { size: fs() - 1, weight: 600, alpha: vis, max: labelW - 10 })
+          if (W >= 1000 && m[4]) text(m[4], box.x + 6, y + 9, { size: fs() - 3, color: colors.muted, alpha: vis, max: labelW - 10 })
+          m.slice(0, 4).forEach((v, c) => { const x = box.x + labelW + cw * (c + 0.5)
+            if (v) { ctx.globalAlpha = vis; ctx.fillStyle = c === 0 ? colors.goldDark : colors.forest; ctx.beginPath(); ctx.arc(x, y, 6, 0, 6.28); ctx.fill(); ctx.globalAlpha = 1 }
+            else line([[x - 6, y], [x + 6, y]], colors.muted, 1.5, vis) })
+        })
+        text(sc.causalNote, box.x + box.w / 2, box.y + box.h * 0.97, { align: 'center', size: fs() - 1, weight: 600, color: colors.terracotta, alpha: cv2 * reveal(S.constraints, 0.45, 0.6) })
+      }
+
+      // Framework: five pillars (interdependent), six principles around them, each target as a status glyph.
+      const pv2 = w(S.pillars)
+      if (pv2 > 0.01) {
+        const cx = box.x + box.w / 2, cy = box.y + box.h * 0.44, Rr = Math.min(box.w, box.h) * (W < 1000 ? 0.27 : 0.29), rn = Math.min(box.w, box.h) * 0.085
+        const g1 = reveal(S.pillars, 0.02, 0.3), g2 = reveal(S.pillars, 0.2, 0.45), g3 = reveal(S.pillars, 0.35, 0.65)
+        const ang = (k: number) => -Math.PI / 2 + (k * 2 * Math.PI) / 5, pos = (k: number, r = Rr) => [cx + Math.cos(ang(k)) * r * g1, cy + Math.sin(ang(k)) * r * g1]
+        title(sc.pillarsTitle, pv2)
+        text(sc.pillarsNote, box.x, box.y - 8, { size: fs() - 2, color: colors.muted, alpha: ta(pv2), max: W - box.x - 8 })
+        // Principles: an outer ring, labels between the pillars.
+        const Rp = Math.min(box.w * 0.5, box.h * 0.42)
+        ctx.globalAlpha = pv2 * g3 * 0.5; ctx.strokeStyle = colors.gold; ctx.lineWidth = 1; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.arc(cx, cy, Rp, 0, 6.28); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1
+        co.principles.forEach((p, k) => { const a = -Math.PI / 2 + Math.PI / 6 + (k * Math.PI) / 3, x = cx + Math.cos(a) * Rp, y = cy + Math.sin(a) * Rp
+          // Phones: centred labels kept inside the stage; desktop: labels sit outside the ring.
+          const narrow = W < 1000, lx = narrow ? clamp(x, box.x + 44, box.x + box.w - 44) : x
+          text(lang === 'en' ? p.en : p.es, lx, y, { align: narrow || Math.abs(Math.cos(a)) < 0.2 ? 'center' : Math.cos(a) > 0 ? 'left' : 'right', size: fs() - 2, weight: 600, color: colors.goldDark, alpha: pv2 * g3, max: narrow ? 88 : undefined }) })
+        for (let a = 0; a < 5; a++) for (let b = a + 1; b < 5; b++) line([pos(a), pos(b)], colors.grid, 1, pv2 * g2)
+        ctx.globalAlpha = pv2; ctx.fillStyle = colors.ivory; ctx.strokeStyle = colors.gold; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, rn * 0.9 * g1, 0, 6.28); ctx.fill(); ctx.stroke(); ctx.globalAlpha = 1
+        text('2028', cx, cy, { align: 'center', weight: 700, size: fs() + 2, serif: true, color: colors.goldDark, alpha: pv2 * g1 })
+        co.pillars.forEach((p, k) => {
+          const [x, y] = pos(k)
+          ctx.globalAlpha = pv2; ctx.fillStyle = PILLAR_COL[p.id]; ctx.beginPath(); ctx.arc(x, y, Math.max(0.5, rn * g1), 0, 6.28); ctx.fill(); ctx.globalAlpha = 1
+          const parts = (lang === 'en' ? p.en : p.es).split(/ & | y /)
+          parts.forEach((s2, n) => text(s2 + (n < parts.length - 1 ? (lang === 'en' ? ' &' : ' y') : ''), x, y + (n - (parts.length - 1) / 2) * (fs() + 1), { align: 'center', size: fs() - 2, weight: 700, color: '#fff', alpha: pv2 * g1, max: rn * 1.9 }))
+          const items = [...co.targets.filter(x2 => x2.pillar === p.id).map(x2 => x2.status as string), ...co.qualitative.filter(x2 => x2.pillar === p.id).map(() => 'qualitative')]
+          items.forEach((stt, n) => { const spread = 0.17, a = ang(k) + (n - (items.length - 1) / 2) * spread, rr = Rr + rn + 12
+            glyph(cx + Math.cos(a) * rr * g1, cy + Math.sin(a) * rr * g1, 5, stt, pv2 * ease.out(seg(g3, n * 0.08, n * 0.08 + 0.4))) })
+        })
+        statusLegend(box.y + box.h * (W < 1000 ? 0.86 : 0.93), pv2 * g3)
+      }
+
+      // Census baselines as bullet charts: bar → Queensland → 2028 target → gap → the pending observation.
+      const kv = w(S.skills)
+      if (kv > 0.01) {
+        const bw = box.w - 20, x = (v: number) => box.x + (v / 70) * bw
+        const s1 = reveal(S.skills, 0.02, 0.22), s2 = reveal(S.skills, 0.18, 0.36), s3 = reveal(S.skills, 0.32, 0.55), s4 = reveal(S.skills, 0.5, 0.68), s5 = reveal(S.skills, 0.64, 0.82)
+        title(sc.skillsTitle, kv)
+        const rowsB: [string, number, number, number, string][] = [[sc.postschool, co.census.wd.postschool, co.census.qld.postschool, 50, '50%'], [sc.participation, co.census.wd.participation, co.census.qld.participation, co.census.qld.participation, lang === 'en' ? '≥ Queensland' : '≥ Queensland']]
+        rowsB.forEach(([lab, base, qv, tgt, tl], k) => {
+          const y = box.y + box.h * (0.2 + k * 0.42)
+          text(lab, box.x, y - 34, { weight: 700, size: fs() + 1, alpha: kv })
+          rect(box.x, y - 13, bw, 26, colors.sand, kv * 0.6)
+          rect(box.x, y - 13, (x(base) - box.x) * s1, 26, colors.forest, kv)
+          text(`2021: ${fmt(base, 1)}%`, x(base) - 6, y, { align: 'right', weight: 700, color: '#fff', size: fs() - 1, alpha: kv * seg(s1, 0.8, 1) })
+          line([[x(qv), y - 20], [x(qv), y + 20]], colors.charcoal, 2, kv * s2); text(`${sc.qldMark} ${fmt(qv, 1)}%`, x(qv), y + 32, { align: 'center', size: fs() - 2, alpha: kv * s2 })
+          const xt = lerp(x(base), x(tgt), s3); line([[xt, y - 24], [xt, y + 24]], colors.goldDark, 4, kv * s3)
+          text(`${sc.target}: ${tl}`, xt, y - 32, { align: 'center', weight: 700, size: fs() - 1, color: colors.goldDark, alpha: kv * s3 })
+          if (k === 0) { line([[x(base), y + 20], [x(base), y + 26], [x(tgt), y + 26], [x(tgt), y + 20]], colors.terracotta, 1.5, kv * s4)
+            text(sc.gapLabel(fmt(tgt - base, 1)), (x(base) + x(tgt)) / 2, y + 48, { align: 'center', weight: 700, size: fs() - 1, color: colors.terracotta, alpha: kv * s4 }) }
+          ctx.globalAlpha = kv * s5; ctx.strokeStyle = colors.slate; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]); ctx.strokeRect(x(base) + 2, y - 11, Math.max(10, x(Math.max(tgt, qv)) - x(base) + 16), 22); ctx.setLineDash([]); ctx.globalAlpha = 1
+          text(sc.pending, x(Math.max(tgt, qv)) + 26, y, { size: fs() - 2, color: colors.slate, alpha: kv * s5, max: box.x + box.w - x(Math.max(tgt, qv)) - 26 })
+          for (const v of [0, 20, 40, 60]) text(`${v}%`, x(v), y + (k === 0 ? 66 : 52), { align: 'center', size: fs() - 3, color: colors.muted, alpha: kv })
+        })
+      }
+
+      // Growth targets as paths: index 2021 = 100 against a +2% a year path to 2028.
+      const gv = w(S.growthPaths)
+      if (gv > 0.01) {
+        const x0 = box.x + 40, x1 = box.x + box.w - (W < 1000 ? 70 : 150), y0 = box.y + box.h * 0.08, y1 = box.y + box.h * 0.8
+        const X = (yr: number) => lerp(x0, x1, (yr - 2016) / 12), Y = (v: number) => lerp(y1, y0, (v - 85) / 35)
+        const q1 = reveal(S.growthPaths, 0.02, 0.25), q2 = reveal(S.growthPaths, 0.2, 0.42), q3 = reveal(S.growthPaths, 0.38, 0.6), q4 = reveal(S.growthPaths, 0.56, 0.78)
+        title(sc.growthTitle, gv)
+        for (const v of [90, 100, 110, 120]) { line([[x0, Y(v)], [x1, Y(v)]], colors.grid, 1, gv); text(String(v), x0 - 8, Y(v), { align: 'right', size: fs() - 2, color: colors.muted, alpha: gv }) }
+        for (const yr of [2016, 2021, 2025, 2028]) text(String(yr), X(yr), y1 + 16, { align: 'center', size: fs() - 2, color: colors.muted, alpha: gv })
+        line([[X(2021), y0], [X(2021), y1]], colors.charcoal, 1, gv * 0.4, [2, 3])
+        const clipTo = (prog: number, pts: number[][]) => pts.filter((_, n) => n <= Math.floor(prog * (pts.length - 1) + 1e-6))
+        const pathPts = [...Array(8)].map((_, n) => [X(2021 + n), Y(100 * 1.02 ** n)])
+        line(clipTo(q1, pathPts), colors.goldDark, 2.5, gv, [7, 5])
+        text(`${sc.path} → ${fmt(100 * 1.02 ** 7, 1)}`, X(2028) + 6, Y(100 * 1.02 ** 7), { size: fs() - 2, weight: 700, color: colors.goldDark, alpha: gv * seg(q1, 0.9, 1), max: box.x + box.w - X(2028) - 6 })
+        const erpS = TG.erp.trend!, eb = erpS.find(([yy]) => yy === '2021')![1], erpPts = erpS.map(([yy, v]) => [X(+yy), Y((100 * v) / eb)])
+        line(clipTo(q2, erpPts), colors.forest, 3, gv); const el = erpS[erpS.length - 1]
+        text(`${sc.erp} ${fmt((100 * el[1]) / eb, 1)}`, X(+el[0]) + 6, Y((100 * el[1]) / eb) + 10, { size: fs() - 2, weight: 700, color: colors.forest, alpha: gv * seg(q2, 0.9, 1), max: box.x + box.w - X(+el[0]) - 6 })
+        const rel = TG.business.releases!, b0 = rel['2022']['2021']
+        Object.entries(rel).forEach(([, ser]) => { const pts = Object.entries(ser).map(([yy, v]) => [X(+yy), Y((100 * v) / b0)])
+          line(clipTo(q3, pts), colors.terracotta, 1.8, gv); clipTo(q3, pts).forEach(([px, py]) => { ctx.globalAlpha = gv; ctx.fillStyle = colors.terracotta; ctx.beginPath(); ctx.arc(px, py, 3, 0, 6.28); ctx.fill(); ctx.globalAlpha = 1 }) })
+        const bl = rel['2025']['2025']; text(`${sc.biz} ${fmt((100 * bl) / b0, 1)}`, X(2025) + 6, Y((100 * bl) / b0) - 10, { size: fs() - 2, weight: 700, color: colors.terracotta, alpha: gv * seg(q3, 0.9, 1), max: box.x + box.w - X(2025) - 6 })
+        const ss = TG.labourforce.proxy!.series, sb = ss.find(([yy]) => yy === '2021')![1], salmPts = ss.map(([yy, v]) => [X(+yy), Y((100 * v) / sb)])
+        line(clipTo(q4, salmPts), colors.slate, 2, gv, [2, 2]); const sl = ss[ss.length - 1]
+        text(`${sc.salm} ${fmt((100 * sl[1]) / sb, 1)}`, X(+sl[0]) + 6, Y((100 * sl[1]) / sb), { size: fs() - 2, weight: 700, color: colors.slate, alpha: gv * seg(q4, 0.9, 1), max: box.x + box.w - X(+sl[0]) - 6 })
+      }
+
+      // Residential approvals: columns by financial year, the 2021–22 baseline and the A$40m target.
+      const av = w(S.approvals)
+      if (av > 0.01) {
+        const fy = Object.entries(co.approvals), cw = box.w / fy.length, Y = (v: number) => lerp(box.y + box.h * 0.84, box.y + box.h * 0.08, v / 50)
+        title(sc.approvalsTitle, av)
+        text(sc.nominal, box.x, box.y - 8, { size: fs() - 2, color: colors.muted, alpha: ta(av), max: W - box.x - 8 })
+        fy.forEach(([k, v], n) => {
+          const grow = reveal(S.approvals, 0.02 + n * 0.035, 0.18 + n * 0.035)
+          const col = k === '2021–22' ? colors.terracotta : n >= fy.length - 2 ? colors.forest : '#9AA59F', x = box.x + n * cw + cw * 0.18
+          rect(x, Y(v * grow), cw * 0.64, Y(0) - Y(v * grow), col, av)
+          text(fmt(v, 1), x + cw * 0.32, Y(v * grow) - 10, { align: 'center', size: fs() - 2, weight: 700, alpha: av * grow })
+          text(W < 1000 ? k.slice(2) : k, x + cw * 0.32, Y(0) + 14, { align: 'center', size: fs() - 2, color: colors.muted, alpha: av })
+        })
+        const tl = reveal(S.approvals, 0.35, 0.55)
+        line([[box.x, Y(40)], [box.x + box.w, Y(40)]], colors.goldDark, 2, av * tl, [7, 5]); text(sc.targetLine, box.x + 4, Y(40) + 12, { size: fs() - 1, weight: 700, color: colors.goldDark, alpha: av * tl })
+        line([[box.x, Y(42.2)], [box.x + box.w, Y(42.2)]], colors.muted, 1, av * tl, [1, 3]); text(sc.avgLine, box.x + 4, Y(42.2) - 10, { size: fs() - 3, color: colors.muted, alpha: av * tl, max: box.w * 0.6 })
+      }
+
+      // Scorecard: every target and qualitative aim by pillar, with its data status. No composite score.
+      const scv = w(S.scorecard)
+      if (scv > 0.01) {
+        const lines: { kind: 'h' | 'r'; label: string; status?: string; col?: string }[] = []
+        co.pillars.forEach(p => { lines.push({ kind: 'h', label: lang === 'en' ? p.en : p.es, col: PILLAR_COL[p.id] })
+          co.targets.filter(x => x.pillar === p.id).forEach(x => lines.push({ kind: 'r', label: lang === 'en' ? x.en : x.es, status: x.status }))
+          co.qualitative.filter(x => x.pillar === p.id).forEach(x => lines.push({ kind: 'r', label: (lang === 'en' ? x.en : x.es).split(':')[0], status: 'qualitative' })) })
+        const rh = Math.min(26, box.h * 0.84 / lines.length), labelMax = box.w * (W < 1000 ? 0.62 : 0.66)
+        title(sc.scoreTitle, scv)
+        lines.forEach((ln, n) => { const y = box.y + rh * (n + 0.5), vis = scv * ease.out(seg(lp(S.scorecard) + 0.35, 0.01 + n * 0.012, 0.1 + n * 0.012))
+          if (ln.kind === 'h') { rect(box.x, y + rh * 0.45, box.w, 1, ln.col!, vis * 0.6); text(ln.label, box.x, y, { size: fs() - 1, weight: 700, color: ln.col, alpha: vis }); return }
+          glyph(box.x + 10, y, Math.min(5, rh * 0.28), ln.status!, vis)
+          text(ln.label, box.x + 24, y, { size: fs() - 2, alpha: vis, max: labelMax })
+          text(sc.status[ln.status!], box.x + box.w, y, { align: 'right', size: fs() - 2, color: colors.muted, alpha: vis, max: box.w - labelMax - 30 }) })
       }
     }
 

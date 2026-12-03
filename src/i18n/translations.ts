@@ -1,4 +1,5 @@
 import type { Language } from '../types'
+import { strategyText } from './strategy'
 
 // Centralised EN/ES copy. Every number is passed in from the audited dataset; no statistic is typed here
 // except figures quoted from verified sources (see docs/CLAIM_AUDIT.csv).
@@ -157,8 +158,9 @@ const en = {
     mapError: 'Interactive map unavailable. The figures in the text and the observatory remain available.',
     stageLabel: 'Visual for this step',
     dataLabel: 'Data behind this step',
-    toc: { territory: 'Territory', settlement: 'Settlement', demography: 'People', population: 'Population change', economy: 'Employment', specialisation: 'Specialisation', change: 'Economic growth', social: 'Social geography', investment: 'Investment', intelligence: 'Regional Development Intelligence', opportunities: 'Opportunities', observatory: 'Observatory', methodology: 'Methodology' },
+    toc: { territory: 'Territory', settlement: 'Settlement', demography: 'People', population: 'Population change', economy: 'Employment', specialisation: 'Specialisation', change: 'Economic growth', social: 'Social geography', investment: 'Investment', intelligence: 'Regional Development Intelligence', opportunities: 'Opportunities and evaluation', observatory: 'Observatory', methodology: 'Methodology', ...strategyText.en.toc },
     steps: {
+      ...strategyText.en.steps,
       opening: (d: D) => ['Western Downs', `An exploration of the people, industries, geography and economic forces shaping regional Queensland. ${d.scroll}`],
       queensland: (d: D) => ['Queensland', `Our journey starts at continental scale. Queensland covers ${d.qldArea} million square kilometres.`],
       brisbane: () => ['Brisbane, the state capital', 'The south-east corner around Brisbane is the state’s largest metropolitan economy. Western Downs begins about two and a half hours’ drive west (Workforce Plan, p. 4).'],
@@ -400,8 +402,9 @@ const es: typeof en = {
     mapError: 'Mapa interactivo no disponible. Las cifras del texto y el observatorio siguen disponibles.',
     stageLabel: 'Visual de este paso',
     dataLabel: 'Datos de este paso',
-    toc: { territory: 'Territorio', settlement: 'Poblamiento', demography: 'Población', population: 'Cambio poblacional', economy: 'Empleo', specialisation: 'Especialización', change: 'Crecimiento económico', social: 'Geografía social', investment: 'Inversión', intelligence: 'Inteligencia para el Desarrollo Regional', opportunities: 'Oportunidades', observatory: 'Observatorio', methodology: 'Metodología' },
+    toc: { territory: 'Territorio', settlement: 'Poblamiento', demography: 'Población', population: 'Cambio poblacional', economy: 'Empleo', specialisation: 'Especialización', change: 'Crecimiento económico', social: 'Geografía social', investment: 'Inversión', intelligence: 'Inteligencia para el Desarrollo Regional', opportunities: 'Oportunidades y evaluación', observatory: 'Observatorio', methodology: 'Metodología', ...strategyText.es.toc },
     steps: {
+      ...strategyText.es.steps,
       opening: (d: D) => ['Western Downs', `Una exploración de las personas, las industrias, la geografía y las fuerzas económicas que dan forma a una región de Queensland. ${d.scroll}`],
       queensland: (d: D) => ['Queensland', `El viaje comienza a escala continental. Queensland abarca ${d.qldArea} millones de kilómetros cuadrados.`],
       brisbane: () => ['Brisbane, la capital del estado', 'El sureste, en torno a Brisbane, es la mayor economía metropolitana del estado. Western Downs comienza a unas dos horas y media en coche hacia el oeste (Plan Laboral, p. 4).'],

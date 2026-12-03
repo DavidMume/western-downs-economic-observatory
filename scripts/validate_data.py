@@ -36,5 +36,11 @@ def main():
   assert math.isclose(m['relGrowth'],m['growth']-m['qldGrowth'])
  assert len(dev['matrix']['industries'])==19 and len(dev['salm']['quarters'])==len(dev['salm']['LGA37310']['rate'])
  assert len(dev['rents']['quarters'])==len(dev['rents']['LGA37310']['All dwellings'])
+ co=d['council'];G={t['id']:t for t in co['targets']}
+ assert len(co['targets'])==14 and len(co['pillars'])==5 and len(co['principles'])==6
+ assert co['approvals']['2021–22']==21.5 and co['census']['wd']['postschool']==42.2 and co['census']['wd']['participation']==wd['participation']
+ assert all(t['status']!='comparable' or t['latest'] for t in co['targets'])  # comparable means an observation exists
+ assert all(not t.get('gap') or t['status'] in ('comparable','awaiting') for t in co['targets'])
+ print('PASS: council tracker (baselines, statuses, gaps only where comparable);',end=' ')
  print('PASS: codes, uniqueness, periods, denominators, ranges, shift-share identities, exact dot weights, geometry presence, source checksums, unknown project fields')
 if __name__=='__main__':main()

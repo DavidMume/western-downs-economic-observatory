@@ -7,7 +7,7 @@ const noSmooth = (page: Page) => page.addStyleTag({ content: 'html{scroll-behavi
 // Positions the story so a given step sits at its own scroll anchor (fraction of the step), as a reader would.
 const toStep = async (page: Page, k: number, frac = 0.3) => { await page.locator('[data-step]').nth(23).waitFor({ state: 'attached' }); return page.evaluate(([k, frac]) => { const el = document.querySelectorAll('[data-step]')[k] as HTMLElement; const a = innerWidth < 1000 ? 0.9 : 0.6; scrollTo(0, el.getBoundingClientRect().top + scrollY + el.offsetHeight * frac - innerHeight * a) }, [k, frac]) }
 const opacity = (page: Page, sel: string) => page.locator(sel).evaluate(e => Number(getComputedStyle(e).opacity))
-const STEP = { dots: 5, landuse: 6, seifa: 9, reset: 10, outlook: 15, lq: 20, matrixLq: 23, matrix: 24, quadrants: 25, status: 26 }
+const STEP = { dots: 5, landuse: 6, seifa: 9, reset: 10, outlook: 15, lq: 20, lqCouncil: 21, matrixLq: 24, matrix: 25, quadrants: 26, status: 27, visitor: 29, visitorTargets: 30, pillars: 32, approvals: 35, scorecard: 36 }
 
 test('narrative loads with verified headline figures and no errors', async ({ page }) => {
   const errs = errors(page)
@@ -17,7 +17,7 @@ test('narrative loads with verified headline figures and no errors', async ({ pa
   await expect(page.getByText('33,843').first()).toBeAttached()
   await expect(page.getByText('35,452').first()).toBeAttached()
   await expect(page.getByText('This is an independent research and portfolio project.')).toBeAttached()
-  await expect(page.locator('[data-step]')).toHaveCount(28)
+  await expect(page.locator('[data-step]')).toHaveCount(37)
   await page.mouse.wheel(0, 300) // the map loads on first interaction
   await expect(page.locator('.story-stage .maplibregl-canvas')).toBeVisible({ timeout: 20_000 })
   if (shots) { await page.waitForTimeout(1500); await page.screenshot({ path: `${shots}/desktop-en.png` }) }
@@ -266,9 +266,29 @@ test('pre-rendered opening matches what React renders (EN and ES) and hydrates w
   for (const lang of ['en', 'es'] as const) {
     const errs = errors(page)
     await page.addInitScript(l => localStorage.setItem('wd-language', l), lang)
-    await page.goto('/'); await expect(page.locator('.story-step')).toHaveCount(28)
+    await page.goto('/'); await expect(page.locator('.story-step')).toHaveCount(37)
     const live = await page.evaluate(() => ['.hero-dek', '.wm-sub', '.opening .kicker'].map(s => document.querySelector(s)!.textContent!.trim()))
     expect(live).toEqual(shell(lang))
     expect(errs).toEqual([])
   }
+})
+
+test.describe('Council strategy: Tracking Western Downs 2028', () => {
+  test('map → chart hand-offs, register, scenario tool and Spanish', async ({ page }) => {
+    const errs = errors(page)
+    await page.goto('/'); await noSmooth(page)
+    await toStep(page, STEP.visitor); await expect.poll(() => opacity(page, '.stage-canvas')).toBeLessThan(0.05)
+    await toStep(page, STEP.pillars); await expect.poll(() => opacity(page, '.stage-canvas')).toBeGreaterThan(0.95)
+    await toStep(page, STEP.lqCouncil); await expect.poll(() => opacity(page, '.stage-canvas')).toBeGreaterThan(0.95) // reverse
+    await expect(page.locator('#tracker-register tbody tr').first()).toBeAttached()
+    await expect(page.locator('#tracker-register .register-table tbody tr')).toHaveCount(14)
+    await expect(page.locator('#tracker-register')).toContainText('21.5')
+    await expect(page.locator('#tracker-register')).toContainText('Not directly comparable — methodological differences')
+    const out = page.locator('.sim-out dd').first(); await expect(out).toHaveText('A$1,500,000')
+    await page.locator('.sim-inputs input').first().fill('20000'); await expect(out).toHaveText('A$3,000,000')
+    await expect(page.locator('.sim-out .not-est dd')).toHaveCount(3)
+    await page.getByRole('button', { name: 'ES', exact: true }).evaluate(b => (b as HTMLButtonElement).click())
+    await expect(page.locator('#tracker-register h2')).toHaveText('Registro de metas')
+    expect(errs).toEqual([])
+  })
 })
