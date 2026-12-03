@@ -48,12 +48,20 @@ def add(file,path,value,context=None,kind='numeric_leaf'):
         match=regional_metric(path)
         if match and match in checks:
             c=checks[match]; assert c['result']=='MATCH' and abs(float(value)-float(c['published']))<1e-8
+            metric=c['metric'];geo='STE' if match[0]=='3' else 'LGA'
+            derived=metric.endswith('LQ') or metric in ['dependency','populationGrowth','residentHHI','workplaceHHI']
+            kind='WPP' if 'workplace' in metric.lower() else 'GCP'
+            table='W09' if kind=='WPP' else 'G54' if 'resident' in metric.lower() else 'G43' if '(ABS G43)' in metric else 'G02' if metric in ['medianAge','income','rent','mortgage'] else 'G01'
+            if metric.startswith('population ') or metric=='populationGrowth':kind,table='TSP','T01'
+            source_file=f'2021_{kind}_{geo}_for_QLD_short-header.zip'
+            if metric.endswith('LQ') and geo!='STE':source_file+=f'; 2021_{kind}_STE_for_QLD_short-header.zip'
+            if metric.startswith('SEIFA'):source_file,table='seifa-2021-lga.xlsx','Table 1'
             row.update(original_source='ABS; raw-file independent recalculation',source_url=absurl,
-              source_file='See scripts/audit_recalculate.py raw archive/table selection',
-              table_sheet_column_cell_or_pdf_page=c['metric'], original_source_value=c['independent'],
+              source_file=source_file,
+              table_sheet_column_cell_or_pdf_page=table+'; '+c['metric']+'; geographic row '+match[0], original_source_value=c['independent'],
               independently_calculated_value=c['independent'],difference=float(value)-float(c['independent']),
               transformation_applied=c['metric'],geography=match[0],statistical_reference_period='2021 unless history year / ERP year specified in pointer',
-              verification_status='VERIFIED_INDEPENDENT_CALCULATION',comparability_assessment='Exact path matched to a freshly executed raw-source recalculation; context limitations still apply',severity='LOW',correction='')
+              verification_status='VERIFIED_INDEPENDENT_CALCULATION' if derived else 'VERIFIED_PRIMARY_SOURCE',comparability_assessment='Exact path matched to a freshly executed raw-source recalculation; context limitations still apply',severity='LOW',correction='')
     if file.endswith('housing-reconciliation.json') and len(path)==2 and path[1] in ['rent','newBonds']:
         h=context; isrent=path[1]=='rent'
         row.update(verification_status='VERIFIED_PRIMARY_SOURCE',severity='LOW',correction='',
@@ -93,6 +101,12 @@ def add(file,path,value,context=None,kind='numeric_leaf'):
         row.update(published_value=c['old'],final_published_value=value,
           difference=float(c['old'])-float(c['correct']),severity='MEDIUM',
           correction='Corrected: official ABS marginal size count replaces sum of industry cells; derived share recomputed')
+    if file.endswith('observatory.json') and len(path)==3 and path[0]=='projects' and path[2]=='valueMillionAUD':
+        p=d['projects'][path[1]]
+        row.update(original_source='WDRC Development Status Report 2026',source_url=p['source'],source_file='developments.pdf',
+          table_sheet_column_cell_or_pdf_page=f"PDF page {p['page']}; named row: {p['name']}",original_source_value=value,
+          verification_status='VERIFIED_WITH_LIMITATIONS',severity='LOW',correction='',unit='A$ million',
+          comparability_assessment='Named original report row inspected visually; reported project estimate, not committed or realised expenditure; current proponent status not independently established')
     rows.append(row)
 
 def walk(file,obj,path=(),context=None):
@@ -117,9 +131,9 @@ def main():
                     if v and re.fullmatch(r'-?\d+(?:\.\d+)?',v):add(file,(i,k),v,kind='csv_numeric_cell')
     # Source text includes both languages, dynamic template constants, chart
     # labels and documentation. Numbers in code are not asserted empirical facts.
-    files=sorted(set([ROOT/'README.md',*ROOT.glob('docs/*.md'),*ROOT.glob('src/**/*.tsx'),*ROOT.glob('src/i18n/*.ts'),ROOT/'public/brief.html']))
+    files=sorted(set([ROOT/'README.md',*ROOT.glob('docs/*.md'),*ROOT.glob('src/**/*.tsx'),*ROOT.glob('src/**/*.ts'),ROOT/'public/brief.html']))
     for f in files:
-        if f.name in ['FINAL_FORENSIC_AUDIT.md','FORENSIC_INVENTORY_SCOPE.md']:continue
+        if f.name.endswith('.test.ts') or f.name in ['FINAL_FORENSIC_AUDIT.md','FORENSIC_INVENTORY_SCOPE.md']:continue
         for line,text in enumerate(f.read_text().splitlines(),1):
             for j,m in enumerate(re.finditer(r'(?<![\w])\d+(?:[,.]\d+)*%?',text)):
                 add(str(f.relative_to(ROOT)),(line,j),m.group(),kind='text_numeric_token')
@@ -146,6 +160,7 @@ def main():
     counts=collections.Counter(r['verification_status'] for r in rows)
     summary={'scope':'Occurrence inventory; not unique facts; semantic coverage of every rendered claim is NOT established',
       'occurrences':len(rows),'by_class':dict(collections.Counter(r['inventory_class'] for r in rows)),
+      'numeric_occurrences':sum(r['inventory_class']!='historical_empirical_claim' for r in rows),
       'by_status':dict(counts),'verified_occurrences':sum(v for k,v in counts.items() if k.startswith('VERIFIED_')),
       'verified_occurrence_ratio_percent':round(100*sum(v for k,v in counts.items() if k.startswith('VERIFIED_'))/len(rows),4),
       'overall_audit_coverage_percent':None,'reason':'Includes coordinates, repeated exports, code constants and unreviewed text; no defensible denominator of unique empirical claims yet'}

@@ -26,7 +26,7 @@ def main():
             chosen=[(n,r) for n,r in raw if r[0]=='Queensland' and isinstance(r[3],str) and len(r[3])==1 and (code=='3' or r[1]==int(code[3:]))]
             for industry in 'ABCDEFGHIJKLMNOPQRS':
                 cells=[(n,r) for n,r in chosen if r[3]==industry]
-                record(p+('industry',industry),sum(r[10] for n,r in cells if isinstance(r[10],(int,float))),file,f'{sheet} column 11; rows '+','.join(str(n) for n,r in cells),'sum available industry rows (state; missing excluded); exact industry cell (LGA)')
+                record(p+('industry',industry),sum(r[10] for n,r in cells if isinstance(r[10],(int,float))),file,f'{sheet} column 11; rows '+','.join(str(n) for n,r in cells),'sum available industry rows (state; missing excluded)' if code=='3' else 'none')
             expected=sum(r[10] for n,r in chosen if isinstance(r[10],(int,float)) and (code=='3' or r[3]!='X'))
             record(p+('sumOfRows',),expected,file,sheet+' selected industry rows','sum rows; classified LGA vs all state rows as documented')
             erp=next(x for x in doc['regions'] if x['code']==code)['erp']['series'][year]

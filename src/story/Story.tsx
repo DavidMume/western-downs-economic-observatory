@@ -109,7 +109,7 @@ export default function Story({ data, lang }: { data: Data | null; lang: Languag
             <p className="kicker light">{t.edition}</p>
             <h1>{t.title}<em>{t.subtitle}</em></h1>
             <p className="hero-dek">{text}</p>
-            <p className="byline"><b>{config.author}</b> · {t.authorRole} · {t.updated} {new Date('2026-12-02T12:00:00+10:00').toLocaleDateString(lang === 'en' ? 'en-AU' : 'es-CO', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+            <p className="byline"><b>{config.author}</b> · {t.authorRole} · {t.updated} {new Date('2026-12-04T12:00:00+10:00').toLocaleDateString(lang === 'en' ? 'en-AU' : 'es-CO', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
             <div className="hero-actions"><a className="button primary" href="#observatory">{t.explore}</a><a className="text-link light" href="/brief">{t.brief}</a><a className="text-link light" href="#methodology">{t.method}</a></div>
             <p className="scroll-cue" aria-hidden="true"><span>{t.scroll}</span><i /></p>
           </div>

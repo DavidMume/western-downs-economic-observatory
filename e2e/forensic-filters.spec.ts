@@ -1,5 +1,7 @@
 import {test,expect} from '@playwright/test'
-import data from '../public/data/observatory.json'
+import {readFileSync} from 'node:fs'
+import type {Data} from '../src/types'
+const data=JSON.parse(readFileSync(new URL('../public/data/observatory.json',import.meta.url),'utf8')) as Data
 
 for(const lang of ['en','es'] as const){
  test(`all 800 dashboard filter combinations preserve values and missing periods (${lang})`,async({page})=>{
