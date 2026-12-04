@@ -1,0 +1,40 @@
+{
+  "verified_date": "2026-12-04 Australia/Brisbane",
+  "deployed_code_commit": "a7b0648fff751de073c12cba32a80c2a740984fb",
+  "deployment_url": "https://16266583.western-downs-economic-observatory.pages.dev",
+  "production_url": "https://western-downs-economic-observatory.pages.dev/",
+  "production_playwright": "37/37 passed; includes 1600 filter combinations",
+  "artifact_checks": [
+    {
+      "url": "/data/observatory.json",
+      "status": 200,
+      "bytes": 154327,
+      "sha256": "a6ea5eed1a5c79e03ce0c3922c0f9b2de5c172110c7980944e6b6788f01eeae9",
+      "matchesLocal": true
+    },
+    {
+      "url": "/data/housing-reconciliation.json",
+      "status": 200,
+      "bytes": 20823,
+      "sha256": "89ca19429a2827e0265ba2af2945a900b806bec984e5b09ba4494d572b75b3de",
+      "matchesLocal": true
+    },
+    {
+      "url": "/western-downs-economic-intelligence-brief.pdf",
+      "status": 200,
+      "bytes": 239208,
+      "sha256": "d929b2dec49514f16ac7b1649f707c63a25d61773de00cacc57396a899d4d028",
+      "matchesLocal": true
+    },
+    {
+      "url": "/brief",
+      "status": 200,
+      "bytes": 30964,
+      "sha256": "9294fbf8973d6a13e5b6522a2c4371f44158b35b9fbc38b3d665fb376fd55a8b",
+      "matchesLocal": true
+    }
+  ],
+  "portfolio_commit": "6a22cea",
+  "portfolio_verification": "Updated description rendered in Chrome; no page errors",
+  "scope_status": "PARTIAL; no full scientific approval"
+}
