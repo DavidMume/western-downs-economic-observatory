@@ -12,6 +12,8 @@ CABEE = 'https://www.abs.gov.au/statistics/economy/business-indicators/counts-au
 # One file per LGA-boundary vintage; each later vintage revises the months it shares with the previous one.
 items = [(f'abs-ba-lga{v}-wd.csv', API + f'BA_LGA{v}/2.9..100..37310.M?format=csvfilewithlabels', 'ABS',
           f'Building Approvals by LGA ({v} boundaries), monthly, value of residential building jobs (A$ thousand), Western Downs') for v in range(2018, 2027)]
+items += [(f'abs-ba-units-lga{v}-wd.csv', API + f'BA_LGA{v}/1.9.TOT.100..37310.M?format=csvfilewithlabels', 'ABS',
+           f'Building Approvals by LGA ({v} boundaries), monthly, number of residential dwelling units, total work, Western Downs') for v in range(2018, 2027)]
 items += [
  ('qgso-youth-unemployment-sa4.csv', 'https://www.qgso.qld.gov.au/issues/9666/employment-growth-unemployment-rate-participation-rate-youth-unemployment-rate-qld-sa4-201212-202610.csv', 'QGSO',
   'Modelled youth unemployment rate (15-24), 12-month moving average, Queensland SA4 (ASGS 2016), Dec 2012 to Oct 2026; ABS Regional Labour Force and Queensland Treasury estimates'),

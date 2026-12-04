@@ -38,7 +38,7 @@ export const STEPS = [
   { key: 'visitor', stage: 'map', chapter: 'visitor', id: 'visitor' },
   { key: 'visitorTargets', stage: 'chart', chapter: 'visitor' },
   { key: 'constraints', stage: 'chart', chapter: 'constraints', id: 'constraints' },
-  // Tracking Western Downs 2028: framework → Census baselines → growth paths → a target already crossed → status of all.
+  // Tracking Western Downs 2028: framework → Census baselines → growth paths → a nominal target crossed → status of all.
   { key: 'pillars', stage: 'chart', chapter: 'tracker', id: 'tracker' },
   { key: 'skills', stage: 'chart', chapter: 'tracker' },
   { key: 'growthPaths', stage: 'chart', chapter: 'tracker' },

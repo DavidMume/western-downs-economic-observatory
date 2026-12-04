@@ -53,15 +53,21 @@ releases = {'2022': cabee('cabee-816510-jun2018-jun2022.xlsx', {'2020': 'June 20
 cagr = lambda a, b, n: 100 * ((b / a) ** (1 / n) - 1)
 
 # ── ABS building approvals by LGA: value of residential building jobs, by financial year ending June ──
-months = {}
-for v in range(2018, 2027):
-    for r in csv.DictReader(open(RAW/f'abs-ba-lga{v}-wd.csv')):
-        if r['WORK_TYPE'] == 'TOT' and r['OBS_VALUE']:
-            months[r['TIME_PERIOD']] = float(r['OBS_VALUE']) * 10 ** int(r['UNIT_MULT']) / 1e6  # A$ million
-fy = collections.defaultdict(list)
-for m, v in months.items(): y, mo = map(int, m.split('-')); fy[y + (mo >= 7)].append(v)
-approvals = {f'{y - 1}–{str(y)[2:]}': round(sum(v), 1) for y, v in sorted(fy.items()) if len(v) == 12}
+def ba_fy(file, work, scale):
+    """Financial-year sums of a monthly BA series; later boundary vintages overwrite the months they revise."""
+    months = {}
+    for v in range(2018, 2027):
+        for r in csv.DictReader(open(RAW/file.format(v))):
+            if r['WORK_TYPE'] == work and r['OBS_VALUE']:
+                months[r['TIME_PERIOD']] = float(r['OBS_VALUE']) * 10 ** int(r['UNIT_MULT']) / scale
+    fy = collections.defaultdict(list)
+    for m, v in months.items(): y, mo = map(int, m.split('-')); fy[y + (mo >= 7)].append(v)
+    return {f'{y - 1}–{str(y)[2:]}': round(sum(v), 1) for y, v in sorted(fy.items()) if len(v) == 12}
+approvals = ba_fy('abs-ba-lga{}-wd.csv', 'TOT', 1e6)  # A$ million, all residential work
 assert approvals['2021–22'] == 21.5, approvals  # strategy baseline reproduced
+# Value growth mixes price, dwelling numbers and alterations: keep new-work value and dwelling units beside it.
+approvalsNew = ba_fy('abs-ba-lga{}-wd.csv', '1', 1e6)
+approvalsUnits = {k: int(v) for k, v in ba_fy('abs-ba-units-lga{}-wd.csv', 'TOT', 1).items()}
 
 # ── QGSO modelled youth unemployment, Darling Downs – Maranoa (12-month moving average, current vintage) ──
 youth = [(r[0], float(r[5])) for r in csv.reader(open(RAW/'qgso-youth-unemployment-sa4.csv')) if len(r) > 5 and r[1] == 'Darling Downs - Maranoa' and r[5] not in ('', 'n.a.')]
@@ -130,7 +136,7 @@ challenges = {'netInflow': wd['workplaceTotal'] - wd['employed'], 'jobs': wd['wo
   'hhi': R(wd['workplaceHHI'], 3), 'hhiQ': R(qld['workplaceHHI'], 3)}
 
 out = {k: meta[k] for k in ['documents', 'vision', 'pillars', 'principles', 'qualitative', 'tourism', 'places', 'events', 'programmes', 'partners', 'notFound']}
-out |= {'targets': targets, 'reconciliation': reconciliation, 'challenges': challenges, 'census': census, 'approvals': approvals}
+out |= {'targets': targets, 'reconciliation': reconciliation, 'challenges': challenges, 'census': census, 'approvals': approvals, 'approvalsNew': approvalsNew, 'approvalsUnits': approvalsUnits}
 (PROC/'strategy-tracker.json').write_text(json.dumps(out, ensure_ascii=False, indent=1))
 
 with (ROOT/'docs/STRATEGIC_TARGET_REGISTER.csv').open('w', newline='') as f:

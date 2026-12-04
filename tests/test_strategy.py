@@ -22,3 +22,6 @@ def test_register_csv_matches_tracker():
 def test_strategy_lq_kept_separate_from_census_lq():
  for r in T['reconciliation']['industries']:
   assert r['strategyLQ']!=r['censusLQ']  # two series, never merged
+def test_approvals_value_is_paired_with_new_work_and_dwelling_units():
+ assert T['approvalsNew'].keys()==T['approvalsUnits'].keys()==T['approvals'].keys()
+ assert all(0<T['approvalsNew'][k]<=T['approvals'][k] and T['approvalsUnits'][k]>0 for k in T['approvals'])

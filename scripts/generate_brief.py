@@ -24,6 +24,7 @@ def main():
     comp = '\n'.join(f"| {x['name']} | {n(x['erp']['erp2025'])} | {x['erp']['changePct']:+.1f}% | {n(x['population'])} | {x['participation']:.1f}% | {x['unemployment']:.1f}% | {n(x['income'])} | {n(x['rent'])} |"
                      for x in (R[c] for c in ('LGA37310', 'LGA36910', 'LGA34860', 'LGA36630', '3')))
     co = d['council']; G = {t['id']: t for t in co['targets']}; ap = co['approvals']; fy = list(ap)
+    pr = d['development']['projections']['LGA37310']['medium']; pm = 100 * ((pr['2046'] / pr['2021']) ** (1 / 25) - 1)
     st = {'comparable': 'Comparable', 'proxy': 'Proxy only', 'awaiting': 'Awaiting Census 2026', 'not-comparable': 'Not directly comparable — methodological differences', 'unavailable': 'Latest comparable observation unavailable', 'council': 'Council-reported only'}
     fmtv = lambda v: n(v) if float(v).is_integer() else (f'{v:,.3f}' if round(v, 3) == v and round(v, 1) != v else f'{v:,.1f}')
     unit = lambda v, u: f'A${v}m' if u == 'A$m' else f'{v}{u}'
@@ -45,7 +46,7 @@ This is an independent research and portfolio project. It is not affiliated with
 - **The economy is highly specialised.** Agriculture, forestry and fishing employed {n(ag['workplace'])} people working in the region in 2021, a location quotient of {ag['workplaceLQ']:.2f} relative to Queensland. Utilities ({util['workplaceLQ']:.2f}) and mining ({mining['workplaceLQ']:.2f}) are also concentrated.
 - **Resident employment barely grew over the decade.** Employed residents in classified industries rose by {n(ss['change'])} between the 2011 and 2021 Censuses. Had each industry grown at the Queensland rate, the increase would have been about {n(ss['state'] + ss['mix'])}.
 - **The selected project records do not measure committed or realised investment.** The Council-hosted 2026 Development Status Report lists projects as complete, underway or approved. The six projects checked line by line in this brief range from A$150m to A$1,000m.
-- **Of the Council's 14 measurable 2028 targets, open data can track two like for like today.** Residential building approvals reached A${ap[fy[-1]]:.1f}m in {fy[-1]} against a A$40m target, from a baseline of A${ap['2021–22']:.1f}m that reproduces exactly from ABS data (nominal dollars). The estimated resident population grew {erpT['cagr']:.2f}% a year from 2021 to {erpT['path']['year']}, below the 2% target path. Three targets await the 2026 Census; the rest depend on licensed or unpublished series. No overall score is calculated.
+- **Of the Council's 14 measurable 2028 targets, open data can track two like for like today.** Residential building approvals reached A${ap[fy[-1]]:.1f}m in {fy[-1]} against a A$40m target, from a baseline of A${ap['2021–22']:.1f}m that reproduces exactly from ABS data. That is nominal value including alterations: dwellings approved rose only from {co['approvalsUnits']['2021–22']} to {co['approvalsUnits'][fy[-1]]}. The estimated resident population grew {erpT['cagr']:.2f}% a year from 2021 to {erpT['path']['year']}, below the 2% target path; the QGSO medium projection implies about {pm:.1f}% a year to 2046. Three targets await the 2026 Census; the rest depend on licensed or unpublished series. No overall score is calculated.
 - **Council identifies constraints; their relative severity is unmeasured.** The Regional Workforce Plan 2025–2028 (p. 4) names housing availability, retention of young talent, access to local training and attracting workers as key constraints.
 
 ## 2. Regional economic profile
@@ -115,11 +116,11 @@ Each opportunity rests on descriptive evidence. None is a causal finding.
 - *Further investigation:* Proponent procurement plans, the published ABS business-stock baseline, and a survey of supplier capabilities.
 
 **B. Housing supply co-ordinated with workforce demand**
-- *Evidence:* Housing availability is named as a key constraint (Workforce Plan, p. 4). Net internal migration was {n(e['netInternal'])} in 2024–25.
+- *Evidence:* Housing availability is named as a key constraint (Workforce Plan, p. 4). The RTA new-bond median rent rose 11.9% in the year to September 2026 (dwelling mix may contribute), and {co['approvalsUnits'][fy[-1]]} dwellings were approved in {fy[-1]}.
 - *Economic mechanism:* Limited accommodation could affect recruitment or commuting; employer, occupancy and project-phase data are needed to test the mechanism.
 - *Potential opportunity:* Align housing-action delivery and worker accommodation with the timing of projects that are underway or approved.
 - *Risks:* Over-building for transient construction peaks.
-- *Further investigation:* RTA bond and rent data, building approvals, and the share of non-resident workers.
+- *Further investigation:* Vacancy rates, dwelling completions, the share of non-resident workers and employer recruitment data.
 
 **C. Resident labour-force attachment**
 - *Evidence:* Resident employment grew by only {n(ss['change'])} in 2011–2021 (shift-share residual {ss['competitive']:+,.0f}). Participation in the Tara SA2 was lower than in the other three SA2s (2021 Census).

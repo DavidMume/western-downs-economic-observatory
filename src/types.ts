@@ -24,7 +24,7 @@ export type Council={documents:Record<string,{title:string;url:string}>;vision:{
   pillars:{id:string;en:string;es:string;aimEn:string;aimEs:string}[];principles:{en:string;es:string;defEn:string;defEs:string}[]
   targets:Target[];qualitative:{id:string;pillar:string;en:string;es:string}[]
   reconciliation:{headline:{id:string;strategy:number;open:number|null;openSource:string;verdict:string}[];industries:{id:string;strategyJobs:number;strategyShare:number;censusJobs:number;censusShare:number;strategyLQ:number;censusLQ:number;residentLQ:number;qldShare:number;impliedBenchmark:number}[]}
-  challenges:Record<string,number|string>;census:Record<'wd'|'qld',{p15:number;lf:number;participation:number;postschool:number}>;approvals:Record<string,number>
+  challenges:Record<string,number|string>;census:Record<'wd'|'qld',{p15:number;lf:number;participation:number;postschool:number}>;approvals:Record<string,number>;approvalsNew:Record<string,number>;approvalsUnits:Record<string,number>
   tourism:{snapshot:{visitors:number;nights:number;avgStay:number;valueAddedM:number;employment:number;mix:Record<string,number>};targets:{id:string;en:string;es:string;base:number;target:number;src:string;reported?:number;comparability?:string}[]}
   places:{id:string;name:string;lng:number;lat:number;vic:string|null;events:string[];destination?:boolean}[]
   events:{name:string;place:string;cadenceEn:string;cadenceEs:string;url:string|null;destination:boolean}[]

@@ -173,7 +173,9 @@ function councilValues(data: Data, lang: Language): Record<string, string> {
     nNot: count('not-comparable'), nNa: String(co.targets.filter(x => x.status === 'unavailable' || x.status === 'council').length),
     ps: n(co.census.wd.postschool, 1), psQ: n(co.census.qld.postschool, 1), psGap: n(50 - co.census.wd.postschool, 1), pa: n(co.census.wd.participation, 1), paQ: n(co.census.qld.participation, 1),
     erpCagr: n(erp.cagr!, 2), erpLatest: n(erp.latest!.value), erpYear: erp.path!.year, erpGap: n(Math.abs(erp.gap!.value)), bizCagr: n(T.business.cagr!, 1), salmCagr: n(T.labourforce.proxy!.cagr, 1),
-    base: n(co.approvals['2021–22'], 1), prev: n(ap[ap.length - 2][1], 1), prevFy: ap[ap.length - 2][0], latest: n(ap[ap.length - 1][1], 1), latestFy: ap[ap.length - 1][0] }
+    base: n(co.approvals['2021–22'], 1), prev: n(ap[ap.length - 2][1], 1), prevFy: ap[ap.length - 2][0], latest: n(ap[ap.length - 1][1], 1), latestFy: ap[ap.length - 1][0],
+    unitsBase: n(co.approvalsUnits['2021–22']), unitsLatest: n(co.approvalsUnits[ap[ap.length - 1][0]]), newBase: n(co.approvalsNew['2021–22'], 1), newLatest: n(co.approvalsNew[ap[ap.length - 1][0]], 1),
+    altBase: n(co.approvals['2021–22'] - co.approvalsNew['2021–22'], 1), altLatest: n(ap[ap.length - 1][1] - co.approvalsNew[ap[ap.length - 1][0]], 1) }
 }
 
 type Tbl = (p: { head: string[]; rows: (string | number)[][] }) => ReactNode
@@ -183,7 +185,7 @@ function councilTables(data: Data, lang: Language, T: Tbl): Record<string, React
   return {
     lqCouncil: <T head={[t.industryLabel, ...st.c.lqHead]} rows={co.reconciliation.industries.map(r => [ind(r.id), n(r.strategyLQ, 2), n(r.censusLQ, 2), n(r.residentLQ, 2), n(r.strategyJobs), n(r.censusJobs)])} />,
     visitorTargets: <T head={['', st.c.baseline, st.c.target, st.c.reported]} rows={co.tourism.targets.map(x => [lang === 'en' ? x.en : x.es, n(x.base), n(x.target), x.reported ? n(x.reported) : x.comparability ? st.c.breakNote : '—'])} />,
-    approvals: <T head={[t.year, 'A$m']} rows={Object.entries(co.approvals).map(([k, v]) => [k, n(v, 1)])} />,
+    approvals: <T head={[t.year, 'A$m', st.c.newWork, st.c.units]} rows={Object.entries(co.approvals).map(([k, v]) => [k, n(v, 1), n(co.approvalsNew[k], 1), n(co.approvalsUnits[k])])} />,
     growthPaths: <T head={[t.year, st.c.erp, st.c.salm]} rows={co.targets.find(x => x.id === 'erp')!.trend!.map(([y, v]) => [y, n(v), n(co.targets.find(x => x.id === 'labourforce')!.proxy!.series.find(s => s[0] === y)?.[1] ?? NaN)])} />,
     scorecard: <T head={[st.ui.head[0], st.ui.head[1], st.ui.head[3], st.ui.head[4], st.ui.head[6]]} rows={co.targets.map(x => [lang === 'en' ? x.en : x.es, lang === 'en' ? x.baselineEn : x.baselineEs, x.latest ? `${x.latest.unit === 'A$m' ? 'A$' : ''}${n(x.latest.value, x.latest.value % 1 ? 1 : 0)}${x.latest.unit === 'A$m' ? 'm' : x.latest.unit ?? ''} (${x.latest.period})` : st.ui.unavailable, lang === 'en' ? x.targetEn : x.targetEs, st.c.status[x.status]])} />,
   }
