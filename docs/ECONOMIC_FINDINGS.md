@@ -17,7 +17,7 @@ See FINAL_SCIENTIFIC_AUDIT.md and ECONOMIC_INFERENCE_AUDIT.csv. Business stocks,
 
 ## Council strategy tracker — 3 December 2026
 
-1. **Approvals crossed the A$40m target in nominal terms**: A$40.8m (2024–25) and A$41.7m (2025–26), from A$21.5m in 2021–22 (baseline reproduced exactly). Not adjusted for construction-cost inflation; approvals are not completions.
+1. **Approvals crossed the A$40m target in nominal terms**: A$40.8m (2024–25) and A$41.7m (2025–26), from A$21.5m in 2021–22 (baseline reproduced exactly). Not adjusted for construction-cost inflation; approvals are not completions. The value includes alterations; dwelling units approved rose only from 43 to 61 (new work A$14.5m → A$25.4m, alterations A$7.0m → A$16.3m), so the target says little about housing supply.
 2. **Population is growing at well under the 2% path**: ERP +0.79% a year 2021–2025 (35,452 in 2025, preliminary), about 1,740 below the 2% path from the strategy's baseline.
 3. **Business counts grew about 2.2% a year** (June 2023–25, one ABS release) — a proxy for the strategy's "new business and innovation" objective.
 4. **The strategy's location quotients and Census quotients answer different questions.** NIEIR's modelled construction (3,978) and manufacturing (1,619) jobs are 2.3–2.6 times the Census counts, so the strategy's construction LQ (2.04) and manufacturing LQ (1.13) cannot be compared with Census-based values (1.02, 0.76). Agriculture is the reverse (strategy 4.28, Census 6.51).

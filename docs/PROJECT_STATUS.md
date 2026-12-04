@@ -1,4 +1,9 @@
-# Project status — 3 December 2026 (Claude, Council strategy integration)
+# Project status — 4 December 2026 (Claude, final reciprocal review)
+
+## Final reciprocal review — 4 December 2026
+- Codex forensic checkpoint (5c97b3c, a7b0648, f348a97) reviewed; its corrections were confirmed (docs/CLAUDE_FINAL_RECIPROCAL_REVIEW.md).
+- Corrected: the approvals target is read alongside dwelling units (43 → 61) and new work versus alterations; the youth-baseline note was factually wrong; the evidence for opportunity B no longer relies on one preliminary migration year (EN/ES and brief); the brief now gives the QGSO medium projection (~0.3% a year).
+- Verification scope and results: docs/FINAL_VERIFICATION_SUMMARY.md. Publication-wide semantic coverage remains partial.
 
 ## Council strategy integration — 3 December 2026
 - Data: `scripts/download_strategy.py`, `scripts/process_strategy.py` → `data/processed/strategy-tracker.json` → `public/data/observatory.json` (`council`); register `docs/STRATEGIC_TARGET_REGISTER.csv`.

@@ -31,4 +31,15 @@ The tracker is produced by `scripts/process_strategy.py`; its text-presence asse
 
 ## Not reproducible with open data
 
-GRP A$4.305bn (NIEIR, licensed; ABS publishes no LGA GRP); rental vacancy <0.1% (REIQ, not open by LGA); ADII 66.0 vs 71.0 (dashboard not machine-readable; method change in 2024); Regional Wellbeing Survey 76.9% vs 73.1% (no open LGA release found); youth unemployment 11.4% vs 9.3% (QGSO modelled series is revised monthly; the current vintage shows 11.6% in Nov 2020 and 7.1% in Oct 2022, so the baseline month cannot be identified).
+GRP A$4.305bn (NIEIR, licensed; ABS publishes no LGA GRP); rental vacancy <0.1% (REIQ, not open by LGA); ADII 66.0 vs 71.0 (dashboard not machine-readable; method change in 2024); Regional Wellbeing Survey 76.9% vs 73.1% (no open LGA release found); youth unemployment 11.4% vs 9.3% (QGSO modelled series is revised monthly; in the current vintage 11.4% matches January 2021 (11.35%, 12-month average), but the strategy states no month and the 9.3% Queensland comparator cannot be matched to it, so the baseline month is not confirmed).
+
+## Residential approvals: value versus dwellings (added 4 December 2026)
+
+The approvals target is a nominal value of all residential work, including alterations. From the same ABS series (Building Approvals by LGA, latest boundary vintage for each month):
+
+| Financial year | Total value (A$m) | New work (A$m) | Alterations and conversions (A$m) | Dwelling units approved |
+|---|---:|---:|---:|---:|
+| 2021–22 (baseline) | 21.5 | 14.5 | 7.0 | 43 |
+| 2025–26 | 41.7 | 25.4 | 16.3 | 61 |
+
+Value rose 94%; dwelling units rose 42%. The target can therefore be met with relatively few additional dwellings, and part of the rise is construction-cost inflation (not deflated here). Units are from `abs-ba-units-lga{2018..2026}-wd.csv` (measure 1, total work).

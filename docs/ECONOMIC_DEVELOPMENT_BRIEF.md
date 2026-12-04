@@ -10,7 +10,7 @@ This is an independent research and portfolio project. It is not affiliated with
 - **The economy is highly specialised.** Agriculture, forestry and fishing employed 2,732 people working in the region in 2021, a location quotient of 6.51 relative to Queensland. Utilities (3.51) and mining (2.86) are also concentrated.
 - **Resident employment barely grew over the decade.** Employed residents in classified industries rose by 251 between the 2011 and 2021 Censuses. Had each industry grown at the Queensland rate, the increase would have been about 2,183.
 - **The selected project records do not measure committed or realised investment.** The Council-hosted 2026 Development Status Report lists projects as complete, underway or approved. The six projects checked line by line in this brief range from A$150m to A$1,000m.
-- **Of the Council's 14 measurable 2028 targets, open data can track two like for like today.** Residential building approvals reached A$41.7m in 2025–26 against a A$40m target, from a baseline of A$21.5m that reproduces exactly from ABS data (nominal dollars). The estimated resident population grew 0.79% a year from 2021 to 2025, below the 2% target path. Three targets await the 2026 Census; the rest depend on licensed or unpublished series. No overall score is calculated.
+- **Of the Council's 14 measurable 2028 targets, open data can track two like for like today.** Residential building approvals reached A$41.7m in 2025–26 against a A$40m target, from a baseline of A$21.5m that reproduces exactly from ABS data. That is nominal value including alterations: dwellings approved rose only from 43 to 61. The estimated resident population grew 0.79% a year from 2021 to 2025, below the 2% target path; the QGSO medium projection implies about 0.3% a year to 2046. Three targets await the 2026 Census; the rest depend on licensed or unpublished series. No overall score is calculated.
 - **Council identifies constraints; their relative severity is unmeasured.** The Regional Workforce Plan 2025–2028 (p. 4) names housing availability, retention of young talent, access to local training and attracting workers as key constraints.
 
 ## 2. Regional economic profile
@@ -93,11 +93,11 @@ Each opportunity rests on descriptive evidence. None is a causal finding.
 - *Further investigation:* Proponent procurement plans, the published ABS business-stock baseline, and a survey of supplier capabilities.
 
 **B. Housing supply co-ordinated with workforce demand**
-- *Evidence:* Housing availability is named as a key constraint (Workforce Plan, p. 4). Net internal migration was -62 in 2024–25.
+- *Evidence:* Housing availability is named as a key constraint (Workforce Plan, p. 4). The RTA new-bond median rent rose 11.9% in the year to September 2026 (dwelling mix may contribute), and 61 dwellings were approved in 2025–26.
 - *Economic mechanism:* Limited accommodation could affect recruitment or commuting; employer, occupancy and project-phase data are needed to test the mechanism.
 - *Potential opportunity:* Align housing-action delivery and worker accommodation with the timing of projects that are underway or approved.
 - *Risks:* Over-building for transient construction peaks.
-- *Further investigation:* RTA bond and rent data, building approvals, and the share of non-resident workers.
+- *Further investigation:* Vacancy rates, dwelling completions, the share of non-resident workers and employer recruitment data.
 
 **C. Resident labour-force attachment**
 - *Evidence:* Resident employment grew by only 251 in 2011–2021 (shift-share residual -1,932). Participation in the Tara SA2 was lower than in the other three SA2s (2021 Census).
